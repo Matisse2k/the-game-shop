@@ -90,7 +90,7 @@ In de komende 9 weken plan ik mijn taken dagelijks aan het begin van de dag voor
 ### Doel 2: Verbeteren van mijn documentatie van hulpverlening aan klas- en teamgenoten. (Doelgericht Interacteren)
 In de komende 9 weken houd ik bij wie ik help, waarmee, en wat het resultaat is, zodat mijn hulp overzichtelijk en terug te vinden is en zodat ik mijn feedback skills kan verbeteren.
 
-![Chahid Handtekening](/docs/images/chahid_handtekening.png)
+![Chahid Handtekening](images/chahid_handtekening.png)
 
 ## Matisse
 
@@ -109,7 +109,7 @@ In het komende project houd ik een gestructureerd logboek bij waarin ik dagelijk
 ### Doel 2
 In het komende project stel ik mezelf als doel om actief feedback te verzamelen en te documenteren. Telkens wanneer ik iemand help of zelf hulp krijg, vraag ik gericht om feedback over mijn aanpak, samenwerking of oplossing. Ik leg deze feedback vast in mijn logboek of documentatie, inclusief wat ik ervan heb geleerd en hoe ik het toepas. Aan het einde van het project reflecteer ik op de verzamelde feedback om te beoordelen hoe dit mijn ontwikkeling en samenwerking met anderen heeft beïnvloed.
 
-![Batuhan Handtekening](/docs/images/batuhan_handtekening.png)
+![Batuhan Handtekening](images/batuhan_handtekening.png)
 
 ## Mustafa
 
@@ -119,4 +119,4 @@ Voor de eerste voortgangsevalutie plan ik wekelijks vooraf wat ik aan school en 
 ### Doel 2
 Voor de eerste voortgangsevalutie steek ik actief meer tijd in mijn schoolopdrachten en userstory's, door mijn weken vooraf te plannen en dagelijks bewust tijd vrij te maken, zodat ik beter overzicht houd over mijn sprintplanning en de voortgang van mijn taken.
 
-![Mustafa Handtekening](/docs/images/mustafa_handtekening.png)
+![Mustafa Handtekening](images/mustafa_handtekening.png)
