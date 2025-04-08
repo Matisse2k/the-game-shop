@@ -100,8 +100,7 @@ Plannen van de week "Elke zondag plan ik de komende week door mijn taken en verp
 ### Doel 2: 
 Punctualiteit verbeteren "Ik houd elke week bij of ik op tijd ben voor mijn afspraken en lessen. Als ik te laat kom, kijk ik naar de oorzaken en probeer ik mijn punctualiteit te verbeteren door bijvoorbeeld eerder te vertrekken. Ik evalueer elke week of ik mijn opkomsttijd verbeter en zorg ervoor dat ik minder vaak te laat ben."
 
-![Matisse Handtekening](/docs/images/matisse_handtekening.png)
-
+![alt text](images/matisse_handtekening.png)
 ## Batuhan
 
 ### Doel 1
