@@ -13,7 +13,7 @@ _Reflecteer heel kort op hoe The Game je afging. Wat heb je geleerd? Waar heb je
 ### Project: Webshop
 _Beschrijf wat je hoopt te kunnen zeggen over je ontwikkeling aan het eind van dit project. Hoe wil je dat gaan bereiken? Wat is daarvoor nodig?_
 
-## Chahud Laaouar
+## Chahid Laaouar
 Ik ben Chahid. Ik hou van sporten en leren. Ik ben enthousiast over onze nieuwe opdracht omdat het heel uitdagend is om als groep zelfstandig aan een opdracht te kunnen werken (zelf userstiroes maken, ideeën pitchen aan de product owner etc.)
 
 ### Project: The Game
@@ -22,3 +22,14 @@ The Game ging heel goed. Ik heb mijzelf overtroffen en ben nu zeker van mijn sof
 ### Project: Webshop
 Ik hoop dat ik beter ga worden in coderen. Vooral werken met een database in een groot team.
 
+
+## Batuhan Yumak
+
+Ik ben Batuhan. Ik hou van sporten en het leren van nieuwe skills. Ik benieuwd wat ik ga leren in dit project en of ik mijn ervaringen van vorige project hier kan toepassen.
+
+### Project: Escaping The Mental Hospital
+
+Het project ging zeer goed. Ik heb nieuwe manieren geleerd met het gebruiken maken van API's. En daarnaast heb ik beetje geleerd hoe ik gebruik maak van pixel art.
+
+## Project: Webshop
+Ik ben enthousiast hoe ik gebruik moet gaan maken van externe API's dus third party API's. En dat ik meer kan leren over de backend van een webshop.
