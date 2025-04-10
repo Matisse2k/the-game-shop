@@ -33,3 +33,13 @@ Het project ging zeer goed. Ik heb nieuwe manieren geleerd met het gebruiken mak
 
 ## Project: Webshop
 Ik ben enthousiast hoe ik gebruik moet gaan maken van externe API's dus third party API's. En dat ik meer kan leren over de backend van een webshop.
+
+## Mustafa Jeylanu
+Ik ben Mustafa. Ik hou van sporten en voetballen in mijn vrije tijd. Waarom ik heb gekozen voor ICT is omdat ik het wel intressant vond en mijn intresses trok.
+
+### Project: The Game
+The Game ging supergoed en de samenwerking ook. We hebben een mooi game neergelegd waar ik nu op terug kan kijken en er super trots op ben. Wat heel goed ging is de communicatie en samenwerking en dat neem ik mee naar deze nieuwe Project.
+
+### Project: Webshop
+Wat ik hoop te kunnen ontwikkelen is mijn coderen. Ik ben aan deze studie begonnen met 0 kennis over coderen en ben nu steeds meer aan het leren hierover. IK hoop dus ook met deze webshop dit meer te kunnen onwikkelen 
+
