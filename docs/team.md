@@ -22,3 +22,12 @@ The Game ging heel goed. Ik heb mijzelf overtroffen en ben nu zeker van mijn sof
 ### Project: Webshop
 Ik hoop dat ik beter ga worden in coderen. Vooral werken met een database in een groot team.
 
+## Mustafa Jeylanu
+Ik ben Mustafa. Ik hou van sporten en voetballen in mijn vrije tijd. Waarom ik heb gekozen voor ICT is omdat ik het wel intressant vond en mijn intresses trok.
+
+### Project: The Game
+The Game ging supergoed en de samenwerking ook. We hebben een mooi game neergelegd waar ik nu op terug kan kijken en er super trots op ben. Wat heel goed ging is de communicatie en samenwerking en dat neem ik mee naar deze nieuwe Project.
+
+### Project: Webshop
+Wat ik hoop te kunnen ontwikkelen is mijn coderen. Ik ben aan deze studie begonnen met 0 kennis over coderen en ben nu steeds meer aan het leren hierover. IK hoop dus ook met deze webshop dit meer te kunnen onwikkelen 
+
