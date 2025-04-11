@@ -31,3 +31,11 @@ The Game ging supergoed en de samenwerking ook. We hebben een mooi game neergele
 ### Project: Webshop
 Wat ik hoop te kunnen ontwikkelen is mijn coderen. Ik ben aan deze studie begonnen met 0 kennis over coderen en ben nu steeds meer aan het leren hierover. IK hoop dus ook met deze webshop dit meer te kunnen onwikkelen 
 
+## Matisse Ben Addi
+
+### Project: The Game
+THe Game, ging beter dan andere blokken, ik had betere communicatie met mijn team en was meer aanwezig. alleen liep mijn planning nog niet helemaal goed en dat wil ik graag verbeteren. ik merk dat mijn code zeker al beter is!
+
+### Project: Webshop
+In dit Project hoop ik mijn code skills nog meer uit te breiden! enmijn planning en werk wijze te verbeteren!
+
