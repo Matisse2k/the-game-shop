@@ -39,6 +39,10 @@ router.post("/cart/add", (_req, _res) => {
     throw new Error("Add a product to the cart");
 });
 
+router.post("/contact", (_req, _res) => {
+    throw new Error("Send a contact request");
+});
+
 router.get("/cart", (_req, _res) => {
     throw new Error("Return a list of products in the cart and the total price");
 });
