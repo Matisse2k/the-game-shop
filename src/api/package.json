@@ -9,7 +9,8 @@
         "test": "vitest --run --coverage",
         "test:watch": "vitest",
         "test:watch-with-coverage": "vitest --coverage",
-        "test:ui": "vitest --coverage --ui"
+        "test:ui": "vitest --coverage --ui",
+        "import": "node src/import.ts"
     },
     "dependencies": {
         "@hboictcloud/metadata": "^1.0.1",
