@@ -1,4 +1,4 @@
-type ExternalGameApiResponse = {
+export type ExternalGameApiResponse = {
     SKU: string;
     Title: string;
     Thumbnail: string;
