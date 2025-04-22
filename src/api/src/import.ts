@@ -13,7 +13,7 @@ class Importer {
         await this.insertGames(games);
     }
 
-    public async insertGames(games: ExternalGameApiResponse[]): Promise<void> {
+    private async insertGames(games: ExternalGameApiResponse[]): Promise<void> {
         const connection: PoolConnection = await this._databaseService.openConnection();
 
         try {
@@ -33,7 +33,7 @@ class Importer {
             console.log("Alle games geimporteerd!");
         }
         catch (e: unknown) {
-            throw new Error(`Failed to create session: ${e}`);
+            throw new Error(`Failed to import! ${e}`);
         }
         finally {
             connection.release();
