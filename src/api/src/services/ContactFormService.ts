@@ -1,17 +1,12 @@
-import { ISessionService } from "@api/interfaces/ISessionService";
 import { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
+import {
+    IContactFormService,
+    ContactFormQueryResult,
+    ContactFormStatus
+} from "@api/interfaces/IContactFormService";
 
-type ContactFormQueryResult = {
-    id: number;
-    name: string;
-    email: string;
-    message: string;
-    created: Date;
-    status: "new" | "read" | "archived";
-};
-
-export class ContactFormService implements ISessionService {
+export class ContactFormService implements IContactFormService {
     private readonly _databaseService: DatabaseService = new DatabaseService();
 
     // ✅ Nieuw contactformulier opslaan
@@ -26,7 +21,7 @@ export class ContactFormService implements ISessionService {
             const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
                 connection,
                 `
-                INSERT INTO contact_form (name, email, message)
+                INSERT INTO contact_requests (name, email, message)
                 VALUES (?, ?, ?)
                 `,
                 name,
@@ -35,9 +30,11 @@ export class ContactFormService implements ISessionService {
             );
 
             return result.affectedRows > 0 ? result.insertId : undefined;
-        } catch (e: unknown) {
+        }
+        catch (e: unknown) {
             throw new Error(`Failed to create contact form entry: ${e}`);
-        } finally {
+        }
+        finally {
             connection.release();
         }
     }
@@ -47,11 +44,11 @@ export class ContactFormService implements ISessionService {
         const connection: PoolConnection = await this._databaseService.openConnection();
 
         try {
-            const result = await this._databaseService.query<ContactFormQueryResult[]>(
+            const result: ContactFormQueryResult[] = await this._databaseService.query<ContactFormQueryResult[]>(
                 connection,
                 `
-                SELECT id, name, email, message, created, status
-                FROM contact_form
+                SELECT id, name, email, message, created_at, status
+                FROM contact_requests
                 WHERE id = ?
                 `,
                 id
@@ -67,17 +64,17 @@ export class ContactFormService implements ISessionService {
         }
     }
 
-    // ✅ Alle contactformulieren ophalen (voor admin bijvoorbeeld)
+    // ✅ Alle contactformulieren ophalen (bijvoorbeeld voor admin)
     public async getContactForms(): Promise<ContactFormQueryResult[]> {
         const connection: PoolConnection = await this._databaseService.openConnection();
 
         try {
-            const result = await this._databaseService.query<ContactFormQueryResult[]>(
+            const result: ContactFormQueryResult[] = await this._databaseService.query<ContactFormQueryResult[]>(
                 connection,
                 `
-                SELECT id, name, email, message, created, status
-                FROM contact_form
-                ORDER BY created DESC
+                SELECT id, name, email, message, created_at, status
+                FROM contact_requests
+                ORDER BY created_at DESC
                 `
             );
 
@@ -91,15 +88,15 @@ export class ContactFormService implements ISessionService {
         }
     }
 
-    // ✅ Status updaten (bijvoorbeeld als een admin het bericht heeft gelezen)
-    public async updateContactFormStatus(id: number, status: "new" | "read" | "archived"): Promise<boolean> {
+    // ✅ Status bijwerken
+    public async updateContactFormStatus(id: number, status: ContactFormStatus): Promise<boolean> {
         const connection: PoolConnection = await this._databaseService.openConnection();
 
         try {
             const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
                 connection,
                 `
-                UPDATE contact_form
+                UPDATE contact_requests
                 SET status = ?
                 WHERE id = ?
                 `,
