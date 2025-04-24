@@ -35,7 +35,7 @@ export class ContactFormComponent extends HTMLElement {
         sendContactRequestButtonElement.addEventListener("click", async () => {
             await this._contactRequestService.sendContactRequest();
 
-            const event = new CustomEvent<string>(ContactFormEvent.ContactRequestSent, { detail: "Contact request sent!" });
+            const event: CustomEvent<string> = new CustomEvent<string>("ContactRequestSent", { detail: "Contact request sent!" });
             this.dispatchEvent(event);
         });
 

@@ -6,265 +6,225 @@ export class ContactFormPageComponent extends HTMLElement {
         this.render();
     }
 
-    private render(): void {
-        if (!this.shadowRoot) {
-            return;
+    private showMessage(message: string, isError: boolean = false): void {
+        const messageBox: HTMLElement | null = this.shadowRoot?.querySelector("#message-box");
+        if (messageBox instanceof HTMLElement) {
+            messageBox.textContent = message;
+            messageBox.className = `message-box ${isError ? "error" : "success"}`;
+            messageBox.style.display = "block";
+
+            setTimeout(() => {
+                messageBox.style.display = "none";
+            }, 5000);
         }
+    }
+
+    private render(): void {
+        if (!this.shadowRoot) return;
 
         const style: HTMLStyleElement = document.createElement("style");
         style.textContent = `
         *, *:before, *:after {
-    box-sizing: border-box;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-  
-  body {
-    /* background: linear-gradient(to right, #ea1d6f 0%, #eb466b 100%); */
-    font-size: 12px;
-  }
-  
-  body, button, input {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-  }
-  
-  .background {
-    display: flex;
-    min-height: 100vh;
-  }
-  
-  .container {
-    flex: 0 1 700px;
-    margin: auto;
-    padding: 10px;
-  }
-  
-  .screen {
-    position: relative;
-    background: #003459;
-    border-radius: 15px;
-  }
-  
-  .screen:after {
-    content: '';
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 20px;
-    right: 20px;
-    bottom: 0;
-    border-radius: 15px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, .4);
-    z-index: -1;
-  }
-  
-  .screen-header {
-    display: flex;
-    align-items: center;
-    padding: 10px 20px;
-    background: #003459;
-    border-top-left-radius: 15px;
-    border-top-right-radius: 15px;
-  }
-  
-  .screen-header-left {
-    margin-right: auto;
-  }
-  
-  .screen-header-button {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    margin-right: 3px;
-    border-radius: 8px;
-    background: white;
-  }
-  
-  .screen-header-button.close {
-    background: #ed1c6f;
-  }
-  
-  .screen-header-button.maximize {
-    background: #e8e925;
-  }
-  
-  .screen-header-button.minimize {
-    background: #74c54f;
-  }
-  
-  .screen-header-right {
-    display: flex;
-  }
-  
-  .screen-header-ellipsis {
-    width: 3px;
-    height: 3px;
-    margin-left: 2px;
-    border-radius: 8px;
-    background: #999;
-  }
-  
-  .screen-body {
-    display: flex;
-  }
-  
-  .screen-body-item {
-    flex: 1;
-    padding: 50px;
-  }
-  
-  .screen-body-item.left {
-    display: flex;
-    flex-direction: column;
-  }
-  
-  .app-title {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    color: #ea1d6f;
-    font-size: 26px;
-  }
-  
-  .app-title:after {
-    content: '';
-    display: block;
-    position: absolute;
-    left: 0;
-    bottom: -10px;
-    width: 25px;
-    height: 4px;
-    /* background: #ea1d6f; */
-  }
-  
-  .app-contact {
-    margin-top: auto;
-    font-size: 8px;
-    color: #888;
-  }
-  
-  .app-form-group {
-    margin-bottom: 15px;
-  }
-  
-  .app-form-group.message {
-    margin-top: 40px;
-  }
-  
-  .app-form-group.buttons {
-    margin-bottom: 0;
-    text-align: right;
-  }
-  
-  .app-form-control {
-    width: 100%;
-    padding: 10px 0;
-    background: none;
-    border: none;
-    border-bottom: 1px solid #666;
-    color: #ddd;
-    font-size: 14px;
-    text-transform: uppercase;
-    outline: none;
-    transition: border-color .2s;
-  }
-  
-  .app-form-control::placeholder {
-    color: #666;
-  }
-  
-  .app-form-control:focus {
-    border-bottom-color: #ddd;
-  }
-  
-  .app-form-button {
-    background: none;
-    border: none;
-    color: #ea1d6f;
-    font-size: 14px;
-    cursor: pointer;
-    outline: none;
-  }
-  
-  .app-form-button:hover {
-    color: #b9134f;
-  }
-  
-  .credits {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 20px;
-    color: #ffa4bd;
-    font-family: 'Roboto Condensed', sans-serif;
-    font-size: 16px;
-    font-weight: normal;
-  }
-  
-  .credits-link {
-    display: flex;
-    align-items: center;
-    color: #fff;
-    font-weight: bold;
-    text-decoration: none;
-  }
-  
-  .dribbble {
-    width: 20px;
-    height: 20px;
-    margin: 0 5px;
-  }
-  
-  @media screen and (max-width: 520px) {
-    .screen-body {
-      flex-direction: column;
-    }
-  
-    .screen-body-item.left {
-      margin-bottom: 30px;
-    }
-  
-    .app-title {
-      flex-direction: row;
-    }
-  
-    .app-title span {
-      margin-right: 12px;
-    }
-  
-    .app-title:after {
-      display: none;
-    }
-  }
-  
-  @media screen and (max-width: 600px) {
-    .screen-body {
-      padding: 40px;
-    }
-  
-    .screen-body-item {
-      padding: 0;
-    }
-  }
-`;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-size: 12px;
+        }
+
+        body, button, input {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+        }
+
+        .background {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .container {
+            flex: 0 1 700px;
+            margin: auto;
+            padding: 10px;
+        }
+
+        .screen {
+            position: relative;
+            background: #003459;
+            border-radius: 15px;
+        }
+
+        .screen:after {
+            content: '';
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 20px;
+            right: 20px;
+            bottom: 0;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, .4);
+            z-index: -1;
+        }
+
+        .screen-header {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            background: #003459;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+
+        .screen-header-left {
+            margin-right: auto;
+        }
+
+        .screen-header-button {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin-right: 3px;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .screen-body {
+            display: flex;
+        }
+
+        .screen-body-item {
+            flex: 1;
+            padding: 50px;
+        }
+
+        .screen-body-item.left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-title {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            color: #ea1d6f;
+            font-size: 26px;
+        }
+
+        .app-contact {
+            margin-top: auto;
+            font-size: 8px;
+            color: #888;
+        }
+
+        .app-form-group {
+            margin-bottom: 15px;
+        }
+
+        .app-form-group.message {
+            margin-top: 40px;
+        }
+
+        .app-form-group.buttons {
+            margin-bottom: 0;
+            text-align: right;
+        }
+
+        .app-form-control {
+            width: 100%;
+            padding: 10px 0;
+            background: none;
+            border: none;
+            border-bottom: 1px solid #666;
+            color: #ddd;
+            font-size: 14px;
+            text-transform: uppercase;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .app-form-control::placeholder {
+            color: #666;
+        }
+
+        .app-form-control:focus {
+            border-bottom-color: #ddd;
+        }
+
+        .app-form-button {
+            background: none;
+            border: none;
+            color: #ea1d6f;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .app-form-button:hover {
+            color: #b9134f;
+        }
+
+        .message-box {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        .message-box.success {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .message-box.error {
+            background-color: #f44336;
+            color: white;
+        }
+
+        @media screen and (max-width: 520px) {
+            .screen-body {
+                flex-direction: column;
+            }
+
+            .screen-body-item.left {
+                margin-bottom: 30px;
+            }
+
+            .app-title {
+                flex-direction: row;
+            }
+
+            .app-title span {
+                margin-right: 12px;
+            }
+
+            .app-title:after {
+                display: none;
+            }
+        }
+
+        @media screen and (max-width: 600px) {
+            .screen-body {
+                padding: 40px;
+            }
+
+            .screen-body-item {
+                padding: 0;
+            }
+        }
+        `;
+
         const element: HTMLElement = html`
             <div class="background">
                 <div class="container">
                     <div class="screen">
-                        <div class="screen-header">
-                            <div class="screen-header-left">
-                                <div class="screen-header-button close"></div>
-                                <div class="screen-header-button maximize"></div>
-                                <div class="screen-header-button minimize"></div>
-                            </div>
-                            <div class="screen-header-right">
-                                <div class="screen-header-ellipsis"></div>
-                                <div class="screen-header-ellipsis"></div>
-                                <div class="screen-header-ellipsis"></div>
-                            </div>
-                        </div>
+
                         <div class="screen-body">
                             <div class="screen-body-item left">
                                 <div class="app-title">
@@ -275,31 +235,17 @@ export class ContactFormPageComponent extends HTMLElement {
                             <div class="screen-body-item">
                                 <div class="app-form">
                                     <div class="app-form-group">
-                                        <input
-                                            class="app-form-control"
-                                            placeholder="NAME"
-                                            id="name-input"
-                                            value="Krisantus Wanandi"
-                                        />
+                                        <input class="app-form-control" placeholder="NAME" id="name-input" />
                                     </div>
                                     <div class="app-form-group">
-                                        <input
-                                            class="app-form-control"
-                                            placeholder="EMAIL"
-                                            id="email-input"
-                                        />
+                                        <input class="app-form-control" placeholder="EMAIL" id="email-input" />
                                     </div>
-
                                     <div class="app-form-group message">
-                                        <input
-                                            class="app-form-control"
-                                            placeholder="MESSAGE"
-                                            id="message-input"
-                                        />
+                                        <input class="app-form-control" placeholder="MESSAGE" id="message-input" />
                                     </div>
                                     <div class="app-form-group buttons">
-                                        <button class="app-form-button">CANCEL</button>
                                         <button class="app-form-button" id="send-button">SEND</button>
+                                        <div id="message-box" class="message-box"></div>
                                     </div>
                                 </div>
                             </div>
@@ -309,75 +255,55 @@ export class ContactFormPageComponent extends HTMLElement {
             </div>
         `;
 
-        // Event handlers toevoegen
-        const sendButton: HTMLButtonElement | null = element.querySelector("#send-button");
-        sendButton?.addEventListener("click", async e => {
+        this.shadowRoot.innerHTML = "";
+        this.shadowRoot.append(style, element);
+
+        const sendButton: HTMLButtonElement | null = this.shadowRoot.querySelector("#send-button");
+        const nameInput: HTMLInputElement | null = this.shadowRoot.querySelector("#name-input");
+        const emailInput: HTMLInputElement | null = this.shadowRoot.querySelector("#email-input");
+        const messageInput: HTMLInputElement | null = this.shadowRoot.querySelector("#message-input");
+
+        if (!sendButton || !nameInput || !emailInput || !messageInput) {
+            console.error("Required form elements not found");
+            return;
+        }
+
+        sendButton.addEventListener("click", async e => {
             e.preventDefault();
 
-            // Formuliergegevens ophalen
-            const nameInput: HTMLInputElement = element.querySelector("#name-input") as HTMLInputElement;
-            const emailInput: HTMLInputElement = element.querySelector("#email-input") as HTMLInputElement;
-            const messageInput: HTMLInputElement = element.querySelector(
-                "#message-input"
-            ) as HTMLInputElement;
+            const name: string = nameInput.value.trim();
+            const email: string = emailInput.value.trim();
+            const message: string = messageInput.value.trim();
 
-            const name: string = nameInput.value;
-            const email: string = emailInput.value;
-            const message: string = messageInput.value;
-
-            // Validatie
             if (!name || !email || !message) {
-                alert("Alle velden zijn verplicht.");
+                this.showMessage("Alle velden zijn verplicht.", true);
                 return;
             }
 
             try {
-                console.log("Versturen van contactformulier:", { name, email, message });
-                // API aanroepen
                 const response: Response = await fetch("http://localhost:3001/contact", {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ name, email, message }),
                 });
 
                 const result: { error?: string } = await response.json();
 
                 if (response.ok) {
-                    alert("Bericht succesvol verzonden!");
-                    // Formulier resetten
+                    this.showMessage("Bericht succesvol verzonden!");
                     nameInput.value = "";
                     emailInput.value = "";
                     messageInput.value = "";
                 }
                 else {
-                    alert(`Fout: ${result.error}`);
+                    this.showMessage(`Fout: ${result.error}`, true);
                 }
             }
             catch (error) {
-                console.error("Er is een fout opgetreden:", error);
-                alert("Er is een fout opgetreden bij het verzenden van je bericht.");
+                console.error("Fout tijdens verzenden:", error);
+                this.showMessage("Er is een fout opgetreden bij het verzenden van je bericht.", true);
             }
         });
-
-        // Cancel knop event handler
-        const cancelButton: HTMLButtonElement | null = element.querySelector(".app-form-button:first-child");
-        cancelButton?.addEventListener("click", () => {
-            const nameInput: HTMLInputElement = element.querySelector("#name-input") as HTMLInputElement;
-            const emailInput: HTMLInputElement = element.querySelector("#email-input") as HTMLInputElement;
-            const messageInput: HTMLInputElement = element.querySelector(
-                "#message-input"
-            ) as HTMLInputElement;
-
-            // Formulier resetten
-            nameInput.value = "";
-            emailInput.value = "";
-            messageInput.value = "";
-        });
-
-        this.shadowRoot.firstChild?.remove();
-        this.shadowRoot.append(style, element);
     }
 }
 
