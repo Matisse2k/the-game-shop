@@ -6,12 +6,11 @@ class HomePageComponent extends HTMLElement {
     private gameImages: GameImage[] = [];
     private currentIndex: number = 0;
 
-
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
 
         this.render();
-        this.loadCarouselImage();  // Laad de carousel-afbeelding
+        this.loadCarouselImage(); // Laad de carousel-afbeelding
     }
 
     private getRandomFiveGames(allGames: GameImage[]): GameImage[] {
@@ -19,16 +18,17 @@ class HomePageComponent extends HTMLElement {
         return shuffled.slice(0, 5);
     }
 
-
     private async loadCarouselImage(): Promise<void> {
         try {
             const allImages = await this.gameService.getAllGameImages();
             this.gameImages = this.getRandomFiveGames(allImages);
-            console.log(this.gameImages[0])
+            console.log(this.gameImages[0]);
             this.currentIndex = 0;
             this.updateCarouselImage();
 
-            this.shadowRoot?.querySelector(".arrow.left")?.addEventListener("click", () => this.previousImage());
+            this.shadowRoot
+                ?.querySelector(".arrow.left")
+                ?.addEventListener("click", () => this.previousImage());
             this.shadowRoot?.querySelector(".arrow.right")?.addEventListener("click", () => this.nextImage());
         } catch (error) {
             console.error("Error loading game image:", error);
@@ -36,19 +36,18 @@ class HomePageComponent extends HTMLElement {
     }
 
     private updateCarouselImage(): void {
-        const carouselImageElement = this.shadowRoot?.getElementById("carousel-game-image") as HTMLImageElement;
+        const carouselImageElement = this.shadowRoot?.getElementById(
+            "carousel-game-image"
+        ) as HTMLImageElement;
         if (!carouselImageElement || this.gameImages.length === 0) return;
 
-       
         carouselImageElement.classList.add("fade-out");
 
-        
         setTimeout(() => {
             carouselImageElement.src = this.gameImages[this.currentIndex].image;
             carouselImageElement.classList.remove("fade-out");
-        }, 300); 
+        }, 300);
     }
-
 
     private previousImage(): void {
         if (this.gameImages.length === 0) return;
@@ -63,8 +62,6 @@ class HomePageComponent extends HTMLElement {
         this.currentIndex = (this.currentIndex + 1) % this.gameImages.length;
         this.updateCarouselImage();
     }
-
-
 
     private render(): void {
         if (!this.shadowRoot) {
@@ -216,7 +213,7 @@ class HomePageComponent extends HTMLElement {
             font-size: 0.9rem;
         }
 
-        `
+        `;
 
         this.shadowRoot!.innerHTML = `
             <style> ${style}</style>
