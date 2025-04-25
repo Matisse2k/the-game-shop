@@ -8,7 +8,7 @@ import { UserLogin } from "@shared/types";
  */
 export class LoginService implements ILoginService {
     public async loginUser(userData: UserLogin): Promise<void> {
-        const response: Response = await fetch(`${VITE_API_URL}login`, {
+        await fetch(`${VITE_API_URL}login`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
