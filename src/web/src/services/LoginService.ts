@@ -17,7 +17,6 @@ export class LoginService implements ILoginService {
             credentials: "include",
         });
 
-        console.log(response);
         return;
     }
 }
