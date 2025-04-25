@@ -24,7 +24,7 @@ export class RegisterService implements IRegisterService {
             return result.affectedRows > 0 ? User : undefined;
         }
         catch (e: unknown) {
-            throw new Error(`Failed to create session: ${e}`);
+            throw new Error(`Failed to create user: ${e}`);
         }
         finally {
             connection.release();

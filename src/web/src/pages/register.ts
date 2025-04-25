@@ -130,6 +130,7 @@ export class RegisterPageComponent extends HTMLElement {
 
         const errorList: HTMLUListElement = this._formElement.querySelector(".error-list") as HTMLUListElement;
 
+        // Store user input in variables
         const username: string = formData.get("username") as string;
         const email: string = formData.get("email") as string;
         const password: string = formData.get("password") as string;
@@ -147,7 +148,7 @@ export class RegisterPageComponent extends HTMLElement {
             errors.push("Username must be at least 4 characters long.");
         }
 
-        // Email validation (basic check)
+        // Email validation
         const emailRegex: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!email || !emailRegex.test(email)) {
             errors.push("Please enter a valid email address.");
@@ -191,6 +192,7 @@ export class RegisterPageComponent extends HTMLElement {
         };
 
         await this._registerService.createUser(userData);
+        window.location.href = ("/login");
     }
 }
 

@@ -1,0 +1,67 @@
+import { PoolConnection, ResultSetHeader } from "mysql2/promise";
+import { DatabaseService } from "./DatabaseService";
+import { ILoginService } from "@api/interfaces/ILoginService";
+
+type userIdResult = {
+    id: number;
+};
+
+export class LoginService implements ILoginService {
+    private readonly _databaseService: DatabaseService = new DatabaseService();
+
+    public async getUserByUsernameAndPassword(username: string, password: string): Promise<number | undefined> {
+        const connection: PoolConnection = await this._databaseService.openConnection();
+
+        try {
+            const result: userIdResult[] = await this._databaseService.query<userIdResult[]>(
+                connection,
+                `
+                SELECT id
+                FROM user
+                WHERE username = ?
+                AND password = SHA2(?, 256)
+                `,
+                username,
+                password
+            );
+
+            if (result.length !== 1) {
+                return undefined;
+            }
+
+            return result[0].id;
+        }
+        catch (e: unknown) {
+            throw new Error(`Failed to validate user: ${e}`);
+        }
+        finally {
+            connection.release();
+        }
+    }
+
+    public async createSession(userId: number): Promise<string | undefined> {
+        const connection: PoolConnection = await this._databaseService.openConnection();
+
+        try {
+            const sessionId: string = crypto.randomUUID();
+
+            const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
+                connection,
+                `
+                INSERT INTO session (id, userId)
+                VALUES (?, ?)
+                `,
+                sessionId,
+                userId
+            );
+
+            return result.affectedRows > 0 ? sessionId : undefined;
+        }
+        catch (e: unknown) {
+            throw new Error(`Failed to create session: ${e}`);
+        }
+        finally {
+            connection.release();
+        }
+    }
+}

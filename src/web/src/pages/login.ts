@@ -1,6 +1,8 @@
+import { UserLogin } from "@shared/types";
 import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
 import { css, html, htmlArray } from "@web/helpers/webComponents";
+import { LoginService } from "@web/services/LoginService";
 const styles: string = css`
 .container {
 }
@@ -52,6 +54,9 @@ margin: auto;
 
 `;
 export class LoginPageComponent extends HTMLElement {
+    private _loginService: LoginService = new LoginService();
+    private _formElement: HTMLFormElement | null = null;
+
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
 
@@ -91,6 +96,34 @@ export class LoginPageComponent extends HTMLElement {
         ${element}
         `;
         this.shadowRoot.append(...elements);
+
+        this._formElement = this.shadowRoot.querySelector("form");
+        if (this._formElement) {
+            this._formElement.addEventListener("submit", this.handleLogin.bind(this));
+        }
+    }
+
+    // Handles the login form
+    private async handleLogin(event: Event): Promise<void> {
+        // Prevents default form event
+        event.preventDefault();
+
+        // Returns if form element doesn't exist
+        if (!this._formElement) {
+            return;
+        }
+
+        const formData: FormData = new FormData(this._formElement);
+
+        const username: string = formData.get("username") as string;
+        const password: string = formData.get("password") as string;
+
+        const userData: UserLogin = {
+            username: username,
+            password: password,
+        };
+
+        await this._loginService.loginUser(userData);
     }
 }
 

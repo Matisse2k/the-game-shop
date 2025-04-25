@@ -32,3 +32,8 @@ export type User = {
     email: string;
     password: string;
 };
+
+export type UserLogin = {
+    username: string;
+    password: string;
+};
