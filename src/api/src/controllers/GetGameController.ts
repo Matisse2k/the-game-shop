@@ -11,7 +11,7 @@ export class GetGameController {
 
             console.log(images[0])
             res.json({
-                images: images,
+                images
             });
         } catch (e) {
             res.status(500).json({
