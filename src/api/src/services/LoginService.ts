@@ -43,8 +43,17 @@ export class LoginService implements ILoginService {
         const connection: PoolConnection = await this._databaseService.openConnection();
 
         try {
+            // Delete any existing sessions for this user
+            await this._databaseService.query(
+                connection,
+                "DELETE FROM session WHERE userId = ?",
+                userId
+            );
+
+            // Generate a new session ID
             const sessionId: string = crypto.randomUUID();
 
+            // Insert the new session
             const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
                 connection,
                 `
