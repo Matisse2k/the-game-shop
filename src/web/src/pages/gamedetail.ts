@@ -1,16 +1,22 @@
-class GameDetailsComponent extends HTMLElement {
-    connectedCallback(): void {
-        const shadow = this.attachShadow({ mode: "open" });
+interface Game {
+    title: string;
+    image: string;
+    description?: string;
+}
 
-        const raw = sessionStorage.getItem("selectedGame");
+class GameDetailsComponent extends HTMLElement {
+    public connectedCallback(): void {
+        const shadow: ShadowRoot = this.attachShadow({ mode: "open" });
+
+        const raw: string | null = sessionStorage.getItem("selectedGame");
         if (!raw) {
-            shadow.innerHTML = `<p>Geen game geselecteerd.</p>`;
+            shadow.innerHTML = "<p>Geen game geselecteerd.</p>";
             return;
         }
+        // console.log("beschrijving", game.description);
+        const game: Game = JSON.parse(raw) as Game;
 
-        const game = JSON.parse(raw);
-
-        const style = `
+        const style: string = `
             .details-container {
                 max-width: 600px;
                 margin: 2rem auto;
@@ -36,13 +42,13 @@ class GameDetailsComponent extends HTMLElement {
         `;
 
         shadow.innerHTML = `
-            <style>${style}</style>
-            <div class="details-container">
-                <img src="${game.image}" alt="Game Image" />
-                <h1>${game.title}</h1>
-                <p>${game.description || "Geen beschrijving beschikbaar."}</p>
-            </div>
-        `;
+        <style>${style}</style>
+        <div class="details-container">
+            <img src="${game.image}" alt="Game Image" />
+            <h1>${game.title}</h1>
+            <div>${game.description || "Geen beschrijving beschikbaar."}</div>
+        </div>
+    `;
     }
 }
 
