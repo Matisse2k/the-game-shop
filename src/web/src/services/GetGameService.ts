@@ -9,8 +9,8 @@ export class GetGameService implements IGetGameService {
             credentials: "include", 
         });
         const gameImages: GameImage[] = await response.json();
-        
-        return gameImages;
+
+        return gameImages.images;
     }
 
     public async getGameImageById(id: number): Promise<GameImage> {

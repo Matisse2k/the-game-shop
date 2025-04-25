@@ -1,7 +1,11 @@
+import { GameImage } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService"; // Zorg ervoor dat dit goed geconfigureerd is
 
 class HomePageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
+    private gameImages: GameImage[] = [];
+    private currentIndex: number = 0;
+
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -10,22 +14,57 @@ class HomePageComponent extends HTMLElement {
         this.loadCarouselImage();  // Laad de carousel-afbeelding
     }
 
+    private getRandomFiveGames(allGames: GameImage[]): GameImage[] {
+        const shuffled = [...allGames].sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, 5);
+    }
+
+
     private async loadCarouselImage(): Promise<void> {
         try {
-            // Haal een game-afbeelding op via de service
-            const gameImages = await this.gameService.getAllGameImages();
-            const firstGameImage = gameImages.images[0];  // Dit is een voorbeeld, pas aan naar je behoefte
-            console.log(firstGameImage);
+            const allImages = await this.gameService.getAllGameImages();
+            this.gameImages = this.getRandomFiveGames(allImages);
+            console.log(this.gameImages[0])
+            this.currentIndex = 0;
+            this.updateCarouselImage();
 
-            // Zet de afbeelding in de carousel
-            const carouselImageElement = this.shadowRoot?.getElementById("carousel-game-image") as HTMLImageElement;
-            if (carouselImageElement) {
-                carouselImageElement.src = firstGameImage.image;  // Stel de src van de afbeelding in
-            }
+            this.shadowRoot?.querySelector(".arrow.left")?.addEventListener("click", () => this.previousImage());
+            this.shadowRoot?.querySelector(".arrow.right")?.addEventListener("click", () => this.nextImage());
         } catch (error) {
             console.error("Error loading game image:", error);
         }
     }
+
+    private updateCarouselImage(): void {
+        const carouselImageElement = this.shadowRoot?.getElementById("carousel-game-image") as HTMLImageElement;
+        if (!carouselImageElement || this.gameImages.length === 0) return;
+
+       
+        carouselImageElement.classList.add("fade-out");
+
+        
+        setTimeout(() => {
+            carouselImageElement.src = this.gameImages[this.currentIndex].image;
+            carouselImageElement.classList.remove("fade-out");
+        }, 300); 
+    }
+
+
+    private previousImage(): void {
+        if (this.gameImages.length === 0) return;
+
+        this.currentIndex = (this.currentIndex - 1 + this.gameImages.length) % this.gameImages.length;
+        this.updateCarouselImage();
+    }
+
+    private nextImage(): void {
+        if (this.gameImages.length === 0) return;
+
+        this.currentIndex = (this.currentIndex + 1) % this.gameImages.length;
+        this.updateCarouselImage();
+    }
+
+
 
     private render(): void {
         if (!this.shadowRoot) {
@@ -96,7 +135,7 @@ class HomePageComponent extends HTMLElement {
         }
 
         .carousel-image {
-            width: 90%;
+            width: 60%;
             height: 300px;
             background-color: #ccc;
             display: flex;
@@ -105,7 +144,14 @@ class HomePageComponent extends HTMLElement {
             border-radius: 10px;
             font-size: 1.5rem;
             font-weight: bold;
+            transition: opacity 0.5s ease-in-out;
+            opacity: 1;
         }
+
+        .carousel-image.fade-out {
+        opacity: 0;
+        }
+
 
         .arrow {
             position: absolute;
@@ -119,11 +165,11 @@ class HomePageComponent extends HTMLElement {
         }
 
         .arrow.left {
-            left: 20px;
+            left: 10px;
         }
 
         .arrow.right {
-            right: 20px;
+            right: 10px;
         }
 
         .dot-indicator {
@@ -190,14 +236,6 @@ class HomePageComponent extends HTMLElement {
                 <div class="arrow left">&#10094;</div>
                 <img id="carousel-game-image" class="carousel-image" src="" alt="Game Image"/>
                 <div class="arrow right">&#10095;</div>
-            </div>
-
-            <div class="dot-indicator">
-                <span class="dot"></span>
-                <span class="dot"></span>
-                <span class="dot"></span>
-                <span class="dot"></span>
-                <span class="dot"></span>
             </div>
 
             <div class="games-section">
