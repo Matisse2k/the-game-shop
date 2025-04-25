@@ -64,15 +64,16 @@ class GamesPageComponent extends HTMLElement {
             gameCard.innerHTML = `
                 <img src="${game.image}" alt="${game.title}" />
                 <h2>${game.title}</h2>
+                
             `;
             gameCard.addEventListener("click", () => this.handleGameClick(game));
             gamesContainer.appendChild(gameCard);
         });
     }
 
-    private handleGameClick(game: Game): void {
-        sessionStorage.setItem("selectedGame", JSON.stringify(game));
-        window.location.href = "/gamedetail.html"; // Redirect to game detail page
+    private handleGameClick(games: Game): void {
+        console.log("Selected game:", games.id);
+        window.location.href = `/game-details.html?id=${games.id}`;
     }
 }
 window.customElements.define("games-page", GamesPageComponent);

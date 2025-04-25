@@ -1,55 +1,89 @@
-interface Game {
-    title: string;
-    image: string;
-    description?: string;
-}
+import { Game } from "@web/interfaces/IGetGameService";
+import { GetGameService } from "@web/services/GetGameService";
 
-class GameDetailsComponent extends HTMLElement {
+class GameDetailPageComponent extends HTMLElement {
+    private gameService: GetGameService = new GetGameService();
+    private game: Game | null = null;
+
     public connectedCallback(): void {
-        const shadow: ShadowRoot = this.attachShadow({ mode: "open" });
+        this.attachShadow({ mode: "open" });
+        this.render();
+        this.loadGame(); // Laad de game op basis van de id in de URL
+    }
 
-        const raw: string | null = sessionStorage.getItem("selectedGame");
-        if (!raw) {
-            shadow.innerHTML = "<p>Geen game geselecteerd.</p>";
-            return;
+    private async loadGame(): Promise<void> {
+        const urlParams: URLSearchParams = new URLSearchParams(window.location.search);
+        const gameId: string | null = urlParams.get("id");  // Haal de game-id uit de URL
+
+        if (gameId) {
+            try {
+                // Verkrijg de game op basis van de id
+                this.game = await this.gameService.getGameById(parseInt(gameId));
+                this.renderGame(); // Render de game nadat deze is geladen
+            } catch (error) {
+                console.error("Error loading game:", error);
+            }
+        } else {
+            console.error("Game ID not found in the URL");
         }
-        // console.log("beschrijving", game.description);
-        const game: Game = JSON.parse(raw) as Game;
+    }
 
+    private render(): void {
         const style: string = `
-            .details-container {
-                max-width: 600px;
-                margin: 2rem auto;
-                padding: 1rem;
-                background: #f9f9f9;
+            .game-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 20px;
+            }
+            .game-image {
+                max-width: 100%;
+                height: auto;
                 border-radius: 10px;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             }
-
-            .details-container img {
-                width: 100%;
-                border-radius: 10px;
-                margin-bottom: 1rem;
+            .game-details {
+                text-align: center;
+                margin-top: 20px;
             }
-
-            .details-container h1 {
-                margin-bottom: 0.5rem;
+            .game-title {
+                font-size: 2em;
+                margin-bottom: 10px;
             }
-
-            .details-container p {
-                color: #444;
+            .game-description {
+                font-size: 1.2em;
+                margin-bottom: 20px;
             }
         `;
 
-        shadow.innerHTML = `
-        <style>${style}</style>
-        <div class="details-container">
-            <img src="${game.image}" alt="Game Image" />
-            <h1>${game.title}</h1>
-            <div>${game.description || "Geen beschrijving beschikbaar."}</div>
-        </div>
-    `;
+        this.shadowRoot!.innerHTML = `
+            <style>${style}</style>
+            <div class="game-container">
+                <img id="game-image" class="game-image" src="" alt="Game Image">
+                <div class="game-details">
+                    <h1 class="game-title"></h1>
+                    <p class="game-description"></p>
+                    <p class="game-genre"></p>
+                    <p class="game-price"></p>
+                </div>
+            </div>
+        `;
+    }
+
+    private renderGame(): void {
+        if (this.game) {
+            const gameImage: HTMLImageElement = this.shadowRoot!.querySelector("#game-image") as HTMLImageElement;
+            const gameTitle: HTMLHeadingElement = this.shadowRoot!.querySelector(".game-title") as HTMLHeadingElement;
+            const gameDescription: HTMLParagraphElement = this.shadowRoot!.querySelector(".game-description") as HTMLParagraphElement;
+            const gameGenre: HTMLParagraphElement = this.shadowRoot!.querySelector(".game-genre") as HTMLParagraphElement;
+            const gamePrice: HTMLParagraphElement = this.shadowRoot!.querySelector(".game-price") as HTMLParagraphElement;
+
+            gameImage.src = this.game.image;
+            gameTitle.textContent = this.game.title;
+            gameDescription.textContent = this.game.description;
+            gameGenre.textContent = `Genre: ${this.game.genre}`;
+            gamePrice.textContent = `Price: $${this.game.price}`;
+        }
     }
 }
 
-window.customElements.define("game-details", GameDetailsComponent);
+customElements.define("game-details", GameDetailPageComponent);
