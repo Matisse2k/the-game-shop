@@ -14,6 +14,10 @@ export class LoginController {
         );
 
         if (!result) {
+            res
+                .json({
+                    result: "",
+                });
             return;
         }
         // Assign userId to session after login

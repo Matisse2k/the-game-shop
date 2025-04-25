@@ -3,6 +3,11 @@ import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
 import { css, html, htmlArray } from "@web/helpers/webComponents";
 import { LoginService } from "@web/services/LoginService";
+
+type LoginResult = {
+    result: string;
+};
+
 const styles: string = css`
 .container {
 }
@@ -52,6 +57,13 @@ margin: auto;
     background-color:rgb(3, 74, 126);
 }
 
+.error-list {
+    display: none;
+    color: #ff6666;
+    margin-top: 5rem;
+    list-style: inside disc;
+}
+
 `;
 export class LoginPageComponent extends HTMLElement {
     private _loginService: LoginService = new LoginService();
@@ -81,6 +93,8 @@ export class LoginPageComponent extends HTMLElement {
                             <input class="form-item" type="text" id="username" name="username" placeholder="Username" required />
                             <input class="form-item" type="password" id="password" name="password" placeholder="Password" required />
                             <input class="form-submit" type="submit" id="form-submit" name="form-submit" value="Submit" /> 
+                            <ul class="error-list">
+                            </ul>
                         </section>
                     </form>
                 </main>
@@ -123,7 +137,31 @@ export class LoginPageComponent extends HTMLElement {
             password: password,
         };
 
-        await this._loginService.loginUser(userData);
+        const result: LoginResult | undefined = await this._loginService.loginUser(userData);
+        const errorList: HTMLUListElement = this._formElement.querySelector(".error-list") as HTMLUListElement;
+
+        // Clear previous errors
+        errorList.innerHTML = "";
+
+        if (result) {
+            if (result.result === "") {
+                errorList.style.display = "block";
+                errorList.innerHTML = "<li>Username/Password incorrect!</li>";
+                return;
+            }
+            else {
+                // Hide error list if login is successful
+                errorList.style.display = "none";
+
+                // Optional: redirect user after successful login
+                window.location.href = "/"; // Change this path as needed
+            }
+        }
+        else {
+            errorList.style.display = "block";
+            errorList.innerHTML = "<li>Unexpected error occurred. Please try again.</li>";
+            return;
+        }
     }
 }
 
