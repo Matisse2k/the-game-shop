@@ -8,7 +8,7 @@ class GamesPageComponent extends HTMLElement {
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
         this.render();
-        this.loadAllGames();  // Haal alle games op en toon ze
+        this.loadAllGames(); // Haal alle games op en toon ze
     }
 
     private async loadAllGames(): Promise<void> {
@@ -33,6 +33,14 @@ class GamesPageComponent extends HTMLElement {
                 <img class="game-img" src="${game.image}" alt="Game image" />
                 <div class="game-title">${game.title}</div>
             `;
+
+            gameCard.addEventListener("click", () => {
+                // Opslaan in sessionStorage
+                sessionStorage.setItem("selectedGame", JSON.stringify(game));
+
+                // Navigeren naar de detailpagina
+                window.location.href = "/game-details.html";
+            });
 
             container.appendChild(gameCard);
         });
