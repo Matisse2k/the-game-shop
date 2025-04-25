@@ -8,3 +8,12 @@ export interface GameImage {
     image: string;
     title: string;
 }
+
+export interface Game {
+    id: number;
+    title: string;
+    description: string;
+    image: string;
+    price: number;
+    genre: string;
+}
