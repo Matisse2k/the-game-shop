@@ -18,7 +18,6 @@ class GameDetailsPageComponent extends HTMLElement {
 
     private async loadGame(): Promise<void> {
         const gameId: number | null = this.getGameIdFromUrl();
-        console.log("Game geovnden game ID:", gameId);
         if (!gameId) {
             console.error("No game ID provided in URL.");
             this.renderError("Geen game ID gevonden.");

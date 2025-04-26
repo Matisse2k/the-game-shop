@@ -9,7 +9,6 @@ export class GetGameController {
         try {
             const images = await this._getGameService.getAllGameImages();
 
-            console.log(images[0]);
             res.json({
                 images,
             });

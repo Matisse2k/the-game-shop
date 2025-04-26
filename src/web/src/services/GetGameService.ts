@@ -17,7 +17,6 @@ export class GetGameService implements IGetGameService {
         const response: Response = await fetch(`${VITE_API_URL}games/images/${id}`, {
             credentials: "include",
         });
-        console.log(response);
 
         const gameImage: GameImage = await response.json();
 

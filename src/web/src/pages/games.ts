@@ -102,7 +102,6 @@ class GamesPageComponent extends HTMLElement {
     }
 
     private handleGameClick(games: Game): void {
-        console.log("Selected game:", games.id);
         window.location.href = `/game-details.html?id=${games.id}`;
     }
 }
