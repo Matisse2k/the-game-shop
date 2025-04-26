@@ -7,17 +7,17 @@ class GameDetailsPageComponent extends HTMLElement {
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
-        this.loadGame();
+        void this.loadGame();
     }
 
     private getGameIdFromUrl(): number | null {
-        const params = new URLSearchParams(window.location.search);
-        const id = params.get("id");
+        const params: URLSearchParams = new URLSearchParams(window.location.search);
+        const id: string | null = params.get("id");
         return id ? parseInt(id, 10) : null;
     }
 
     private async loadGame(): Promise<void> {
-        const gameId = this.getGameIdFromUrl();
+        const gameId: number | null = this.getGameIdFromUrl();
         console.log("Game geovnden game ID:", gameId);
         if (!gameId) {
             console.error("No game ID provided in URL.");
@@ -28,14 +28,54 @@ class GameDetailsPageComponent extends HTMLElement {
         try {
             this.game = await this.gameService.getGameById(gameId);
             this.render();
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Error loading game:", error);
             this.renderError("Fout bij laden van het spel.");
         }
     }
 
+    private renderError(message: string): void {
+        const style: string = `
+            .container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                padding: 40px;
+                background-color: #f8f9fa;
+                box-sizing: border-box;
+            }
+            
+            .error-card {
+                max-width: 600px;
+                width: 100%;
+                background: white;
+                border-radius: 16px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                padding: 20px;
+                text-align: center;
+            }
+            
+            .error-message {
+                color: #ff3860;
+                font-size: 18px;
+            }
+        `;
+
+        this.shadowRoot!.innerHTML = `
+            <style>${style}</style>
+            <div class="container">
+                <div class="error-card">
+                    <h2>Error</h2>
+                    <p class="error-message">${message}</p>
+                </div>
+            </div>
+        `;
+    }
+
     private render(): void {
-        const style = `
+        const style: string = `
             .container {
                 display: flex;
                 justify-content: center;
@@ -47,7 +87,7 @@ class GameDetailsPageComponent extends HTMLElement {
             }
     
             .card {
-                max-width: 800px;
+                max-width: 600px;
                 width: 100%;
                 background: white;
                 border-radius: 16px;
@@ -55,54 +95,70 @@ class GameDetailsPageComponent extends HTMLElement {
                 overflow: hidden;
                 display: flex;
                 flex-direction: column;
-                gap: 20px;
             }
     
             .card img {
                 width: 100%;
-                height: auto;
+                height: 250px;
                 object-fit: cover;
             }
     
             .card-content {
                 padding: 20px;
+                max-height: 300px;
+                overflow-y: auto;
             }
     
             .card-content h2 {
                 margin-top: 0;
-                font-size: 2em;
+                font-size: 1.8em;
                 color: #333;
             }
     
             .card-content p {
                 color: #555;
-                line-height: 1.6;
+                line-height: 1.5;
+                font-size: 1em;
+                overflow-wrap: break-word;
+            }
+    
+            .card-content::-webkit-scrollbar {
+                width: 6px;
+            }
+            
+            .card-content::-webkit-scrollbar-thumb {
+                background-color: #ccc;
+                border-radius: 3px;
             }
     
             @media (max-width: 600px) {
-                .card-content {
-                    padding: 16px;
+                .card {
+                    max-width: 90%;
                 }
     
-                .card-content h2 {
-                    font-size: 1.5em;
+                .card img {
+                    height: 200px;
+                }
+    
+                .card-content {
+                    padding: 16px;
+                    max-height: 250px;
                 }
             }
         `;
-    
+
         this.shadowRoot!.innerHTML = `
             <style>${style}</style>
             <div class="container">
                 <div class="card">
-                    <img src="${this.game?.image ?? ''}" alt="${this.game?.title ?? 'Game image'}" />
+                    <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" />
                     <div class="card-content">
-                        <h2>${this.game?.title ?? 'Game Titel'}</h2>
-                        <p>${this.game?.description ?? 'Geen beschrijving beschikbaar.'}</p>
+                        <h2>${this.game?.title ?? "Game Titel"}</h2>
+                        <p>${this.game?.description ?? "Geen beschrijving beschikbaar."}</p>
                     </div>
                 </div>
             </div>
         `;
     }
 }
-
 window.customElements.define("game-details-page", GameDetailsPageComponent);

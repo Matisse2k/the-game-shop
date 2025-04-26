@@ -1,5 +1,15 @@
-import { Game } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService";
+
+// Define the Game interface locally since it's not exported from GetGameService
+interface Game {
+    id: string;
+    title: string;
+    image: string;
+    description: string;
+    price: number;
+    genre: string;
+    // Add other properties as needed
+}
 
 class GamesPageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
@@ -9,14 +19,15 @@ class GamesPageComponent extends HTMLElement {
         this.attachShadow({ mode: "open" });
 
         this.render();
-        this.loadGames(); // Laad de games
+        void this.loadGames(); // Laad de games
     }
 
     private async loadGames(): Promise<void> {
         try {
             this.games = await this.gameService.getAllGames();
             this.renderGames();
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Error loading games:", error);
         }
     }
