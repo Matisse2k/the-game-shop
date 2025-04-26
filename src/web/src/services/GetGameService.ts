@@ -36,7 +36,15 @@ export class GetGameService implements IGetGameService {
         const response: Response = await fetch(`${VITE_API_URL}games/${id}`, {
             credentials: "include",
         });
-        const game: Game = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Game niet gevonden!");
+        }
+
+        const responseJson = await response.json();
+
+        // 🔥 PAK UIT 'game'
+        const game: Game = responseJson.game; // <-- niet responseJson maar responseJson.game!!
 
         return game;
     }
