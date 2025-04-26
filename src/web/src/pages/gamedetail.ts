@@ -35,42 +35,73 @@ class GameDetailsPageComponent extends HTMLElement {
     }
 
     private render(): void {
-        if (!this.game) return;
-
-        const style: string = `
-            .game-details {
+        const style = `
+            .container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                padding: 40px;
+                background-color: #f8f9fa;
+                box-sizing: border-box;
+            }
+    
+            .card {
+                max-width: 800px;
+                width: 100%;
+                background: white;
+                border-radius: 16px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+    
+            .card img {
+                width: 100%;
+                height: auto;
+                object-fit: cover;
+            }
+    
+            .card-content {
                 padding: 20px;
             }
-            .game-details img {
-                width: 100%;
-                max-width: 500px;
-                height: auto;
-                display: block;
-                margin: 0 auto;
-                border-radius: 10px;
+    
+            .card-content h2 {
+                margin-top: 0;
+                font-size: 2em;
+                color: #333;
             }
-            .game-details h1 {
-                text-align: center;
-                margin-top: 20px;
+    
+            .card-content p {
+                color: #555;
+                line-height: 1.6;
             }
-            .game-details p {
-                text-align: center;
-                font-size: 1.2em;
+    
+            @media (max-width: 600px) {
+                .card-content {
+                    padding: 16px;
+                }
+    
+                .card-content h2 {
+                    font-size: 1.5em;
+                }
             }
         `;
-
+    
         this.shadowRoot!.innerHTML = `
             <style>${style}</style>
-            <div class="game-details">
-                <img src="${this.game.image}" alt="${this.game.title}" />
-                <h1>${this.game.title}</h1>
-                <p>${this.game.description ?? "Geen beschrijving beschikbaar."}</p>
+            <div class="container">
+                <div class="card">
+                    <img src="${this.game?.image ?? ''}" alt="${this.game?.title ?? 'Game image'}" />
+                    <div class="card-content">
+                        <h2>${this.game?.title ?? 'Game Titel'}</h2>
+                        <p>${this.game?.description ?? 'Geen beschrijving beschikbaar.'}</p>
+                    </div>
+                </div>
             </div>
         `;
-    }
-
-    private renderError(message: string): void {
-        this.shadowRoot!.innerHTML = `<p>${message}</p>`;
     }
 }
 

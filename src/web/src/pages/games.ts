@@ -16,33 +16,52 @@ class GamesPageComponent extends HTMLElement {
         try {
             this.games = await this.gameService.getAllGames();
             this.renderGames();
-        }
-        catch (error) {
+        } catch (error) {
             console.error("Error loading games:", error);
         }
     }
 
     private render(): void {
         const style: string = `
+            * {
+                box-sizing: border-box;
+            }
+    
             .games-container {
                 display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-                gap: 20px;
-                padding: 20px;
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 30px;
+                padding: 40px;
+                background-color: #f4f4f4;
             }
+    
             .game-card {
-                border: 1px solid #ccc;
-                border-radius: 10px;
+                background: white;
+                border-radius: 16px;
                 overflow: hidden;
-                text-align: center;
+                box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                cursor: pointer;
+                display: flex;
+                flex-direction: column;
             }
+    
+            .game-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+            }
+    
             .game-card img {
                 width: 100%;
-                height: auto;
+                height: 180px;
+                object-fit: cover;
             }
+    
             .game-card h2 {
-                font-size: 1.2em;
-                margin: 10px 0;
+                font-size: 1.1em;
+                margin: 16px;
+                color: #333;
+                flex-grow: 1;
             }
         `;
 
