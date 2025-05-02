@@ -25,7 +25,7 @@ export type SecretResponse = {
 };
 
 /**
- * Creates a User type
+ * Creates User types
  */
 export type User = {
     username: string;
@@ -33,7 +33,16 @@ export type User = {
     password: string;
 };
 
+export type LoggedInUser = {
+    username: string;
+    email: string;
+};
+
 export type UserLogin = {
     username: string;
     password: string;
+};
+
+export type UserSession = {
+    id: string;
 };

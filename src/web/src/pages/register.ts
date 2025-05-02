@@ -8,11 +8,11 @@ const styles: string = css`
 }
 
 .content {
-
-margin: auto;
+    margin: auto;
 }
 
 .form-container {
+    background-color: #FAF9F6;
     width: 60%;
     margin: auto;
     border-radius: 13px;
@@ -81,6 +81,7 @@ export class RegisterPageComponent extends HTMLElement {
 
         const element: HTMLElement = html`
             <div class="container">
+            <webshop-navigation></webshop-navigation>
                 <main class="content">
                     <form id="login-form">
                         <section class="form-container">

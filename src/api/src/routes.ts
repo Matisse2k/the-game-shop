@@ -3,6 +3,7 @@ import { WelcomeController } from "./controllers/WelcomeController";
 import { RegisterController } from "./controllers/RegisterController";
 import { requireValidSessionMiddleware, sessionMiddleware } from "./middleware/sessionMiddleware";
 import { LoginController } from "./controllers/LoginController";
+import { UserController } from "./controllers/UserController";
 
 // Create a router
 export const router: Router = Router();
@@ -16,9 +17,12 @@ router.get("/", (_, res) => {
 const welcomeController: WelcomeController = new WelcomeController();
 const registerController: RegisterController = new RegisterController();
 const loginController: LoginController = new LoginController();
+const userController: UserController = new UserController();
 
 // Creates a user after registration
 router.post("/register", (req, res) => registerController.createUser(req, res));
+
+// Logs user in
 router.post("/login", (req, res) => loginController.loginUser(req, res));
 
 // NOTE: After this line, all endpoints will check for a session.
@@ -33,6 +37,8 @@ router.get("/welcome", (req, res) => welcomeController.getWelcome(req, res));
 router.use(requireValidSessionMiddleware);
 
 router.get("/secret", (req, res) => welcomeController.getSecret(req, res));
+
+router.get("/user", (req, res) => userController.getLoggedInUser(req, res));
 
 // TODO: The following endpoints have to be implemented in their own respective controller
 router.get("/products", (_req, _res) => {
