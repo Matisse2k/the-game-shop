@@ -20,7 +20,11 @@ const loginController: LoginController = new LoginController();
 const userController: UserController = new UserController();
 
 // Creates a user after registration
+router.post("/check-user", (req, res) => registerController.checkExistingUser(req, res));
 router.post("/register", (req, res) => registerController.createUser(req, res));
+
+// Checks if user exists
+router.get("/user", (req, res) => userController.checkIfUserExists(req, res));
 
 // Logs user in
 router.post("/login", (req, res) => loginController.loginUser(req, res));
@@ -37,8 +41,6 @@ router.get("/welcome", (req, res) => welcomeController.getWelcome(req, res));
 router.use(requireValidSessionMiddleware);
 
 router.get("/secret", (req, res) => welcomeController.getSecret(req, res));
-
-router.get("/user", (req, res) => userController.getLoggedInUser(req, res));
 
 // TODO: The following endpoints have to be implemented in their own respective controller
 router.get("/products", (_req, _res) => {

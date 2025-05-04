@@ -1,4 +1,4 @@
-import { User } from "@shared/types";
+import { LoggedInUser, User } from "@shared/types";
 import { RegisterService } from "@web/services/RegisterService";
 import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
@@ -139,6 +139,18 @@ export class RegisterPageComponent extends HTMLElement {
 
         const errors: string[] = [];
 
+        // fetch user based on username and email
+        const userCheck: LoggedInUser = { username, email };
+        const fetchedUser: LoggedInUser | undefined = await this._registerService.checkExistingUser(userCheck);
+
+        if (fetchedUser) {
+            if (fetchedUser.username === username) {
+                errors.push("Username is already taken.");
+            }
+            if (fetchedUser.email === email) {
+                errors.push("Email is already in use.");
+            }
+        }
         // Check for empty inputs
         if (!username || !email || !password || !passwordRepeat) {
             errors.push("All fields are required.");

@@ -9,6 +9,7 @@ const styles: string = css`
 
 .navbar {
     height: 100px;
+    border-radius: 13px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -42,6 +43,7 @@ const styles: string = css`
 }
 
 .nav-links {
+    border-radius: 13px;
     position: absolute;
     top: 80px;
     left: 0;
@@ -75,8 +77,6 @@ const styles: string = css`
 .right-section {
     display: flex;
     gap: 10px;
-
-    border-radius: 13px;
     padding: 5px;
 }
 
@@ -169,27 +169,40 @@ export class NavigationComponent extends HTMLElement {
             navLinks.classList.toggle("active");
         });
 
-        // Check if the user is logged in
-        const userInfo: LoggedInUser | undefined = await this._userService.getUser();
         const profilePage: HTMLDivElement = this.shadowRoot.getElementById("right-section") as HTMLDivElement;
+        const sessionId: string | undefined = this.getCookie("session");
+        if (sessionId) {
+            // Check if the user is logged in
+            const userInfo: LoggedInUser | undefined = await this._userService.getUser();
 
-        if (userInfo) {
-            profilePage.innerHTML = `
+            if (userInfo) {
+                profilePage.innerHTML = `
             <a href="/">
                 <div class="user-profile">
                     <p>${userInfo.username}</p>
                     <img class="user-icon" src="assets/images/default-user.png">
                 </div>
             </a>
-            
             `;
+            }
         }
         else {
             profilePage.innerHTML = `
-            <a href="/login"><button>Login</button></a>
-            <a href="/register"><button>Register</button></a>
-            `;
+        <a href="/login"><button>Login</button></a>
+        <a href="/register"><button>Register</button></a>
+        `;
         }
+    }
+
+    public getCookie(name: string): string | undefined {
+        const cookies: string[] = document.cookie.split("; ");
+        for (const cookie of cookies) {
+            const [key, value] = cookie.split("=");
+            if (key === name) {
+                return decodeURIComponent(value);
+            }
+        }
+        return undefined;
     }
 }
 
