@@ -1,6 +1,8 @@
 import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
 import { WebshopEvent } from "@web/enums/WebshopEvent";
+import "@web/pages/cart.ts";
+import "@web/components/CartComponent.ts";
 
 import { html } from "@web/helpers/webComponents";
 import { WebshopEventService } from "@web/services/WebshopEventService";
@@ -26,15 +28,8 @@ export class IndexPageComponent extends HTMLElement {
 
         const element: HTMLElement = html`
             <div>
-                <webshop-navigation></webshop-navigation>
-
-                <div>
-                    <h1>
-                        Welkom bij de LucaStars Webshop!
-                    </h1>
-
-                    <webshop-welcome></webshop-welcome>
-                </div>
+               <cart-page> </cart-page>
+               <cart-component></cart-component>
             </div>
         `;
 
