@@ -23,9 +23,6 @@ const userController: UserController = new UserController();
 router.post("/check-user", (req, res) => registerController.checkExistingUser(req, res));
 router.post("/register", (req, res) => registerController.createUser(req, res));
 
-// Checks if user exists
-router.get("/user", (req, res) => userController.checkIfUserExists(req, res));
-
 // Logs user in
 router.post("/login", (req, res) => loginController.loginUser(req, res));
 
@@ -39,6 +36,9 @@ router.get("/welcome", (req, res) => welcomeController.getWelcome(req, res));
 
 // NOTE: After this line, all endpoints will require a valid session.
 router.use(requireValidSessionMiddleware);
+
+// Gets user info
+router.get("/user", (req, res) => userController.getLoggedInUser(req, res));
 
 router.get("/secret", (req, res) => welcomeController.getSecret(req, res));
 
