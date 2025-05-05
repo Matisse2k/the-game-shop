@@ -37,11 +37,17 @@ export class WelcomeController {
             return;
         }
 
+        // Clear the cookie
+        res.clearCookie("session");
+
         res.status(204).end();
     }
 
     public async deleteExpiredSessions(_req: Request, res: Response): Promise<void> {
         await this._sessionService.deleteExpiredSessions();
+
+        // Clear the cookie
+        res.clearCookie("session");
 
         res.status(204).end();
     }
