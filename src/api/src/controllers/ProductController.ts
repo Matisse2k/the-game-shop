@@ -1,15 +1,15 @@
 import { IGetGameService } from "@api/interfaces/IGetGameService";
-import { GetGameService } from "@api/services/GetGameService";
+import { ProductService } from "@api/services/ProductService";
 import { Request, Response } from "express";
 
-export class GetGameController {
-    private readonly _getGameService: IGetGameService = new GetGameService();
+export class ProductController {
+    private readonly _productService: IGetGameService = new ProductService();
 
     public async getAllGameImages(_req: Request, res: Response): Promise<void> {
         try {
-            const images = await this._getGameService.getAllGameImages();
+            const images = await this._productService.getAllGameImages();
 
-            console.log(images[0])
+            console.log(images[0]);
             res.json({
                 images
             });
@@ -29,7 +29,7 @@ export class GetGameController {
         }
 
         try {
-            const image = await this._getGameService.getGameImageById(id);
+            const image = await this._productService.getGameImageById(id);
 
             if (!image) {
                 res.status(404).json({ error: "Game image not found" });

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { WelcomeController } from "./controllers/WelcomeController";
 import { requireValidSessionMiddleware, sessionMiddleware } from "./middleware/sessionMiddleware";
-import { GetGameController } from "./controllers/GetGameController";
+import { ProductController } from "./controllers/ProductController";
 
 // Create a router
 export const router: Router = Router();
@@ -22,8 +22,8 @@ router.delete("/session", (req, res) => welcomeController.deleteSession(req, res
 router.delete("/session/expired", (req, res) => welcomeController.deleteExpiredSessions(req, res));
 router.get("/welcome", (req, res) => welcomeController.getWelcome(req, res));
 
-router.get("/games/images", (req, res) => new GetGameController().getAllGameImages(req, res));
-router.get("/games/images/:id", (req, res) => new GetGameController().getGameImageById(req, res));
+router.get("/games/images", (req, res) => new ProductController().getAllGameImages(req, res));
+router.get("/games/images/:id", (req, res) => new ProductController().getGameImageById(req, res));
 
 // NOTE: After this line, all endpoints will require a valid session.
 router.use(requireValidSessionMiddleware);
