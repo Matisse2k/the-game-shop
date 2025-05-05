@@ -12,7 +12,7 @@ export class RegisterService implements IRegisterService {
         try {
             const userExists: LoggedInUser | undefined = await this.checkExistingUser(User.username, User.email);
 
-            if (!userExists) {
+            if (userExists?.email === "" && userExists.username === "") {
                 return;
             }
             else {
