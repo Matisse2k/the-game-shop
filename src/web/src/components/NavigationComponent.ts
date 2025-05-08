@@ -4,169 +4,342 @@ import { UserService } from "@web/services/UserService";
 
 const styles: string = css`
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .navbar {
-    height: 100px;
-    border-radius: 13px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #373e98;
-    padding: 20px 30px;
-    color: white;
-    position: relative;
+  height: 90px;
+  border-radius: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #373e98 0%, #2d3277 100%);
+  padding: 0 30px;
+  color: white;
+  position: relative;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 15px rgba(55, 62, 152, 0.3);
+  transition: all 0.3s ease;
+}
 
-    margin-bottom: 2rem;
+.navbar:hover {
+  box-shadow: 0 6px 20px rgba(55, 62, 152, 0.4);
 }
 
 .left-section {
-    display: flex;
-    align-items: center;
-    gap: 15px;
+  display: flex;
+  align-items: center;
+  gap: 25px;
 }
 
 .logo a {
-    color: white;
-    text-decoration: none;
-    font-size: 20px;
-    font-weight: bold;
+  color: white;
+  text-decoration: none;
+  font-size: 28px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  transition: color 0.3s ease;
+  position: relative;
+}
+
+.logo a:hover {
+  color: #ecae20;
+}
+
+.logo a::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 3px;
+  bottom: -5px;
+  left: 0;
+  background-color: #ecae20;
+  transition: width 0.3s ease;
+}
+
+.logo a:hover::after {
+  width: 100%;
 }
 
 .hamburger {
-    font-size: 28px;
-    cursor: pointer;
-    background: none;
-    border: none;
-    color: white;
+  font-size: 28px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: white;
+  transition: color 0.3s ease, transform 0.3s ease;
+  padding: 8px;
+  border-radius: 50%;
+}
+
+.hamburger:hover {
+  color: #ecae20;
+  transform: scale(1.1);
 }
 
 .nav-links {
-    border-radius: 13px;
-    position: absolute;
-    top: 80px;
-    left: 0;
-    background-color: #373e98;
-    width: 200px;
-    display: none;
-    flex-direction: column;
-    padding: 10px 0;
-    z-index: 100;
+  border-radius: 15px;
+  position: absolute;
+  top: 90px;
+  left: 20px;
+  background: #2d3277;
+  width: 220px;
+  display: none;
+  flex-direction: column;
+  padding: 15px 0;
+  z-index: 100;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  transform: translateY(-10px);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
 .nav-links.active {
-    display: flex;
+  display: flex;
+  transform: translateY(0);
+  opacity: 1;
 }
 
 .nav-links li {
-    list-style: none;
-    padding: 10px 20px;
+  list-style: none;
+  padding: 0;
+  margin: 5px 0;
 }
 
 .nav-links li a {
-    color: white;
-    text-decoration: none;
-    font-style: italic;
+  color: white;
+  text-decoration: none;
+  font-style: normal;
+  font-weight: 500;
+  padding: 12px 25px;
+  display: block;
+  transition: all 0.3s ease;
+  position: relative;
 }
 
 .nav-links li a:hover {
-    color: #ecae20;
+  color: #ecae20;
+  background-color: rgba(236, 174, 32, 0.1);
+}
+
+.nav-links li a::before {
+  content: '→';
+  margin-right: 10px;
+  transition: transform 0.3s ease;
+  display: inline-block;
+}
+
+.nav-links li a:hover::before {
+  transform: translateX(5px);
 }
 
 .right-section {
-    display: flex;
-    gap: 10px;
-    padding: 5px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
 }
 
 .right-section button {
-    padding: 10px 20px;
-    background: #ecae20;
-    color: black;
-    border: none;
-    cursor: pointer;
-    border-radius: 13px;
+  padding: 10px 22px;
+  background: #ecae20;
+  color: #373e98;
+  border: none;
+  cursor: pointer;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(236, 174, 32, 0.3);
 }
 
 .right-section button:hover {
-    background: white;
-    color: #373e98;
+  background: white;
+  color: #373e98;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(236, 174, 32, 0.4);
 }
 
 .right-section a {
-    color: white;
-    text-decoration: none;
-    font-size: 15px;
+  color: white;
+  text-decoration: none;
 }
 
 .user-profile {
-    display: flex;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 15px;
+  border-radius: 30px;
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
 }
 
 .user-profile:hover {
-    cursor:  pointer;
+  cursor: pointer;
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .user-profile p {
-    font-size: 25px;
-    margin: 0;
+  font-size: 16px;
+  margin: 0;
+  font-weight: 500;
 }
 
 .user-icon {
-    width: 25px;
-    object-fit: contain;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ecae20;
+}
+
+.notification-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  background-color: #ecae20;
+  border-radius: 50%;
+}
+
+.user-dropdown {
+  position: absolute;
+  top: 80px;
+  right: 20px;
+  background: #2d3277;
+  border-radius: 15px;
+  width: 200px;
+  padding: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  display: none;
+  z-index: 100;
+}
+
+.user-dropdown.active {
+  display: block;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  color: white;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border-radius: 8px;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(236, 174, 32, 0.1);
+  color: #ecae20;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.1);
+  margin: 10px 0;
+}
+
+.logout-btn {
+  width: 100%;
+  text-align: center;
+  margin-top: 10px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.logout-btn:hover {
+  background-color: rgba(255, 0, 0, 0.2);
+  color: #ff6b6b;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 20px;
+    height: 80px;
+  }
+  
+  .logo a {
+    font-size: 22px;
+  }
+  
+  .right-section button {
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .left-section {
+    gap: 15px;
+  }
+  
+  .right-section {
+    gap: 10px;
+  }
+  
+  .right-section button {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+  
+  .user-profile p {
+    display: none;
+  }
 }
 `;
 
 export class NavigationComponent extends HTMLElement {
-    private _userService: UserService = new UserService();
+  private _userService: UserService = new UserService();
 
-    public connectedCallback(): void {
-        this.attachShadow({ mode: "open" });
+  public connectedCallback(): void {
+    this.attachShadow({ mode: "open" });
+    void this.render();
+  }
 
-        void this.render();
+  private async render(): Promise<void> {
+    if (!this.shadowRoot) {
+      return;
     }
 
-    private async render(): Promise<void> {
-        if (!this.shadowRoot) {
-            return;
-        }
+    const element: HTMLElement = html`
+      <nav class="navbar">
+        <div class="left-section">
+          <button class="hamburger" id="hamburger">&#9776;</button>
+          <div class="logo">
+            <a href="/index.html">Lukastore</a>
+          </div>
+        </div>
+        <div class="right-section" id="right-section">
+        </div>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#">Favorites</a></li>
+          <li><a href="#">Library</a></li>
+          <li><a href="#">Point Shop</a></li>
+          <li><a href="#">Recently Played</a></li>
+          <li><a href="#">Wishlist</a></li>
+        </ul>
+      </nav>
+    `;
 
-        const element: HTMLElement = html`
-            <nav class="navbar">
-                <div class="left-section">
-                    <button class="hamburger" id="hamburger">&#9776;</button>
-                    <div class="logo">
-                        <a href="/index.html">Lukastore</a>
-                    </div>
-                </div>
-                <div class="right-section" id="right-section">
-                </div>
-                <ul class="nav-links" id="navLinks">
-                    <li><a href="#">→ favorites</a></li>
-                    <li><a href="#">→ library</a></li>
-                    <li><a href="#">→ point shop</a></li>
-                </ul>
-            </nav>
-        `;
+    this.shadowRoot.firstChild?.remove();
 
-        this.shadowRoot.firstChild?.remove();
+    const elements: HTMLElement[] = htmlArray`
+      <style>
+        ${styles}
+      </style>
+      ${element}
+    `;
+    this.shadowRoot.append(...elements);
 
-        const elements: HTMLElement[] = htmlArray`
-                <style>
-                    ${styles}
-                </style>
-                ${element}
-                `;
-        this.shadowRoot.append(...elements);
+    const hamburger: HTMLDivElement = this.shadowRoot.getElementById("hamburger") as HTMLDivElement;
+    const navLinks: HTMLUListElement = this.shadowRoot.getElementById("navLinks") as HTMLUListElement;
 
-        const hamburger: HTMLDivElement = this.shadowRoot.getElementById("hamburger") as HTMLDivElement;
-        const navLinks: HTMLUListElement = this.shadowRoot.getElementById("navLinks") as HTMLUListElement;
-
-        hamburger.addEventListener("click", () => {
-            navLinks.classList.toggle("active");
+    hamburger.addEventListener("click", () => {
+      navLinks.classList.toggle("active");
         });
 
         const profilePage: HTMLDivElement = this.shadowRoot.getElementById("right-section") as HTMLDivElement;

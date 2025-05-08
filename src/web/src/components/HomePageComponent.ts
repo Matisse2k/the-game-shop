@@ -2,385 +2,619 @@ import { GameImage } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService";
 
 class HomePageComponent extends HTMLElement {
-    private gameService: GetGameService = new GetGameService();
-    private allGames: GameImage[] = []; // Dit is de lijst met ALLE games
-    private carouselImages: GameImage[] = [];
-    private currentIndex: number = 0;
+  private gameService: GetGameService = new GetGameService();
+  private allGames: GameImage[] = []; // Dit is de lijst met ALLE games
+  private carouselImages: GameImage[] = [];
+  private currentIndex: number = 0;
+  private autoPlayInterval: number | null = null;
 
-    public connectedCallback(): void {
-        this.attachShadow({ mode: "open" });
-        this.render();
-        this.loadImages();
+  public connectedCallback(): void {
+    this.attachShadow({ mode: "open" });
+    this.render();
+    this.loadImages();
+    
+    // Start auto-play for carousel
+    this.startAutoPlay();
+  }
+
+  public disconnectedCallback(): void {
+    // Clear auto-play interval when component is removed
+    if (this.autoPlayInterval) {
+      window.clearInterval(this.autoPlayInterval);
     }
+  }
 
-    private async loadImages(): Promise<void> {
-        try {
-            this.allGames = await this.gameService.getAllGameImages(); // Laadt alle games uit de database
-            this.previewGames(this.allGames); // Laadt een subset van games voor preview
-            this.loadCarouselImages(this.allGames); // Laadt carousel games
-        } catch (error) {
-            console.error("Error loading game images:", error);
-        }
+  private startAutoPlay(): void {
+    this.autoPlayInterval = window.setInterval(() => {
+      this.nextImage();
+    }, 5000); // Change image every 5 seconds
+  }
+
+  private async loadImages(): Promise<void> {
+    try {
+      this.allGames = await this.gameService.getAllGameImages(); // Laadt alle games uit de database
+      this.previewGames(this.allGames); // Laadt een subset van games voor preview
+      this.loadCarouselImages(this.allGames); // Laadt carousel games
+    } catch (error) {
+      console.error("Error loading game images:", error);
     }
+  }
 
-    private previewGames(images: GameImage[]): void {
-        const previewGames = this.getRandomGames(images, 4);
-        this.updatePreviewImages(previewGames);
-    }
+  private previewGames(images: GameImage[]): void {
+    const previewGames = this.getRandomGames(images, 5); // Changed from 8 to 5 games
+    this.updatePreviewImages(previewGames);
+  }
 
-    private getRandomGames(allGames: GameImage[], amount: number): GameImage[] {
-        const shuffled = [...allGames].sort(() => 0.5 - Math.random());
-        return shuffled.slice(0, amount);
-    }
+  private getRandomGames(allGames: GameImage[], amount: number): GameImage[] {
+    const shuffled = [...allGames].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, amount);
+  }
 
-    private loadCarouselImages(images: GameImage[]): void {
-        this.carouselImages = this.getRandomGames(images, 5);
-        this.currentIndex = 0;
+  private loadCarouselImages(images: GameImage[]): void {
+    this.carouselImages = this.getRandomGames(images, 5);
+    this.currentIndex = 0;
+    this.updateCarouselImage();
+
+    // Add carousel navigation with indicators
+    this.createCarouselIndicators();
+
+    this.shadowRoot?.querySelector(".arrow.left")?.addEventListener("click", () => {
+      if (this.autoPlayInterval) window.clearInterval(this.autoPlayInterval);
+      this.previousImage();
+      this.startAutoPlay();
+    });
+    this.shadowRoot?.querySelector(".arrow.right")?.addEventListener("click", () => {
+      if (this.autoPlayInterval) window.clearInterval(this.autoPlayInterval);
+      this.nextImage();
+      this.startAutoPlay();
+    });
+  }
+
+  private createCarouselIndicators(): void {
+    const indicatorsContainer = this.shadowRoot?.querySelector(".carousel-indicators");
+    if (!indicatorsContainer || !this.carouselImages.length) return;
+
+    indicatorsContainer.innerHTML = "";
+    
+    this.carouselImages.forEach((_, index) => {
+      const indicator = document.createElement("div");
+      indicator.classList.add("indicator");
+      if (index === this.currentIndex) {
+        indicator.classList.add("active");
+      }
+      
+      indicator.addEventListener("click", () => {
+        if (this.autoPlayInterval) window.clearInterval(this.autoPlayInterval);
+        this.currentIndex = index;
         this.updateCarouselImage();
+        this.startAutoPlay();
+      });
+      
+      indicatorsContainer.appendChild(indicator);
+    });
+  }
 
-        this.shadowRoot?.querySelector(".arrow.left")?.addEventListener("click", () => this.previousImage());
-        this.shadowRoot?.querySelector(".arrow.right")?.addEventListener("click", () => this.nextImage());
+  private updateCarouselImage(): void {
+    const carouselImageElement = this.shadowRoot?.getElementById("carousel-game-image") as HTMLImageElement;
+    const container = carouselImageElement?.parentElement;
+    const indicators = this.shadowRoot?.querySelectorAll(".indicator");
+
+    if (!carouselImageElement || !this.carouselImages.length || !container) return;
+
+    let overlay = container.querySelector(".carousel-overlay") as HTMLDivElement;
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.classList.add("carousel-overlay");
+      const title = document.createElement("div");
+      title.classList.add("carousel-title");
+      overlay.appendChild(title);
+      container.appendChild(overlay);
     }
 
-    private updateCarouselImage(): void {
-        const carouselImageElement = this.shadowRoot?.getElementById("carousel-game-image") as HTMLImageElement;
-        const container = carouselImageElement?.parentElement;
+    const overlayTitle = overlay.querySelector(".carousel-title") as HTMLDivElement;
 
-        if (!carouselImageElement || !this.carouselImages.length || !container) return;
+    carouselImageElement.classList.add("fade-out");
 
-        let overlay = container.querySelector(".carousel-overlay") as HTMLDivElement;
-        if (!overlay) {
-            overlay = document.createElement("div");
-            overlay.classList.add("carousel-overlay");
-            const title = document.createElement("div");
-            title.classList.add("carousel-title");
-            overlay.appendChild(title);
-            container.appendChild(overlay);
-        }
-
-        const overlayTitle = overlay.querySelector(".carousel-title") as HTMLDivElement;
-
-        carouselImageElement.classList.add("fade-out");
-
-        setTimeout(() => {
-            carouselImageElement.src = this.carouselImages[this.currentIndex].image;
-            overlayTitle.textContent = this.carouselImages[this.currentIndex].title;
-            carouselImageElement.classList.remove("fade-out");
-        }, 300);
-    }
-
-    private updatePreviewImages(previewGames: GameImage[]): void {
-        const container = this.shadowRoot?.getElementById("game-preview");
-        if (!container || !previewGames) return;
-
-        container.innerHTML = "";
-
-        previewGames.forEach((game) => {
-            const card = document.createElement("div");
-            card.classList.add("game-card");
-            card.addEventListener("click", () => this.onGameClick(game));
-
-            const imgDiv = document.createElement("div");
-            imgDiv.classList.add("game-img");
-            imgDiv.style.backgroundImage = `url(${game.image})`;
-            imgDiv.style.backgroundSize = "cover";
-            imgDiv.style.backgroundPosition = "center";
-
-            const overlay = document.createElement("div");
-            overlay.classList.add("game-overlay");
-
-            const overlayTitle = document.createElement("div");
-            overlayTitle.classList.add("game-overlay-title");
-            overlayTitle.textContent = game.title;
-
-            overlay.appendChild(overlayTitle);
-
-            const titleDiv = document.createElement("div");
-            titleDiv.classList.add("game-title");
-            titleDiv.textContent = game.title;
-
-            card.appendChild(imgDiv);
-            card.appendChild(overlay);
-            card.appendChild(titleDiv);
-
-            container.appendChild(card);
-        });
-    }
-
-    private onGameClick(game: GameImage): void {
-        alert(`Game clicked: ${game.title}`);
-    }
-
-    private previousImage(): void {
-        if (this.carouselImages.length === 0) return;
-
-        this.currentIndex = (this.currentIndex - 1 + this.carouselImages.length) % this.carouselImages.length;
-        this.updateCarouselImage();
-    }
-
-    private nextImage(): void {
-        if (this.carouselImages.length === 0) return;
-
-        this.currentIndex = (this.currentIndex + 1) % this.carouselImages.length;
-        this.updateCarouselImage();
-    }
-
-    private render(): void {
-        if (!this.shadowRoot) return;
-
-        const style = `
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        header {
-            background-color: #083a5d;
-            padding: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .hamburger {
-            font-size: 2rem;
-            color: white;
-            cursor: pointer;
-        }
-        .auth-buttons {
-            display: flex;
-            gap: 10px;
-        }
-        .auth-buttons button {
-            padding: 5px 10px;
-            cursor: pointer;
-        }
-        .auth-buttons button:first-child {
-            background-color: #1e90ff;
-            border: none;
-            color: white;
-            border-radius: 5px;
-            transition: background-color 0.3s ease;
-        }
-        .auth-buttons button:first-child:hover {
-            background-color: #0d6efd;
-        }
-        .search-bar {
-            display: flex;
-            justify-content: center;
-            margin: 1rem 0;
-            position: relative;
-        }
-        .search-bar input {
-            width: 800px;
-            padding: 10px;
-            border-radius: 20px;
-            border: 1px solid #ccc;
-            background-color:rgb(191, 191, 191);
-            transition: border 0.3s ease;
-        }
-        .search-bar input:focus {
-            border-color: #1e90ff;
-            outline: none;
-            background-color: #e6f7ff;
-        }
-        .search-suggestions {
-            position: absolute;
-            top: 45px; /* Zorgt ervoor dat de suggesties onder de zoekbalk komen */
-            background-color: #fff;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            width: 800px;
-            max-height: 200px;
-            overflow-y: auto;
-            z-index: 10;
-            display: none;
-        }
-        .search-suggestions div {
-            padding: 10px;
-            cursor: pointer;
-        }
-        .search-suggestions div:hover {
-            background-color:rgb(164, 163, 163);
-        }
-        .carousel {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 20px 0;
-            position: relative;
-        }
-        .carousel-wrapper {
-            position: relative;
-            width: 60%;
-        }
-        .carousel-image {
-            width: 100%;
-            height: 300px;
-            object-fit: cover;
-            border-radius: 10px;
-            transition: filter 0.3s ease, opacity 0.3s ease;
-        }
-        .carousel-image.fade-out {
-            opacity: 0;
-        }
-        .carousel-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0,0,0,0.5);
-            opacity: 0;
-            border-radius: 10px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: opacity 0.3s ease;
-        }
-        .carousel-title {
-            color: white;
-            font-size: 2rem;
-            font-weight: bold;
-            text-align: center;
-            pointer-events: none;
-        }
-        .carousel-wrapper:hover .carousel-image {
-            filter: blur(3px);
-        }
-        .carousel-wrapper:hover .carousel-overlay {
-            opacity: 1;
-        }
-        .arrow {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 2rem;
-            background: white;
-            border-radius: 50%;
-            padding: 5px 10px;
-            cursor: pointer;
-        }
-        .arrow.left {
-            left: 10px;
-        }
-        .arrow.right {
-            right: 10px;
-        }
-        .games-section {
-            display: flex;
-            justify-content: space-around;
-            flex-wrap: wrap;
-            margin: 2rem;
-        }
-        .game-card {
-            position: relative;
-            width: 150px;
-            text-align: center;
-            margin-bottom: 2rem;
-            cursor: pointer;
-        }
-        .game-img {
-            width: 100%;
-            height: 150px;
-            background-color: #ccc;
-            background-size: cover;
-            background-position: center;
-            border-radius: 10px;
-            transition: filter 0.3s ease;
-        }
-        .game-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 150px;
-            background-color: rgba(0, 0, 0, 0.5);
-            opacity: 0;
-            border-radius: 10px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: opacity 0.3s ease;
-        }
-        .game-overlay-title {
-            color: white;
-            font-size: 1.2rem;
-            font-weight: bold;
-            text-align: center;
-            pointer-events: none;
-        }
-        .game-card:hover .game-img {
-            filter: blur(2px);
-        }
-        .game-card:hover .game-overlay {
-            opacity: 1;
-        }
-        `;
-
-        this.shadowRoot.innerHTML = `
-            <style>${style}</style>
-            <header>
-                <div class="hamburger">&#9776;</div>
-                <div class="auth-buttons">
-                    <button>Sign in</button>
-                    <button>Register</button>
-                </div>
-            </header>
-
-            <div class="search-bar">
-                <input type="text" placeholder="Search" id="search-input"/>
-                <div class="search-suggestions" id="search-suggestions"></div>
-            </div>
-
-            <div class="carousel">
-                <div class="arrow left">&#10094;</div>
-                <div class="carousel-wrapper">
-                    <img id="carousel-game-image" class="carousel-image" src="" alt="Game Image"/>
-                    <div class="carousel-overlay">
-                        <div class="carousel-title"></div>
-                    </div>
-                </div>
-                <div class="arrow right">&#10095;</div>
-            </div>
-
-            <div class="games-section" id="game-preview"></div>
-        `;
-
-        this.attachSearchHandler();
-    }
-
-    private attachSearchHandler(): void {
-        const searchInput = this.shadowRoot?.getElementById("search-input") as HTMLInputElement;
-        const suggestions = this.shadowRoot?.getElementById("search-suggestions");
-
-        if (!searchInput || !suggestions) return;
-
-        searchInput.addEventListener("input", async (event) => {
-            const query = (event.target as HTMLInputElement).value.toLowerCase();
-            if (query) {
-                const filteredGames = this.allGames.filter(game => game.title.toLowerCase().includes(query));
-                this.showSearchSuggestions(filteredGames, suggestions);
-            } else {
-                suggestions.style.display = "none";
-            }
-        });
-    }
-
-    private showSearchSuggestions(filteredGames: GameImage[], suggestions: HTMLElement): void {
-        suggestions.innerHTML = "";
-        if (filteredGames.length) {
-            suggestions.style.display = "block";
-            filteredGames.forEach(game => {
-                const suggestionItem = document.createElement("div");
-                suggestionItem.textContent = game.title;
-                suggestionItem.addEventListener("click", () => this.onGameClick(game));
-                suggestions.appendChild(suggestionItem);
-            });
+    setTimeout(() => {
+      carouselImageElement.src = this.carouselImages[this.currentIndex].image;
+      overlayTitle.textContent = this.carouselImages[this.currentIndex].title;
+      carouselImageElement.classList.remove("fade-out");
+      
+      // Update indicators
+      indicators?.forEach((indicator, index) => {
+        if (index === this.currentIndex) {
+          indicator.classList.add("active");
         } else {
-            suggestions.style.display = "none";
+          indicator.classList.remove("active");
         }
+      });
+    }, 300);
+  }
+
+  private updatePreviewImages(previewGames: GameImage[]): void {
+    const container = this.shadowRoot?.getElementById("game-preview");
+    if (!container || !previewGames) return;
+
+    container.innerHTML = "";
+
+    previewGames.forEach((game) => {
+      const card = document.createElement("div");
+      card.classList.add("game-card");
+      card.addEventListener("click", () => this.onGameClick(game));
+
+      const imgDiv = document.createElement("div");
+      imgDiv.classList.add("game-img");
+      imgDiv.style.backgroundImage = `url(${game.image})`;
+      imgDiv.style.backgroundSize = "cover";
+      imgDiv.style.backgroundPosition = "center";
+
+      const overlay = document.createElement("div");
+      overlay.classList.add("game-overlay");
+
+      const overlayTitle = document.createElement("div");
+      overlayTitle.classList.add("game-overlay-title");
+      overlayTitle.textContent = game.title;
+
+      const buyButton = document.createElement("button");
+      buyButton.classList.add("play-button");
+      buyButton.textContent = "Buy Now";
+
+      overlay.appendChild(overlayTitle);
+      overlay.appendChild(buyButton);
+
+      const titleDiv = document.createElement("div");
+      titleDiv.classList.add("game-title");
+      titleDiv.textContent = game.title;
+
+      card.appendChild(imgDiv);
+      card.appendChild(overlay);
+      card.appendChild(titleDiv);
+
+      container.appendChild(card);
+    });
+  }
+
+  private onGameClick(game: GameImage): void {
+    alert(`Game clicked: ${game.title}`);
+  }
+
+  private previousImage(): void {
+    if (this.carouselImages.length === 0) return;
+
+    this.currentIndex = (this.currentIndex - 1 + this.carouselImages.length) % this.carouselImages.length;
+    this.updateCarouselImage();
+  }
+
+  private nextImage(): void {
+    if (this.carouselImages.length === 0) return;
+
+    this.currentIndex = (this.currentIndex + 1) % this.carouselImages.length;
+    this.updateCarouselImage();
+  }
+
+  private render(): void {
+    if (!this.shadowRoot) return;
+
+    const style = `
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    
+    .search-bar {
+      display: flex;
+      justify-content: center;
+      margin: 1.5rem 0;
+      position: relative;
+    }
+    
+    .search-bar input {
+      width: 800px;
+      padding: 12px 20px;
+      border-radius: 30px;
+      border: 2px solid #373e98;
+      background-color: rgba(255, 255, 255, 0.9);
+      transition: all 0.3s ease;
+      font-size: 1rem;
+      box-shadow: 0 4px 12px rgba(55, 62, 152, 0.1);
+    }
+    
+    .search-bar input:focus {
+      border-color: #ecae20;
+      outline: none;
+      box-shadow: 0 4px 12px rgba(236, 174, 32, 0.2);
+    }
+    
+    .search-bar input::placeholder {
+      color: #888;
+    }
+    
+    .search-suggestions {
+      position: absolute;
+      top: 45px;
+      background-color: white;
+      border: 1px solid #ecae20;
+      border-radius: 15px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+      width: 800px;
+      max-height: 300px;
+      overflow-y: auto;
+      z-index: 10;
+      display: none;
+    }
+    
+    .search-suggestions div {
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .search-suggestions div:last-child {
+      border-bottom: none;
+    }
+    
+    .search-suggestions div:hover {
+      background-color: rgba(236, 174, 32, 0.1);
+    }
+    
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin: 2rem 0 1rem;
+      color: #373e98;
+      text-align: center;
+      position: relative;
+      padding-bottom: 0.5rem;
+    }
+    
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background-color: #ecae20;
+    }
+    
+    .carousel {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0 40px;
+      position: relative;
+    }
+    
+    .carousel-wrapper {
+      position: relative;
+      width: 80%;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .carousel-image {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    
+    .carousel-image.fade-out {
+      opacity: 0;
+    }
+    
+    .carousel-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 30px;
+    }
+    
+    .carousel-title {
+      color: white;
+      font-size: 2.2rem;
+      font-weight: bold;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+      margin-bottom: 10px;
+    }
+    
+    .carousel-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .indicator.active {
+      width: 24px;
+      border-radius: 6px;
+      background-color: #ecae20;
+    }
+    
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.5rem;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      z-index: 5;
+    }
+    
+    .arrow:hover {
+      background: #ecae20;
+      color: white;
+    }
+    
+    .arrow.left {
+      left: 5%;
+    }
+    
+    .arrow.right {
+      right: 5%;
+    }
+    
+    .games-section {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 25px;
+      margin: 2rem 0;
+    }
+    
+    .game-card {
+      position: relative;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-radius: 15px;
+      overflow: hidden;
+      background-color: white;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(55, 62, 152, 0.2);
+    }
+    
+    .game-img {
+      width: 100%;
+      height: 200px;
+      background-color: #f0f0f0;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.3s ease;
+    }
+    
+    .game-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(0deg, rgba(55, 62, 152, 0.8) 0%, rgba(55, 62, 152, 0.4) 100%);
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.3s ease;
+      gap: 15px;
+    }
+    
+    .game-overlay-title {
+      color: white;
+      font-size: 1.3rem;
+      font-weight: bold;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+      padding: 0 10px;
+    }
+    
+    .play-button {
+      background-color: #ecae20;
+      color: #373e98;
+      border: none;
+      border-radius: 30px;
+      padding: 8px 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    
+    .play-button:hover {
+      background-color: white;
+      transform: scale(1.05);
+    }
+    
+    .game-card:hover .game-img {
+      transform: scale(1.05);
+    }
+    
+    .game-card:hover .game-overlay {
+      opacity: 1;
+    }
+    
+    .game-title {
+      padding: 15px;
+      font-weight: 600;
+      color: #373e98;
+      transition: color 0.3s ease;
+    }
+    
+    .game-card:hover .game-title {
+      color: #ecae20;
+    }
+    
+    .featured-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background-color: #ecae20;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      z-index: 5;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    
+    @media (max-width: 768px) {
+      .carousel-wrapper {
+        width: 90%;
+      }
+      
+      .carousel-image {
+        height: 300px;
+      }
+      
+      .carousel-title {
+        font-size: 1.8rem;
+      }
+      
+      .games-section {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      
+      .section-title {
+        font-size: 1.5rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .carousel-image {
+        height: 200px;
+      }
+      
+      .carousel-title {
+        font-size: 1.5rem;
+      }
+      
+      .games-section {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+      }
+      
+      .game-img {
+        height: 140px;
+      }
+      
+      .game-overlay {
+        height: 140px;
+      }
+      
+      .game-overlay-title {
+        font-size: 1.1rem;
+      }
+    }
+    `;
+
+    this.shadowRoot.innerHTML = `
+      <style>${style}</style>
+      <div class="container">
+        <div class="search-bar">
+          <input type="text" placeholder="Search for games..." id="search-input"/>
+          <div class="search-suggestions" id="search-suggestions"></div>
+        </div>
+
+        <div class="carousel">
+          <div class="arrow left">&#10094;</div>
+          <div class="carousel-wrapper">
+            <img id="carousel-game-image" class="carousel-image" src="" alt="Featured Game"/>
+            <div class="carousel-overlay">
+              <div class="carousel-title"></div>
+            </div>
+          </div>
+          <div class="arrow right">&#10095;</div>
+        </div>
+        
+        <div class="carousel-indicators"></div>
+
+        <h2 class="section-title">Popular Games</h2>
+        <div class="games-section" id="game-preview"></div>
+      </div>
+    `;
+
+    this.attachSearchHandler();
+  }
+
+  private attachSearchHandler(): void {
+    const searchInput = this.shadowRoot?.getElementById("search-input") as HTMLInputElement;
+    const suggestions = this.shadowRoot?.getElementById("search-suggestions");
+
+    if (!searchInput || !suggestions) return;
+
+    searchInput.addEventListener("input", async (event) => {
+      const query = (event.target as HTMLInputElement).value.toLowerCase();
+      if (query) {
+        const filteredGames = this.allGames.filter(game => game.title.toLowerCase().includes(query));
+        this.showSearchSuggestions(filteredGames, suggestions);
+      } else {
+        suggestions.style.display = "none";
+      }
+    });
+
+    // Close suggestions when clicking outside
+    document.addEventListener("click", (event) => {
+      if (event.target !== searchInput) {
+        suggestions.style.display = "none";
+      }
+    });
+  }
+
+  private showSearchSuggestions(filteredGames: GameImage[], suggestions: HTMLElement): void {
+    suggestions.innerHTML = "";
+    if (filteredGames.length) {
+      suggestions.style.display = "block";
+      filteredGames.forEach(game => {
+        const suggestionItem = document.createElement("div");
+        suggestionItem.textContent = game.title;
+        suggestionItem.addEventListener("click", () => {
+          this.onGameClick(game);
+          suggestions.style.display = "none";
+          (this.shadowRoot?.getElementById("search-input") as HTMLInputElement).value = game.title;
+        });
+        suggestions.appendChild(suggestionItem);
+      });
+    } else {
+      suggestions.style.display = "none";
+    }
+  }
 }
 
 window.customElements.define("home-page", HomePageComponent);

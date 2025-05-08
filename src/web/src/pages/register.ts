@@ -12,7 +12,8 @@ const styles: string = css`
 }
 
 .form-container {
-    background-color: #FAF9F6;
+    background-color:rgb(49, 47, 130);
+    color: white;
     width: 60%;
     margin: auto;
     border-radius: 13px;
@@ -41,15 +42,17 @@ const styles: string = css`
 
     box-sizing: content-box;
 
-    color: white;
-    background-color: #003459;
+    color: black;
+    background-color:#ecae20;
     border: none;
     transition: background-color 0.3s ease;
 }
 
 .form-submit:hover {
     cursor: pointer;
-    background-color:rgb(3, 74, 126);
+    background-color: white;
+    color: #373e98;
+    
 }
 
 .error-list {
