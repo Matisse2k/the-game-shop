@@ -1,7 +1,10 @@
 import { Router } from "express";
 import { WelcomeController } from "./controllers/WelcomeController";
+import { RegisterController } from "./controllers/RegisterController";
 import { requireValidSessionMiddleware, sessionMiddleware } from "./middleware/sessionMiddleware";
 import { ContactFormController } from "./controllers/ContactFormController";
+import { LoginController } from "./controllers/LoginController";
+import { UserController } from "./controllers/UserController";
 
 // Create a router
 export const router: Router = Router();
@@ -14,6 +17,16 @@ router.get("/", (_, res) => {
 // Forward endpoints to other routers
 const welcomeController: WelcomeController = new WelcomeController();
 const contactFormController: ContactFormController = new ContactFormController();
+const registerController: RegisterController = new RegisterController();
+const loginController: LoginController = new LoginController();
+const userController: UserController = new UserController();
+
+// Creates a user after registration
+router.post("/check-user", (req, res) => registerController.checkExistingUser(req, res));
+router.post("/register", (req, res) => registerController.createUser(req, res));
+
+// Logs user in
+router.post("/login", (req, res) => loginController.loginUser(req, res));
 
 // NOTE: After this line, all endpoints will check for a session.
 router.use(sessionMiddleware);
@@ -30,6 +43,9 @@ router.post("/contact", (req, res) => contactFormController.createContactForm(re
 
 // NOTE: After this line, all endpoints will require a valid session.
 router.use(requireValidSessionMiddleware);
+
+// Gets user info
+router.get("/user", (req, res) => userController.getLoggedInUser(req, res));
 
 router.get("/secret", (req, res) => welcomeController.getSecret(req, res));
 
