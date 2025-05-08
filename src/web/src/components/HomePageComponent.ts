@@ -3,7 +3,7 @@ import { GetGameService } from "@web/services/GetGameService";
 
 class HomePageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
-    private gameImages: GameImage[] = [];
+    private allGames: GameImage[] = []; // Dit is de lijst met ALLE games
     private carouselImages: GameImage[] = [];
     private currentIndex: number = 0;
 
@@ -13,19 +13,24 @@ class HomePageComponent extends HTMLElement {
         this.loadImages();
     }
 
-    private getRandomGames(allGames: GameImage[], amount: number): GameImage[] {
-        const shuffled = [...allGames].sort(() => 0.5 - Math.random());
-        return shuffled.slice(0, amount);
-    }
-
     private async loadImages(): Promise<void> {
         try {
-            const allImages = await this.gameService.getAllGameImages();
-            this.previewGames(allImages);
-            this.loadCarouselImages(allImages);
+            this.allGames = await this.gameService.getAllGameImages(); // Laadt alle games uit de database
+            this.previewGames(this.allGames); // Laadt een subset van games voor preview
+            this.loadCarouselImages(this.allGames); // Laadt carousel games
         } catch (error) {
             console.error("Error loading game images:", error);
         }
+    }
+
+    private previewGames(images: GameImage[]): void {
+        const previewGames = this.getRandomGames(images, 4);
+        this.updatePreviewImages(previewGames);
+    }
+
+    private getRandomGames(allGames: GameImage[], amount: number): GameImage[] {
+        const shuffled = [...allGames].sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, amount);
     }
 
     private loadCarouselImages(images: GameImage[]): void {
@@ -64,20 +69,16 @@ class HomePageComponent extends HTMLElement {
         }, 300);
     }
 
-    private previewGames(images: GameImage[]): void {
-        this.gameImages = this.getRandomGames(images, 4);
-        this.updatePreviewImages();
-    }
-
-    private updatePreviewImages(): void {
+    private updatePreviewImages(previewGames: GameImage[]): void {
         const container = this.shadowRoot?.getElementById("game-preview");
-        if (!container || !this.gameImages) return;
+        if (!container || !previewGames) return;
 
         container.innerHTML = "";
 
-        this.gameImages.forEach((game) => {
+        previewGames.forEach((game) => {
             const card = document.createElement("div");
             card.classList.add("game-card");
+            card.addEventListener("click", () => this.onGameClick(game));
 
             const imgDiv = document.createElement("div");
             imgDiv.classList.add("game-img");
@@ -104,6 +105,10 @@ class HomePageComponent extends HTMLElement {
 
             container.appendChild(card);
         });
+    }
+
+    private onGameClick(game: GameImage): void {
+        alert(`Game clicked: ${game.title}`);
     }
 
     private previousImage(): void {
@@ -163,12 +168,40 @@ class HomePageComponent extends HTMLElement {
             display: flex;
             justify-content: center;
             margin: 1rem 0;
+            position: relative;
         }
         .search-bar input {
             width: 800px;
             padding: 10px;
             border-radius: 20px;
             border: 1px solid #ccc;
+            background-color:rgb(191, 191, 191);
+            transition: border 0.3s ease;
+        }
+        .search-bar input:focus {
+            border-color: #1e90ff;
+            outline: none;
+            background-color: #e6f7ff;
+        }
+        .search-suggestions {
+            position: absolute;
+            top: 45px; /* Zorgt ervoor dat de suggesties onder de zoekbalk komen */
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 800px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10;
+            display: none;
+        }
+        .search-suggestions div {
+            padding: 10px;
+            cursor: pointer;
+        }
+        .search-suggestions div:hover {
+            background-color:rgb(164, 163, 163);
         }
         .carousel {
             display: flex;
@@ -296,24 +329,57 @@ class HomePageComponent extends HTMLElement {
             </header>
 
             <div class="search-bar">
-                <input type="text" placeholder="Search" />
+                <input type="text" placeholder="Search" id="search-input"/>
+                <div class="search-suggestions" id="search-suggestions"></div>
             </div>
 
             <div class="carousel">
                 <div class="arrow left">&#10094;</div>
-
                 <div class="carousel-wrapper">
                     <img id="carousel-game-image" class="carousel-image" src="" alt="Game Image"/>
                     <div class="carousel-overlay">
                         <div class="carousel-title"></div>
                     </div>
                 </div>
-
                 <div class="arrow right">&#10095;</div>
             </div>
 
             <div class="games-section" id="game-preview"></div>
         `;
+
+        this.attachSearchHandler();
+    }
+
+    private attachSearchHandler(): void {
+        const searchInput = this.shadowRoot?.getElementById("search-input") as HTMLInputElement;
+        const suggestions = this.shadowRoot?.getElementById("search-suggestions");
+
+        if (!searchInput || !suggestions) return;
+
+        searchInput.addEventListener("input", async (event) => {
+            const query = (event.target as HTMLInputElement).value.toLowerCase();
+            if (query) {
+                const filteredGames = this.allGames.filter(game => game.title.toLowerCase().includes(query));
+                this.showSearchSuggestions(filteredGames, suggestions);
+            } else {
+                suggestions.style.display = "none";
+            }
+        });
+    }
+
+    private showSearchSuggestions(filteredGames: GameImage[], suggestions: HTMLElement): void {
+        suggestions.innerHTML = "";
+        if (filteredGames.length) {
+            suggestions.style.display = "block";
+            filteredGames.forEach(game => {
+                const suggestionItem = document.createElement("div");
+                suggestionItem.textContent = game.title;
+                suggestionItem.addEventListener("click", () => this.onGameClick(game));
+                suggestions.appendChild(suggestionItem);
+            });
+        } else {
+            suggestions.style.display = "none";
+        }
     }
 }
 
