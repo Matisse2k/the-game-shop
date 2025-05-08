@@ -5,6 +5,10 @@ import { requireValidSessionMiddleware, sessionMiddleware } from "./middleware/s
 import { LoginController } from "./controllers/LoginController";
 import { UserController } from "./controllers/UserController";
 import { ProductController } from "./controllers/ProductController";
+// import { GetGameController } from "./controllers/GetGameController";
+import { ContactFormController } from "./controllers/ContactFormController";
+// import { LoginController } from "./controllers/LoginController";
+// import { UserController } from "./controllers/UserController";
 
 // Create a router
 export const router: Router = Router();
@@ -16,6 +20,7 @@ router.get("/", (_, res) => {
 
 // Forward endpoints to other routers
 const welcomeController: WelcomeController = new WelcomeController();
+const contactFormController: ContactFormController = new ContactFormController();
 const registerController: RegisterController = new RegisterController();
 const loginController: LoginController = new LoginController();
 const userController: UserController = new UserController();
@@ -37,6 +42,14 @@ router.get("/welcome", (req, res) => welcomeController.getWelcome(req, res));
 
 router.get("/games/images", (req, res) => new ProductController().getAllGameImages(req, res));
 router.get("/games/images/:id", (req, res) => new ProductController().getGameImageById(req, res));
+// router.get("/games/images", (req, res) => new GetGameController().getAllGameImages(req, res));
+// router.get("/games/images/:id", (req, res) => new GetGameController().getGameImageById(req, res));
+router.get("/games", (req, res) => new ProductController().getAllGames(req, res));
+router.get("/games/:id", (req, res) => new ProductController().getGameById(req, res));
+router.post("/contact", (req, res) => contactFormController.createContactForm(req, res));
+// router.get("/contact", (req, res) => contactFormController.getAllContactForms(req, res));
+// router.get("/contact/:id", (req, res) => contactFormController.getContactFormById(req, res));
+// router.put("/contact/:id/status", (req, res) => contactFormController.updateStatus(req, res));
 
 // NOTE: After this line, all endpoints will require a valid session.
 router.use(requireValidSessionMiddleware);
@@ -62,5 +75,3 @@ router.post("/cart/add", (_req, _res) => {
 router.get("/cart", (_req, _res) => {
     throw new Error("Return a list of products in the cart and the total price");
 });
-
-
