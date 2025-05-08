@@ -270,7 +270,7 @@ class HomePageComponent extends HTMLElement {
       font-size: 1.8rem;
       font-weight: 600;
       margin: 2rem 0 1rem;
-      color: #373e98;
+      color:rgb(255, 255, 255);
       text-align: center;
       position: relative;
       padding-bottom: 0.5rem;
