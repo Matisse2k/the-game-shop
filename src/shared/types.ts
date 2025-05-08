@@ -23,3 +23,26 @@ export type SecretResponse = {
     /** ID of the user */
     userId: string;
 };
+
+/**
+ * Creates User types
+ */
+export type User = {
+    username: string;
+    email: string;
+    password: string;
+};
+
+export type LoggedInUser = {
+    username: string;
+    email: string;
+};
+
+export type UserLogin = {
+    username: string;
+    password: string;
+};
+
+export type UserSession = {
+    id: string;
+};
