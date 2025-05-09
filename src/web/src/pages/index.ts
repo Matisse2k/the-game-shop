@@ -1,5 +1,7 @@
 import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
+import "@web/pages/homepage";
+
 import { WebshopEvent } from "@web/enums/WebshopEvent";
 import "@web/pages/cart.ts";
 import "@web/components/CartComponent.ts";
