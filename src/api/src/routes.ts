@@ -4,6 +4,7 @@ import { RegisterController } from "./controllers/RegisterController";
 import { requireValidSessionMiddleware, sessionMiddleware } from "./middleware/sessionMiddleware";
 import { LoginController } from "./controllers/LoginController";
 import { UserController } from "./controllers/UserController";
+import { CartController } from "./controllers/CartController";
 
 // Create a router
 export const router: Router = Router();
@@ -18,6 +19,7 @@ const welcomeController: WelcomeController = new WelcomeController();
 const registerController: RegisterController = new RegisterController();
 const loginController: LoginController = new LoginController();
 const userController: UserController = new UserController();
+const cartController: CartController = new CartController();
 
 // Creates a user after registration
 router.post("/check-user", (req, res) => registerController.checkExistingUser(req, res));
@@ -51,9 +53,7 @@ router.get("/products/:id", (_req, _res) => {
     throw new Error("Return a specific product");
 });
 
-router.post("/cart/add", (_req, _res) => {
-    throw new Error("Add a product to the cart");
-});
+router.post("/cart/add", (req, res) => cartController.addToCart(req, res));
 
 router.get("/cart", (_req, _res) => {
     throw new Error("Return a list of products in the cart and the total price");

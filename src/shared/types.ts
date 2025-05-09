@@ -46,3 +46,12 @@ export type UserLogin = {
 export type UserSession = {
     id: string;
 };
+
+export type Cart = {
+    user_id: number;
+    game_id: number;
+};
+
+export type cartResponse = {
+    success: boolean;
+};

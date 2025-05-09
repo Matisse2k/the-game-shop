@@ -1,4 +1,12 @@
+import { cartResponse } from "@shared/types";
+import { html } from "@web/helpers/webComponents";
+import { ICartService } from "@web/interfaces/ICartService";
+import { CartService } from "@web/services/CartService";
+import { get } from "http";
+import { constants } from "http2";
+
 class CartComponent extends HTMLElement {
+    private _cartService: ICartService = new CartService();
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
 
@@ -10,7 +18,8 @@ class CartComponent extends HTMLElement {
             return;
         }
 
-        const style: string = `
+        const style: HTMLElement = html`
+        <style>
         * {
             box-sizing: border-box;
             margin: 0;
@@ -108,10 +117,10 @@ class CartComponent extends HTMLElement {
             cursor: pointer;
             font-weight: bold;
         }
+        </style>
         `;
         /* TODO: make sure all static html prices are replaced with dynamic prices */
-        this.shadowRoot.innerHTML = `
-            <style>${style}</style>
+        const elements: HTMLElement = html`
             <div class="shopping-cart">
                 <div class="cart-container">
                     <div class="cart-items">
@@ -139,11 +148,26 @@ class CartComponent extends HTMLElement {
                             <span>Total:</span>
                             <span>€29,98</span>
                         </div>
-                        <button class="checkout">Checkout</button>
+                        <button id="checkout" class="checkout">Checkout</button>
                     </div>
                 </div>
             </div>
         `;
+        this.shadowRoot.firstChild?.remove();
+        this.shadowRoot.append(style, elements);
+
+        const addToCartButton: HTMLButtonElement = elements.querySelector("#checkout") as HTMLButtonElement;
+
+        addToCartButton.addEventListener("click", async () => {
+            console.log("Clicked checkout button");
+            const cartresponse: cartResponse = await this._cartService.addToCart(1, 1);
+            if (cartresponse.success) {
+                console.log("Added to cart successfully");
+            }
+            else {
+                console.error("Failed to add to cart");
+            }
+        });
     }
 }
 
