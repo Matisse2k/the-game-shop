@@ -2,8 +2,6 @@ import { cartResponse } from "@shared/types";
 import { html } from "@web/helpers/webComponents";
 import { ICartService } from "@web/interfaces/ICartService";
 import { CartService } from "@web/services/CartService";
-import { get } from "http";
-import { constants } from "http2";
 
 class CartComponent extends HTMLElement {
     private _cartService: ICartService = new CartService();
