@@ -173,10 +173,11 @@ const styles: string = css`
   border-radius: 30px;
   background-color: rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
 }
 
 .user-profile:hover {
-  cursor: pointer;
   background-color: rgba(255, 255, 255, 0.2);
 }
 
@@ -215,10 +216,15 @@ const styles: string = css`
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
   display: none;
   z-index: 100;
+  transform: translateY(-10px);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
 .user-dropdown.active {
   display: block;
+  transform: translateY(0);
+  opacity: 1;
 }
 
 .dropdown-item {
@@ -237,6 +243,12 @@ const styles: string = css`
   color: #ecae20;
 }
 
+.dropdown-icon {
+  font-size: 18px;
+  width: 20px;
+  text-align: center;
+}
+
 .dropdown-divider {
   height: 1px;
   background-color: rgba(255, 255, 255, 0.1);
@@ -249,6 +261,14 @@ const styles: string = css`
   margin-top: 10px;
   background-color: rgba(255, 255, 255, 0.1);
   color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 .logout-btn:hover {
@@ -322,12 +342,24 @@ export class NavigationComponent extends HTMLElement {
           <li><a href="#">Recently Played</a></li>
           <li><a href="#">Wishlist</a></li>
         </ul>
+        <div class="user-dropdown" id="userDropdown">
+          <a href="/profile" class="dropdown-item">
+            <i class="fas fa-user dropdown-icon"></i>
+            <span>Profile</span>
+          </a>
+          <div class="dropdown-divider"></div>
+          <div class="logout-btn" id="logoutBtn">
+            <i class="fas fa-sign-out-alt dropdown-icon"></i>
+            <span>Logout</span>
+          </div>
+        </div>
       </nav>
     `;
 
     this.shadowRoot.firstChild?.remove();
 
     const elements: HTMLElement[] = htmlArray`
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
       <style>
         ${styles}
       </style>
@@ -337,46 +369,73 @@ export class NavigationComponent extends HTMLElement {
 
     const hamburger: HTMLDivElement = this.shadowRoot.getElementById("hamburger") as HTMLDivElement;
     const navLinks: HTMLUListElement = this.shadowRoot.getElementById("navLinks") as HTMLUListElement;
+    const userDropdown: HTMLDivElement = this.shadowRoot.getElementById("userDropdown") as HTMLDivElement;
+    const logoutBtn: HTMLDivElement = this.shadowRoot.getElementById("logoutBtn") as HTMLDivElement;
 
     hamburger.addEventListener("click", () => {
       navLinks.classList.toggle("active");
+      userDropdown.classList.remove("active");
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      this.logout();
+    });
+
+    const profilePage: HTMLDivElement = this.shadowRoot.getElementById("right-section") as HTMLDivElement;
+    const sessionId: string | undefined = this.getCookie("session");
+    if (sessionId) {
+      // Check if the user is logged in
+      const userInfo: LoggedInUser | undefined = await this._userService.getUser();
+
+      if (userInfo) {
+        profilePage.innerHTML = `
+          <div class="user-profile" id="userProfileBtn">
+            <p>${userInfo.username}</p>
+            <img class="user-icon" src="assets/images/default-user.png">
+          </div>
+        `;
+
+        const userProfileBtn: HTMLDivElement = this.shadowRoot.getElementById("userProfileBtn") as HTMLDivElement;
+        userProfileBtn.addEventListener("click", () => {
+          userDropdown.classList.toggle("active");
+          navLinks.classList.remove("active");
         });
 
-        const profilePage: HTMLDivElement = this.shadowRoot.getElementById("right-section") as HTMLDivElement;
-        const sessionId: string | undefined = this.getCookie("session");
-        if (sessionId) {
-            // Check if the user is logged in
-            const userInfo: LoggedInUser | undefined = await this._userService.getUser();
-
-            if (userInfo) {
-                profilePage.innerHTML = `
-            <a href="/">
-                <div class="user-profile">
-                    <p>${userInfo.username}</p>
-                    <img class="user-icon" src="assets/images/default-user.png">
-                </div>
-            </a>
-            `;
-            }
-        }
-        else {
-            profilePage.innerHTML = `
+        // Close dropdown when clicking outside
+        document.addEventListener("click", (event) => {
+          const target = event.target as Node;
+          if (!this.shadowRoot?.contains(target) || 
+             (target !== userProfileBtn && !userProfileBtn.contains(target) && !userDropdown.contains(target))) {
+            userDropdown.classList.remove("active");
+          }
+        });
+      }
+    } else {
+      profilePage.innerHTML = `
         <a href="/login"><button>Login</button></a>
         <a href="/register"><button>Register</button></a>
-        `;
-        }
+      `;
     }
+  }
 
-    public getCookie(name: string): string | undefined {
-        const cookies: string[] = document.cookie.split("; ");
-        for (const cookie of cookies) {
-            const [key, value] = cookie.split("=");
-            if (key === name) {
-                return decodeURIComponent(value);
-            }
-        }
-        return undefined;
+  private logout(): void {
+    // Delete the session cookie
+    document.cookie = "session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    
+    // Refresh the page
+    window.location.reload();
+  }
+
+  public getCookie(name: string): string | undefined {
+    const cookies: string[] = document.cookie.split("; ");
+    for (const cookie of cookies) {
+      const [key, value] = cookie.split("=");
+      if (key === name) {
+        return decodeURIComponent(value);
+      }
     }
+    return undefined;
+  }
 }
 
 window.customElements.define("webshop-navigation", NavigationComponent);

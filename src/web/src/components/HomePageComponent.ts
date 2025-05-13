@@ -68,6 +68,14 @@ class HomePageComponent extends HTMLElement {
       this.nextImage();
       this.startAutoPlay();
     });
+
+    // Add click handler for carousel image to navigate to game details
+    const carouselWrapper = this.shadowRoot?.querySelector(".carousel-wrapper");
+    carouselWrapper?.addEventListener("click", () => {
+      if (this.carouselImages.length && this.carouselImages[this.currentIndex]) {
+        this.navigateToGameDetails(this.carouselImages[this.currentIndex].id);
+      }
+    });
   }
 
   private createCarouselIndicators(): void {
@@ -158,6 +166,12 @@ class HomePageComponent extends HTMLElement {
       const buyButton = document.createElement("button");
       buyButton.classList.add("play-button");
       buyButton.textContent = "Buy Now";
+      
+      // Prevent event propagation when clicking the button (optional)
+      buyButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        this.navigateToGameDetails(game.id);
+      });
 
       overlay.appendChild(overlayTitle);
       overlay.appendChild(buyButton);
@@ -175,7 +189,13 @@ class HomePageComponent extends HTMLElement {
   }
 
   private onGameClick(game: GameImage): void {
-    alert(`Game clicked: ${game.title}`);
+    // Replace alert with navigation to game details page
+    this.navigateToGameDetails(game.id);
+  }
+
+  private navigateToGameDetails(gameId: number): void {
+    // Navigate to game details page with the game ID
+    window.location.href = `/game-details.html?id=${gameId}`;
   }
 
   private previousImage(): void {
@@ -190,6 +210,50 @@ class HomePageComponent extends HTMLElement {
 
     this.currentIndex = (this.currentIndex + 1) % this.carouselImages.length;
     this.updateCarouselImage();
+  }
+
+  private attachSearchHandler(): void {
+    const searchInput = this.shadowRoot?.getElementById("search-input") as HTMLInputElement;
+    const suggestions = this.shadowRoot?.getElementById("search-suggestions");
+
+    if (!searchInput || !suggestions) return;
+
+    searchInput.addEventListener("input", async (event) => {
+      const query = (event.target as HTMLInputElement).value.toLowerCase();
+      if (query) {
+        const filteredGames = this.allGames.filter(game => game.title.toLowerCase().includes(query));
+        this.showSearchSuggestions(filteredGames, suggestions);
+      } else {
+        suggestions.style.display = "none";
+      }
+    });
+
+    // Close suggestions when clicking outside
+    document.addEventListener("click", (event) => {
+      if (event.target !== searchInput) {
+        suggestions.style.display = "none";
+      }
+    });
+  }
+
+  private showSearchSuggestions(filteredGames: GameImage[], suggestions: HTMLElement): void {
+    suggestions.innerHTML = "";
+    if (filteredGames.length) {
+      suggestions.style.display = "block";
+      filteredGames.forEach(game => {
+        const suggestionItem = document.createElement("div");
+        suggestionItem.textContent = game.title;
+        suggestionItem.addEventListener("click", () => {
+          // Update to navigate to game details instead of showing alert
+          this.navigateToGameDetails(game.id);
+          suggestions.style.display = "none";
+          (this.shadowRoot?.getElementById("search-input") as HTMLInputElement).value = game.title;
+        });
+        suggestions.appendChild(suggestionItem);
+      });
+    } else {
+      suggestions.style.display = "none";
+    }
   }
 
   private render(): void {
@@ -301,6 +365,12 @@ class HomePageComponent extends HTMLElement {
       border-radius: 20px;
       overflow: hidden;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      cursor: pointer; /* Add cursor pointer to indicate clickable */
+      transition: transform 0.3s ease;
+    }
+    
+    .carousel-wrapper:hover {
+      transform: scale(1.01); /* Subtle scale effect on hover */
     }
     
     .carousel-image {
@@ -404,6 +474,7 @@ class HomePageComponent extends HTMLElement {
       overflow: hidden;
       background-color: white;
       box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      cursor: pointer; /* Add cursor pointer to indicate clickable */
     }
     
     .game-card:hover {
@@ -571,49 +642,6 @@ class HomePageComponent extends HTMLElement {
     `;
 
     this.attachSearchHandler();
-  }
-
-  private attachSearchHandler(): void {
-    const searchInput = this.shadowRoot?.getElementById("search-input") as HTMLInputElement;
-    const suggestions = this.shadowRoot?.getElementById("search-suggestions");
-
-    if (!searchInput || !suggestions) return;
-
-    searchInput.addEventListener("input", async (event) => {
-      const query = (event.target as HTMLInputElement).value.toLowerCase();
-      if (query) {
-        const filteredGames = this.allGames.filter(game => game.title.toLowerCase().includes(query));
-        this.showSearchSuggestions(filteredGames, suggestions);
-      } else {
-        suggestions.style.display = "none";
-      }
-    });
-
-    // Close suggestions when clicking outside
-    document.addEventListener("click", (event) => {
-      if (event.target !== searchInput) {
-        suggestions.style.display = "none";
-      }
-    });
-  }
-
-  private showSearchSuggestions(filteredGames: GameImage[], suggestions: HTMLElement): void {
-    suggestions.innerHTML = "";
-    if (filteredGames.length) {
-      suggestions.style.display = "block";
-      filteredGames.forEach(game => {
-        const suggestionItem = document.createElement("div");
-        suggestionItem.textContent = game.title;
-        suggestionItem.addEventListener("click", () => {
-          this.onGameClick(game);
-          suggestions.style.display = "none";
-          (this.shadowRoot?.getElementById("search-input") as HTMLInputElement).value = game.title;
-        });
-        suggestions.appendChild(suggestionItem);
-      });
-    } else {
-      suggestions.style.display = "none";
-    }
   }
 }
 
