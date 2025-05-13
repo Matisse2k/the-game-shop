@@ -37,9 +37,11 @@ export class GetGameService implements IGetGameService {
                 image: row.image,
                 title: row.title,
             }));
-        } catch (e: unknown) {
+        }
+        catch (e: unknown) {
             throw new Error(`Failed to get game images: ${e}`);
-        } finally {
+        }
+        finally {
             connection.release();
         }
     }
@@ -64,12 +66,15 @@ export class GetGameService implements IGetGameService {
                 price: row.price,
                 genre: row.genre,
             }));
-        } catch (e: unknown) {
+        }
+        catch (e: unknown) {
             throw new Error(`Failed to get all games: ${e}`);
-        } finally {
+        }
+        finally {
             connection.release();
         }
     }
+
     // Pak een game op met een bepaalde id
     public async getGameById(id: number): Promise<Game | undefined> {
         const connection: PoolConnection = await this._databaseService.openConnection();
@@ -94,9 +99,11 @@ export class GetGameService implements IGetGameService {
                 price: result[0].price,
                 genre: result[0].genre,
             };
-        } catch (e: unknown) {
+        }
+        catch (e: unknown) {
             throw new Error(`Failed to get game by ID: ${e}`);
-        } finally {
+        }
+        finally {
             connection.release();
         }
     }
@@ -122,9 +129,11 @@ export class GetGameService implements IGetGameService {
                 image: result[0].image,
                 title: result[0].title,
             };
-        } catch (e: unknown) {
+        }
+        catch (e: unknown) {
             throw new Error(`Failed to get game image by ID: ${e}`);
-        } finally {
+        }
+        finally {
             connection.release();
         }
     }

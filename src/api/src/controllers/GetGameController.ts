@@ -7,7 +7,7 @@ export class GetGameController {
 
     public async getAllGameImages(_req: Request, res: Response): Promise<void> {
         try {
-            const images = await this._getGameService.getAllGameImages();
+            const images: unknown[] = await this._getGameService.getAllGameImages();
 
             res.json({
                 images,
@@ -21,7 +21,7 @@ export class GetGameController {
     }
 
     public async getGameImageById(req: Request, res: Response): Promise<void> {
-        const id = parseInt(req.params.id);
+        const id: number = parseInt(req.params.id);
 
         if (isNaN(id)) {
             res.status(400).json({ error: "Invalid game ID" });

@@ -4,6 +4,7 @@ import { GetGameService } from "@web/services/GetGameService";
 class GameDetailsPageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
     private game: Game | null = null;
+    private isLiked: boolean = false;
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -76,88 +77,93 @@ class GameDetailsPageComponent extends HTMLElement {
     private render(): void {
         const style: string = `
             .container {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                min-height: 100vh;
-                padding: 40px;
-                background-color: #f8f9fa;
-                box-sizing: border-box;
-            }
-    
-            .card {
-                max-width: 600px;
-                width: 100%;
-                background: white;
-                border-radius: 16px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-                overflow: hidden;
-                display: flex;
-                flex-direction: column;
-            }
-    
-            .card img {
-                width: 100%;
-                height: 250px;
-                object-fit: cover;
-            }
-    
-            .card-content {
-                padding: 20px;
-                max-height: 300px;
-                overflow-y: auto;
-            }
-    
-            .card-content h2 {
-                margin-top: 0;
-                font-size: 1.8em;
-                color: #333;
-            }
-    
-            .card-content p {
-                color: #555;
-                line-height: 1.5;
-                font-size: 1em;
-                overflow-wrap: break-word;
-            }
-    
-            .card-content::-webkit-scrollbar {
-                width: 6px;
-            }
-            
-            .card-content::-webkit-scrollbar-thumb {
-                background-color: #ccc;
-                border-radius: 3px;
-            }
-    
-            @media (max-width: 600px) {
-                .card {
-                    max-width: 90%;
-                }
-    
-                .card img {
-                    height: 200px;
-                }
-    
-                .card-content {
-                    padding: 16px;
-                    max-height: 250px;
-                }
-            }
-        `;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px;
+            background-color: #f8f9fa;
+            box-sizing: border-box;
+        }
+
+        .card {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .card-content h2 {
+            margin: 0;
+            font-size: 1.8em;
+            color: #333;
+        }
+
+        .card-content p {
+            color: #555;
+            line-height: 1.5;
+            font-size: 1em;
+            overflow-wrap: break-word;
+        }
+
+        .heart-button {
+            font-size: 24px;
+            color: #ccc;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            margin-left: 12px;
+        }
+
+        .heart-button.liked {
+            color: red;
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    `;
+
+        const heartClass: string = this.isLiked ? "heart-button liked" : "heart-button";
 
         this.shadowRoot!.innerHTML = `
-            <style>${style}</style>
-            <div class="container">
-                <div class="card">
-                    <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" />
-                    <div class="card-content">
+        <style>${style}</style>
+        <div class="container">
+            <div class="card">
+                <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" />
+                <div class="card-content">
+                    <div class="header-row">
                         <h2>${this.game?.title ?? "Game Titel"}</h2>
-                        <p>${this.game?.description ?? "Geen beschrijving beschikbaar."}</p>
+                        <span id="heartButton" class="${heartClass}" title="Voeg toe aan favorieten">❤️</span>
                     </div>
+                    <p>${this.game?.description ?? "Geen beschrijving beschikbaar."}</p>
                 </div>
             </div>
-        `;
+        </div>
+    `;
+
+        const heartBtn: HTMLElement = this.shadowRoot!.querySelector("#heartButton") as HTMLElement;
+        heartBtn.addEventListener("click", () => {
+            this.isLiked = !this.isLiked;
+            heartBtn.classList.toggle("liked", this.isLiked);
+        });
     }
 }
 window.customElements.define("game-details-page", GameDetailsPageComponent);
