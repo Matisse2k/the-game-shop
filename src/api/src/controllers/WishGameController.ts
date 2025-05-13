@@ -47,6 +47,7 @@ export class FavoriteGameController {
 
     // Deze methode wordt gebruikt voor het toevoegen van een game als favoriet via een andere service
     public async postGameFavorite(req: Request, res: Response): Promise<void> {
+        const userId: number = req.userId;
         const id: number = parseInt(req.params.id);
 
         // Controleer of het game ID geldig is
@@ -57,7 +58,7 @@ export class FavoriteGameController {
 
         try {
             // Voeg de game toe als favoriet via de service
-            await this._favoriteGameService.postGameFavorite(id);
+            await this._favoriteGameService.postGameFavorite(id, userId);
             res.status(200).json({ message: "Game favorite added successfully" });
         }
         catch (e) {

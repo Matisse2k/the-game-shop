@@ -12,7 +12,7 @@ type GameFavoriteQueryResult = {
 export class FavoriteGameService implements IPostGameFavoriteService {
     private readonly _databaseService: DatabaseService = new DatabaseService();
 
-    public async postGameFavorite(id: number): Promise<void> {
+    public async postGameFavorite(id: number, userId: number): Promise<void> {
         const connection: PoolConnection = await this._databaseService.openConnection();
         try {
             await this._databaseService.query(
@@ -21,7 +21,7 @@ export class FavoriteGameService implements IPostGameFavoriteService {
                 INSERT INTO user_favorite (user_id, game_id, favorite)
                 VALUES (?, ?, ?)
                 `,
-                10, id, true
+                userId, id, true
             );
         }
         catch (e: unknown) {
