@@ -1,4 +1,4 @@
-import { IFavoriteGamesService, GameFavoriteQueryResult } from "@web/interfaces/IWishGamesService";
+import { IFavoriteGamesService, } from "@web/interfaces/IWishGamesService";
 
 /**
  * Service for managing favorite games.

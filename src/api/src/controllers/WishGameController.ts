@@ -9,18 +9,15 @@ export class FavoriteGameController {
     private readonly _favoriteGameService: IPostGameFavoriteService = new FavoriteGameService();
 
     // Methode om een game toe te voegen aan de favorieten
-    public async addFavorite(req: Request<{ id: string; }, any, any, ParsedQs, Record<string, any>>, res: Response<any, Record<string, any>, number>): Promise<void> {
-        const id: number = parseInt(req.params.id);
-
-        // Controleer of het game ID geldig is
+    public async addFavorite(req: Request, res: Response): Promise<void> {
+        const id = parseInt(req.params.id);
         if (isNaN(id)) {
             res.status(400).json({ error: "Invalid game ID" });
             return;
         }
 
         try {
-            // Voeg de game toe aan de favorieten via de service
-            await this._favoriteGameService.addFavorite(id);
+            await this._favoriteGameService.postGameFavorite(id); // ✅ bestaat wél
             res.status(200).json({ message: "Game added to favorites successfully" });
         }
         catch (e) {

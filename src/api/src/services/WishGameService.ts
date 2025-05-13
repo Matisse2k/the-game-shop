@@ -1,4 +1,4 @@
-import { IPostGameFavoriteService } from "@api/interfaces/IPostGamesWishService";
+import { IPostGameFavoriteService } from "@api/interfaces/IPostGamesFavoriteService";
 import { PoolConnection } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
 
@@ -18,10 +18,10 @@ export class FavoriteGameService implements IPostGameFavoriteService {
             await this._databaseService.query(
                 connection,
                 `
-                INSERT INTO game_favorite (user_id, game_id, favorite)
+                INSERT INTO user_favorite (user_id, game_id, favorite)
                 VALUES (?, ?, ?)
                 `,
-                [1, id, true]
+                10, id, true
             );
         }
         catch (e: unknown) {

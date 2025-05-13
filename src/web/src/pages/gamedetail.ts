@@ -4,7 +4,7 @@ import { GetGameService } from "@web/services/GetGameService";
 class GameDetailsPageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
     private game: Game | null = null;
-    private isLiked: boolean = false;
+    private isInWishlist: boolean = false;
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -122,7 +122,7 @@ class GameDetailsPageComponent extends HTMLElement {
             overflow-wrap: break-word;
         }
 
-        .heart-button {
+        .wishlist-button {
             font-size: 24px;
             color: #ccc;
             cursor: pointer;
@@ -130,8 +130,8 @@ class GameDetailsPageComponent extends HTMLElement {
             margin-left: 12px;
         }
 
-        .heart-button.liked {
-            color: red;
+        .wishlist-button.in-wishlist {
+            color: green;
         }
 
         .header-row {
@@ -141,7 +141,7 @@ class GameDetailsPageComponent extends HTMLElement {
         }
     `;
 
-        const heartClass: string = this.isLiked ? "heart-button liked" : "heart-button";
+        const wishlistClass: string = this.isInWishlist ? "wishlist-button in-wishlist" : "wishlist-button";
 
         this.shadowRoot!.innerHTML = `
         <style>${style}</style>
@@ -151,7 +151,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 <div class="card-content">
                     <div class="header-row">
                         <h2>${this.game?.title ?? "Game Titel"}</h2>
-                        <span id="heartButton" class="${heartClass}" title="Voeg toe aan favorieten">❤️</span>
+                        <span id="wishlistButton" class="${wishlistClass}" title="Voeg toe aan wishlist">📝</span>
                     </div>
                     <p>${this.game?.description ?? "Geen beschrijving beschikbaar."}</p>
                 </div>
@@ -159,11 +159,12 @@ class GameDetailsPageComponent extends HTMLElement {
         </div>
     `;
 
-        const heartBtn: HTMLElement = this.shadowRoot!.querySelector("#heartButton") as HTMLElement;
-        heartBtn.addEventListener("click", () => {
-            this.isLiked = !this.isLiked;
-            heartBtn.classList.toggle("liked", this.isLiked);
+        const wishlistBtn: HTMLElement = this.shadowRoot!.querySelector("#wishlistButton") as HTMLElement;
+        wishlistBtn.addEventListener("click", () => {
+            this.isInWishlist = !this.isInWishlist;
+            wishlistBtn.classList.toggle("in-wishlist", this.isInWishlist);
         });
     }
 }
+
 window.customElements.define("game-details-page", GameDetailsPageComponent);
