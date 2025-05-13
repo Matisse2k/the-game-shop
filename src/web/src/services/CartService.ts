@@ -9,7 +9,7 @@ export class CartService implements ICartService {
             user_id: user_id,
             game_id: game_id,
         };
-        const response: Response = await fetch("/api/cart", {
+        const response: Response = await fetch(`${VITE_API_URL}cart`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -20,6 +20,11 @@ export class CartService implements ICartService {
         if (!response.ok) {
             return { success: false };
         }
+        const data: cartResponse = await response.json();
+        if (!data.success) {
+            return { success: false, message: data.message };
+        }
+
         return { success: true };
     }
 }

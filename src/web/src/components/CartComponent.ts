@@ -164,6 +164,7 @@ class CartComponent extends HTMLElement {
             }
             else {
                 console.error("Failed to add to cart");
+                console.error(cartresponse.message);
             }
         });
     }

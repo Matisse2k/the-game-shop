@@ -54,4 +54,5 @@ export type Cart = {
 
 export type cartResponse = {
     success: boolean;
+    message?: string;
 };
