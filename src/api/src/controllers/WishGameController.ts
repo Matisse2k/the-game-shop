@@ -1,5 +1,5 @@
-import { IPostGameFavoriteService } from "@api/interfaces/IPostGamesFavoriteService";
-import { FavoriteGameService } from "@api/services/FavoriteGameService";
+import { IPostGameFavoriteService } from "@api/interfaces/IPostGamesWishService";
+import { FavoriteGameService } from "@api/services/WishGameService";
 import { Request, Response } from "express";
 import { ParsedQs } from "qs";
 

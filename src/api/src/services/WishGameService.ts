@@ -1,4 +1,4 @@
-import { IPostGameFavoriteService } from "@api/interfaces/IPostGamesFavoriteService";
+import { IPostGameFavoriteService } from "@api/interfaces/IPostGamesWishService";
 import { PoolConnection } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
 

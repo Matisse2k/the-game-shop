@@ -6,7 +6,7 @@ import { GetGameController } from "./controllers/GetGameController";
 import { ContactFormController } from "./controllers/ContactFormController";
 import { LoginController } from "./controllers/LoginController";
 import { UserController } from "./controllers/UserController";
-import { FavoriteGameController } from "./controllers/FavoriteGameController";
+import { FavoriteGameController } from "./controllers/WishGameController";
 
 // Create a router
 export const router: Router = Router();
