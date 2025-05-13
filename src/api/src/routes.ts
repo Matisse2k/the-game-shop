@@ -6,6 +6,7 @@ import { GetGameController } from "./controllers/GetGameController";
 import { ContactFormController } from "./controllers/ContactFormController";
 import { LoginController } from "./controllers/LoginController";
 import { UserController } from "./controllers/UserController";
+import { ImportPriceController } from "./controllers/ImportPriceController";
 
 // Create a router
 export const router: Router = Router();
@@ -21,6 +22,10 @@ const contactFormController: ContactFormController = new ContactFormController()
 const registerController: RegisterController = new RegisterController();
 const loginController: LoginController = new LoginController();
 const userController: UserController = new UserController();
+const importPriceController: ImportPriceController = new ImportPriceController();
+
+// Import prices
+router.get("/prices", (req, res) => importPriceController.importPrices(req, res));
 
 // Creates a user after registration
 router.post("/check-user", (req, res) => registerController.checkExistingUser(req, res));
