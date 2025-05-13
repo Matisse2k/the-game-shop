@@ -2,11 +2,14 @@ import { Router } from "express";
 import { WelcomeController } from "./controllers/WelcomeController";
 import { RegisterController } from "./controllers/RegisterController";
 import { requireValidSessionMiddleware, sessionMiddleware } from "./middleware/sessionMiddleware";
-import { GetGameController } from "./controllers/GetGameController";
-import { ContactFormController } from "./controllers/ContactFormController";
 import { LoginController } from "./controllers/LoginController";
 import { UserController } from "./controllers/UserController";
 import { FavoriteGameController } from "./controllers/WishGameController";
+import { ProductController } from "./controllers/ProductController";
+// import { GetGameController } from "./controllers/GetGameController";
+import { ContactFormController } from "./controllers/ContactFormController";
+// import { LoginController } from "./controllers/LoginController";
+// import { UserController } from "./controllers/UserController";
 
 // Create a router
 export const router: Router = Router();
@@ -41,10 +44,12 @@ router.delete("/session", (req, res) => welcomeController.deleteSession(req, res
 router.delete("/session/expired", (req, res) => welcomeController.deleteExpiredSessions(req, res));
 router.get("/welcome", (req, res) => welcomeController.getWelcome(req, res));
 
-router.get("/games/images", (req, res) => new GetGameController().getAllGameImages(req, res));
-router.get("/games/images/:id", (req, res) => new GetGameController().getGameImageById(req, res));
-router.get("/games", (req, res) => new GetGameController().getAllGames(req, res));
-router.get("/games/:id", (req, res) => new GetGameController().getGameById(req, res));
+router.get("/games/images", (req, res) => new ProductController().getAllGameImages(req, res));
+router.get("/games/images/:id", (req, res) => new ProductController().getGameImageById(req, res));
+// router.get("/games/images", (req, res) => new GetGameController().getAllGameImages(req, res));
+// router.get("/games/images/:id", (req, res) => new GetGameController().getGameImageById(req, res));
+router.get("/games", (req, res) => new ProductController().getAllGames(req, res));
+router.get("/games/:id", (req, res) => new ProductController().getGameById(req, res));
 router.post("/contact", (req, res) => contactFormController.createContactForm(req, res));
 
 // NOTE: After this line, all endpoints will require a valid session.

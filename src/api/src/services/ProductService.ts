@@ -17,7 +17,7 @@ type GameQueryResult = {
     genre: string;
 };
 
-export class GetGameService implements IGetGameService {
+export class ProductService implements IGetGameService {
     private readonly _databaseService: DatabaseService = new DatabaseService();
 
     public async getAllGameImages(): Promise<GameImage[]> {
