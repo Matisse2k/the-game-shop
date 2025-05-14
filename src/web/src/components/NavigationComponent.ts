@@ -402,8 +402,8 @@ export class NavigationComponent extends HTMLElement {
                 });
 
                 // Close dropdown when clicking outside
-                document.addEventListener("click", (event) => {
-                    const target = event.target as Node;
+                document.addEventListener("click", (event: MouseEvent) => {
+                    const target: Node = event.target as Node;
                     if (!this.shadowRoot?.contains(target) || (target !== userProfileBtn && !userProfileBtn.contains(target) && !userDropdown.contains(target))) {
                         userDropdown.classList.remove("active");
                     }

@@ -1,23 +1,27 @@
-import { IPostGameFavoriteService } from "@api/interfaces/IPostGamesWishService";
 import { FavoriteGameService } from "@api/services/WishGameService";
 import { Request, Response } from "express";
-import { ParsedQs } from "qs";
 
 export class FavoriteGameController {
     // De methoden voor toevoegen en verwijderen van favorieten worden hieronder geïmplementeerd
 
-    private readonly _favoriteGameService: IPostGameFavoriteService = new FavoriteGameService();
+    private readonly _favoriteGameService = new FavoriteGameService();
 
     // Methode om een game toe te voegen aan de favorieten
     public async addFavorite(req: Request, res: Response): Promise<void> {
-        const id = parseInt(req.params.id);
+        const id: number = parseInt(req.params.id);
+        const userId: number | undefined = req.userId;
         if (isNaN(id)) {
             res.status(400).json({ error: "Invalid game ID" });
             return;
         }
 
+        if (userId === undefined) {
+            res.status(401).json({ error: "User not authenticated" });
+            return;
+        }
+
         try {
-            await this._favoriteGameService.postGameFavorite(id); // ✅ bestaat wél
+            await this._favoriteGameService.postGameFavorite(id, userId);
             res.status(200).json({ message: "Game added to favorites successfully" });
         }
         catch (e) {
@@ -26,7 +30,7 @@ export class FavoriteGameController {
     }
 
     // Methode om een game uit de favorieten te verwijderen
-    public async deleteFavorite(req: Request<{ id: string; }, any, any, ParsedQs, Record<string, any>>, res: Response<any, Record<string, any>, number>): Promise<void> {
+    public async deleteFavorite(req: Request<{ id: string }>, res: Response): Promise<void> {
         const id: number = parseInt(req.params.id);
 
         // Controleer of het game ID geldig is
@@ -37,7 +41,7 @@ export class FavoriteGameController {
 
         try {
             // Verwijder de game uit de favorieten via de service
-            await this._favoriteGameService.deleteFavorite(id);
+            await this._favoriteGameService.deleteGameFavorite(id);
             res.status(200).json({ message: "Game removed from favorites successfully" });
         }
         catch (e) {
@@ -47,7 +51,11 @@ export class FavoriteGameController {
 
     // Deze methode wordt gebruikt voor het toevoegen van een game als favoriet via een andere service
     public async postGameFavorite(req: Request, res: Response): Promise<void> {
-        const userId: number = req.userId;
+        const userId: number | undefined = req.userId;
+        if (userId === undefined) {
+            res.status(401).json({ error: "User not authenticated" });
+            return;
+        }
         const id: number = parseInt(req.params.id);
 
         // Controleer of het game ID geldig is

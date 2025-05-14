@@ -38,22 +38,21 @@ class GameDetailsPageComponent extends HTMLElement {
 
     private attachEventListeners(): void {
         // Add event listeners for the wishlist and add buttons
-        const wishlistBtn = this.shadowRoot?.querySelector("#wishlist-btn");
-        const addBtn = this.shadowRoot?.querySelector("#add-btn");
+        const wishlistBtn: HTMLElement | null = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement | null;
+        const addBtn: HTMLElement | null = this.shadowRoot?.querySelector("#add-btn") as HTMLElement | null;
 
         wishlistBtn?.addEventListener("click", () => this.toggleWishlist());
         addBtn?.addEventListener("click", () => this.addToCart());
     }
 
     private toggleWishlist(): void {
-        const wishlistBtn = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
-        const wishlistIcon = wishlistBtn?.querySelector("i") as HTMLElement;
+        const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
+        const wishlistIcon: HTMLElement = wishlistBtn.querySelector("i") as HTMLElement;
 
         if (wishlistIcon.classList.contains("far")) {
             wishlistIcon.classList.remove("far");
             wishlistIcon.classList.add("fas");
             wishlistBtn.setAttribute("title", "Remove from wishlist");
-            console.log(`Added game ${this.game?.id} to wishlist`);
         }
         else {
             wishlistIcon.classList.remove("fas");
@@ -419,10 +418,12 @@ class GameDetailsPageComponent extends HTMLElement {
     `;
 
         const wishlistBtn: HTMLElement | null = this.shadowRoot!.querySelector("#wishlist-btn");
-        wishlistBtn.addEventListener("click", () => {
-            this.isInWishlist = !this.isInWishlist;
-            wishlistBtn.classList.toggle("in-wishlist", this.isInWishlist);
-        });
+        if (wishlistBtn) {
+            wishlistBtn.addEventListener("click", () => {
+                this.isInWishlist = !this.isInWishlist;
+                wishlistBtn.classList.toggle("in-wishlist", this.isInWishlist);
+            });
+        }
     }
 }
 

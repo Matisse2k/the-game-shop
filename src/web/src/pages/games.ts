@@ -25,7 +25,8 @@ class GamesPageComponent extends HTMLElement {
         try {
             this.games = await this.gameService.getAllGames();
             this.renderGames();
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Error loading games:", error);
         }
     }
@@ -237,18 +238,18 @@ class GamesPageComponent extends HTMLElement {
     }
 
     private renderGames(): void {
-        const gamesGrid = this.shadowRoot!.getElementById("games-grid");
+        const gamesGrid: HTMLElement | null = this.shadowRoot!.getElementById("games-grid");
         if (!gamesGrid || !this.games.length) return;
 
         gamesGrid.innerHTML = "";
 
         this.games.forEach((game) => {
-            const card = document.createElement("div");
+            const card: HTMLDivElement = document.createElement("div");
             card.classList.add("game-card");
             card.addEventListener("click", () => this.navigateToGameDetails(game.id));
 
             // Format price if available
-            const priceDisplay = game.price ? `$${game.price.toFixed(2)}` : "Free";
+            const priceDisplay: string = game.price ? `$${game.price.toFixed(2)}` : "Free";
 
             // Create HTML structure
             card.innerHTML = `
@@ -263,9 +264,9 @@ class GamesPageComponent extends HTMLElement {
             `;
 
             // Add event listener to prevent event propagation when clicking the button
-            const buyButton = card.querySelector(".buy-button");
+            const buyButton: HTMLButtonElement | null = card.querySelector(".buy-button");
             if (buyButton) {
-                buyButton.addEventListener("click", (event) => {
+                buyButton.addEventListener("click", event => {
                     event.stopPropagation();
                     this.navigateToGameDetails(game.id);
                 });
