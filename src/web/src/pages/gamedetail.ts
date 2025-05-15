@@ -1,10 +1,13 @@
 import { Game } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService";
+import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
 
 class GameDetailsPageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
     private game: Game | null = null;
     private isInWishlist: boolean = false;
+    private gameId: number = this.getGameIdFromUrl()!;
+    private wishlistService: FavoriteGamesService = new FavoriteGamesService();
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -45,11 +48,12 @@ class GameDetailsPageComponent extends HTMLElement {
         addBtn?.addEventListener("click", () => this.addToCart());
     }
 
-    private toggleWishlist(): void {
+    private async toggleWishlist(): Promise<void> {
         const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
         const wishlistIcon: HTMLElement = wishlistBtn.querySelector("i") as HTMLElement;
 
         if (wishlistIcon.classList.contains("far")) {
+            await this.wishlistService.postGameFavorite(this.gameId);
             wishlistIcon.classList.remove("far");
             wishlistIcon.classList.add("fas");
             wishlistBtn.setAttribute("title", "Remove from wishlist");
