@@ -62,27 +62,24 @@ class GameDetailsPageComponent extends HTMLElement {
         msg.style.zIndex = "9999";
         msg.style.fontWeight = "bold";
         this.shadowRoot!.appendChild(msg);
-        setTimeout(() => msg.remove(), 2000);
     }
 
     private async toggleWishlist(): Promise<void> {
         const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
-        const wishlistIcon: HTMLElement = wishlistBtn.querySelector("i") as HTMLElement;
 
         try {
-            if (wishlistIcon.classList.contains("far")) {
+            const isInWishlist = wishlistBtn.getAttribute("data-in-wishlist") === "true";
+
+            if (!isInWishlist) {
                 await this.wishlistService.postGameFavorite(this.gameId);
-                wishlistIcon.classList.remove("far");
-                wishlistIcon.classList.add("fas");
-                wishlistBtn.setAttribute("title", "Remove from wishlist");
+                wishlistBtn.setAttribute("data-in-wishlist", "true");
                 this.showMessage("Spel toegevoegd aan je wishlist!");
             }
             // else {
-            //     // Hier eventueel een service call voor verwijderen
-            //     wishlistIcon.classList.remove("fas");
-            //     wishlistIcon.classList.add("far");
-            //     wishlistBtn.setAttribute("title", "Add to wishlist");
-            //     this.showMessage("Spel verwijderd uit je wishlist.");
+            //     // eventueel: verwijderen
+            //     // this.wishlistService.deleteFavorite(this.gameId);
+            //     wishlistBtn.setAttribute("data-in-wishlist", "false");
+            //     this.showMessage("Spel verwijderd uit je wishlist!");
             // }
         }
         catch (error) {
@@ -425,7 +422,6 @@ class GameDetailsPageComponent extends HTMLElement {
                                 <!-- Wishlist heart button -->
                                 <button  class="action-button" id="wishlist-btn" title="Add to wishlist">
                                     <img src="assets/images/wishlist.png" alt="Wishlist" class="wishlist-icon">
-                                    
                                 </button>
                                 <!-- Plus button for adding -->
                                 <button class="action-button" id="add-btn" title="Add">
