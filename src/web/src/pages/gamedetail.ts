@@ -77,16 +77,16 @@ class GameDetailsPageComponent extends HTMLElement {
                 wishlistBtn.setAttribute("title", "Remove from wishlist");
                 this.showMessage("Spel toegevoegd aan je wishlist!");
             }
-            else {
-                // Hier eventueel een service call voor verwijderen
-                wishlistIcon.classList.remove("fas");
-                wishlistIcon.classList.add("far");
-                wishlistBtn.setAttribute("title", "Add to wishlist");
-                this.showMessage("Spel verwijderd uit je wishlist.");
-            }
+            // else {
+            //     // Hier eventueel een service call voor verwijderen
+            //     wishlistIcon.classList.remove("fas");
+            //     wishlistIcon.classList.add("far");
+            //     wishlistBtn.setAttribute("title", "Add to wishlist");
+            //     this.showMessage("Spel verwijderd uit je wishlist.");
+            // }
         }
         catch (error) {
-            this.showMessage("Er is iets misgegaan bij het aanpassen van je wishlist.");
+            this.showMessage("Dit spel komt al voor in je wishlist.");
         }
     }
 
