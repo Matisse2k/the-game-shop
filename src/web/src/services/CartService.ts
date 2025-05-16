@@ -1,16 +1,16 @@
-import { Cart, cartResponse } from "@shared/types";
+import { Cart, cartResponse, GetCartResponse } from "@shared/types";
 import { ICartService } from "@web/interfaces/ICartService";
 /**
  * Service for fetching game images from the backend API.
  */
 export class CartService implements ICartService {
-    public async addToCart(user_id: number, game_id: number): Promise<cartResponse> {
+    public async addToCart(game_id: number): Promise<cartResponse> {
         const gameContent: Cart = {
-            user_id: user_id,
             game_id: game_id,
         };
         const response: Response = await fetch(`${VITE_API_URL}cart`, {
             method: "POST",
+            credentials: "include",
             headers: {
                 "Content-Type": "application/json",
             },
@@ -28,9 +28,20 @@ export class CartService implements ICartService {
         return { success: true };
     }
 
-    public async getCart(user_id: number) {
-        const res = await fetch(`${VITE_API_URL}cart/${user_id}`, { method: "GET" });
-        if (!res.ok) return { success: false, items: [] };
-        return res.json();
+    public async getCart(): Promise<GetCartResponse> {
+        const response: Response = await fetch(`${VITE_API_URL}get/cart`, {
+            method: "GET",
+            credentials: "include",
+        });
+
+        // Bij network/fetch-fout of 4xx/5xx
+        if (!response.ok) {
+            return { success: false, items: [] };
+        }
+
+        // Parse en cast
+        const data = (await response.json()) as GetCartResponse;
+        // data heeft nu altijd .success én .items
+        return data;
     }
 }

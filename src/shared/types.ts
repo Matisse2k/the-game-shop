@@ -48,7 +48,6 @@ export type UserSession = {
 };
 
 export type Cart = {
-    user_id: number;
     game_id: number;
 };
 
@@ -60,7 +59,11 @@ export type cartResponse = {
 export type CartItemDetail = {
     id: number;
     title: string;
-    short_description: string;
-    image_url: string;
+    image: string;
     price: number;
+};
+
+export type GetCartResponse = {
+    success: boolean;
+    items: CartItemDetail[];
 };

@@ -1,4 +1,4 @@
-import { cartResponse, CartItemDetail } from "@shared/types";
+import { cartResponse, CartItemDetail, GetCartResponse } from "@shared/types";
 import { html } from "@web/helpers/webComponents";
 import { ICartService } from "@web/interfaces/ICartService";
 import { CartService } from "@web/services/CartService";
@@ -15,7 +15,7 @@ class CartComponent extends HTMLElement {
         if (!this.shadowRoot) return;
 
         // ─── TS-LOGICA: data ophalen ──────────────────────────────────
-        const cartresponse = await this._cartService.getCart(1 /* userId */);
+        const cartresponse: GetCartResponse = await this._cartService.getCart();
         const items: CartItemDetail[] = cartresponse.success ? cartresponse.items : [];
 
         // ─── TS-LOGICA: totale prijs berekenen ────────────────────────
@@ -105,12 +105,11 @@ class CartComponent extends HTMLElement {
           <div class="cart-items">
             ${items.map(item => html`
               <div class="item">
-                <img src="${item.image_url}" alt="${item.title}" />
+                <img src="${item.image}" alt="${item.title}" />
                 <div class="info">
                   <h3>${item.title}</h3>
-                  <p>${item.short_description}…</p>
                 </div>
-                <div class="price">€${item.price.toFixed(2)}</div>
+                <div class="price">€${item.price}</div>
               </div>
             `)}
           </div>
@@ -119,7 +118,7 @@ class CartComponent extends HTMLElement {
             <div>Shipping: Free</div>
             <div class="total">
               <span>Total:</span>
-              <span>€${total.toFixed(2)}</span>
+              <span>€${total}</span>
             </div>
             <button id="checkout" class="checkout">Checkout</button>
             <button id="addToCart" class="addToCart">Add to cart</button>
@@ -136,7 +135,8 @@ class CartComponent extends HTMLElement {
 
         addToCartButton.addEventListener("click", async () => {
             console.log("Clicked addToCart button");
-            const cartresponse: cartResponse = await this._cartService.addToCart(1, 1);
+            const gameId: number = 1; // Replace with the actual game ID you want to add to the cart
+            const cartresponse: cartResponse = await this._cartService.addToCart(gameId);
             if (cartresponse.success) {
                 console.log("Added to cart successfully");
             }

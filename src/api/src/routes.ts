@@ -33,7 +33,6 @@ router.post("/register", (req, res) => registerController.createUser(req, res));
 
 // Logs user in
 router.post("/login", (req, res) => loginController.loginUser(req, res));
-router.post("/cart", (req, res) => cartController.addToCart(req, res));
 
 // NOTE: After this line, all endpoints will check for a session.
 router.use(sessionMiddleware);
@@ -53,7 +52,6 @@ router.post("/contact", (req, res) => contactFormController.createContactForm(re
 // router.get("/contact", (req, res) => contactFormController.getAllContactForms(req, res));
 // router.get("/contact/:id", (req, res) => contactFormController.getContactFormById(req, res));
 // router.put("/contact/:id/status", (req, res) => contactFormController.updateStatus(req, res));
-
 
 // NOTE: After this line, all endpoints will require a valid session.
 router.use(requireValidSessionMiddleware);
@@ -75,4 +73,4 @@ router.get("/products/:id", (_req, _res) => {
 router.post("/cart", (req, res) => cartController.addToCart(req, res));
 
 // gets all products in the cart
-router.get("/cart/:user_id", cartController.getCart.bind(cartController));
+router.get("/get/cart/", (req, res) => cartController.getCart(req, res));

@@ -8,13 +8,15 @@ export class CartController {
 
     public async addToCart(req: Request, res: Response): Promise<void> {
         const data: Cart = req.body as Cart;
-        const success: cartResponse = await this._cartService.addToCart(data.user_id, data.game_id);
+
+        const user_id: number = Number(req.userId);
+        const success: cartResponse = await this._cartService.addToCart(user_id, data.game_id);
         res.status(201).json(success);
     };
 
     public async getCart(req: Request, res: Response): Promise<void> {
-        const userId: number = Number(req.params.user_id);
-        const result: cartResponse = await this._cartService.getCart(userId);
+        const user_id: number = Number(req.userId);
+        const result: cartResponse = await this._cartService.getCart(user_id);
         res.status(result.success ? 200 : 500).json(result);
     }
 }

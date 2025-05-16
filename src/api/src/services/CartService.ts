@@ -11,6 +11,7 @@ export class CartService implements ICartService {
 
         try {
             let cartId: number | null = null;
+            console.log("Adding to cart", user_id, game_id);
 
             // Check if a cart already exists for the user
             const existingCart: { id: number }[] = await this._databaseService.query<{ id: number }[]>(
@@ -75,10 +76,8 @@ export class CartService implements ICartService {
       SELECT
         g.id,
         g.title,
-        SUBSTRING_INDEX(g.description, '. ', 2),
-        '...' 
-        ) AS short_description,
-        g.image_url,
+        CONCAT(SUBSTRING_INDEX(g.description, '. ', 1), '...') AS short_description,
+        g.image,
         g.price
       FROM carts c
       JOIN cart_items ci ON ci.cart_id = c.id
@@ -88,10 +87,12 @@ export class CartService implements ICartService {
     `, [user_id]);
 
             return { success: true, items };
-        } catch (e: unknown) {
+        }
+        catch (e: unknown) {
             console.error("Failed to fetch cart:", e);
             return { success: false, items: [] };
-        } finally {
+        }
+        finally {
             connection.release();
         }
     }
