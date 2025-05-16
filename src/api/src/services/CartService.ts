@@ -1,4 +1,4 @@
-import { cartResponse } from "@shared/types";
+import { CartItemDetail, cartResponse } from "@shared/types";
 import { DatabaseService } from "./DatabaseService";
 import { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { ICartService } from "@api/interfaces/ICartService";
@@ -63,6 +63,35 @@ export class CartService implements ICartService {
             throw new Error(`Failed to add to cart: ${e}`);
         }
         finally {
+            connection.release();
+        }
+    }
+
+    public async getCart(user_id: number): Promise<{ success: boolean; items: CartItemDetail[] }> {
+        const connection: PoolConnection = await this._databaseService.openConnection();
+
+        try {
+            const items: CartItemDetail[] = await this._databaseService.query<CartItemDetail[]>(connection, `
+      SELECT
+        g.id,
+        g.title,
+        SUBSTRING_INDEX(g.description, '. ', 2),
+        '...' 
+        ) AS short_description,
+        g.image_url,
+        g.price
+      FROM carts c
+      JOIN cart_items ci ON ci.cart_id = c.id
+      JOIN game g       ON ci.game_id = g.id
+      WHERE c.user_id = ?
+      ORDER BY ci.added_at DESC
+    `, [user_id]);
+
+            return { success: true, items };
+        } catch (e: unknown) {
+            console.error("Failed to fetch cart:", e);
+            return { success: false, items: [] };
+        } finally {
             connection.release();
         }
     }

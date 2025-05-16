@@ -27,4 +27,10 @@ export class CartService implements ICartService {
 
         return { success: true };
     }
+
+    public async getCart(user_id: number) {
+        const res = await fetch(`${VITE_API_URL}cart/${user_id}`, { method: "GET" });
+        if (!res.ok) return { success: false, items: [] };
+        return res.json();
+    }
 }

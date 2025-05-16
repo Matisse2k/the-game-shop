@@ -56,3 +56,11 @@ export type cartResponse = {
     success: boolean;
     message?: string;
 };
+
+export type CartItemDetail = {
+    id: number;
+    title: string;
+    short_description: string;
+    image_url: string;
+    price: number;
+};

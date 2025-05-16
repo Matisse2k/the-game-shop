@@ -12,13 +12,9 @@ export class CartController {
         res.status(201).json(success);
     };
 
-    // public async AddToCart(req: Request, res: Response): Promise<void> {
-    //     const request: Cart = req.body as Cart;
-
-    //     const cartResponse: Cart | undefined = await this._cartService.AddToCart(
-    //         request
-    //     );
-
-    //     res.json(cartResponse);
-    // }
+    public async getCart(req: Request, res: Response): Promise<void> {
+        const userId: number = Number(req.params.user_id);
+        const result: cartResponse = await this._cartService.getCart(userId);
+        res.status(result.success ? 200 : 500).json(result);
+    }
 }

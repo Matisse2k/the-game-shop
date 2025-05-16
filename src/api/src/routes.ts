@@ -71,9 +71,8 @@ router.get("/products", (_req, _res) => {
 router.get("/products/:id", (_req, _res) => {
     throw new Error("Return a specific product");
 });
-
+// adds a product to the cart
 router.post("/cart", (req, res) => cartController.addToCart(req, res));
 
-router.get("/cart", (_req, _res) => {
-    throw new Error("Return a list of products in the cart and the total price");
-});
+// gets all products in the cart
+router.get("/cart/:user_id", cartController.getCart.bind(cartController));
