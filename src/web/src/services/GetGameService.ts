@@ -49,6 +49,7 @@ export class GetGameService implements IGetGameService {
         const responseJson: GameResponse = await response.json() as GameResponse;
 
         //  PAK UIT 'game'
+        console.log(responseJson)
         const game: Game = responseJson.game; // <-- niet responseJson maar responseJson.game!!
 
         return game;

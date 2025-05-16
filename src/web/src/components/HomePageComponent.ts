@@ -1,3 +1,4 @@
+
 import { GameImage } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService";
 
@@ -23,7 +24,7 @@ class HomePageComponent extends HTMLElement {
       window.clearInterval(this.autoPlayInterval);
     }
   }
-
+  
   private startAutoPlay(): void {
     this.autoPlayInterval = window.setInterval(() => {
       this.nextImage();

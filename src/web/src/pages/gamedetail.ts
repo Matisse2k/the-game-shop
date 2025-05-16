@@ -152,6 +152,7 @@ class GameDetailsPageComponent extends HTMLElement {
     }
 
     private render(): void {
+        console.log(this.game);
         const style: string = `
             * {
                 box-sizing: border-box;
@@ -397,7 +398,9 @@ class GameDetailsPageComponent extends HTMLElement {
                                 </button>
                             </div>
                         </div>
-                        <div class="game-price">$59.99</div>
+                        <div class="game-price">
+                         ${this.game?.price ?? "$69,99"}
+                        </div>
                         
                         <div class="game-description">
                             ${this.game?.description ?? "Game description will be available soon. Check back later for full details about gameplay, features, and story."}
