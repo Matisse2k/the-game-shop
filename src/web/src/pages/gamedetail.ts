@@ -48,21 +48,45 @@ class GameDetailsPageComponent extends HTMLElement {
         addBtn?.addEventListener("click", () => this.addToCart());
     }
 
+    private showMessage(message: string): void {
+        const msg = document.createElement("div");
+        msg.textContent = message;
+        msg.style.position = "fixed";
+        msg.style.bottom = "40px";
+        msg.style.left = "50%";
+        msg.style.transform = "translateX(-50%)";
+        msg.style.background = "#373e98";
+        msg.style.color = "white";
+        msg.style.padding = "16px 32px";
+        msg.style.borderRadius = "8px";
+        msg.style.zIndex = "9999";
+        msg.style.fontWeight = "bold";
+        this.shadowRoot!.appendChild(msg);
+        setTimeout(() => msg.remove(), 2000);
+    }
+
     private async toggleWishlist(): Promise<void> {
         const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
         const wishlistIcon: HTMLElement = wishlistBtn.querySelector("i") as HTMLElement;
 
-        if (wishlistIcon.classList.contains("far")) {
-            await this.wishlistService.postGameFavorite(this.gameId);
-            wishlistIcon.classList.remove("far");
-            wishlistIcon.classList.add("fas");
-            wishlistBtn.setAttribute("title", "Remove from wishlist");
+        try {
+            if (wishlistIcon.classList.contains("far")) {
+                await this.wishlistService.postGameFavorite(this.gameId);
+                wishlistIcon.classList.remove("far");
+                wishlistIcon.classList.add("fas");
+                wishlistBtn.setAttribute("title", "Remove from wishlist");
+                this.showMessage("Spel toegevoegd aan je wishlist!");
+            }
+            else {
+                // Hier eventueel een service call voor verwijderen
+                wishlistIcon.classList.remove("fas");
+                wishlistIcon.classList.add("far");
+                wishlistBtn.setAttribute("title", "Add to wishlist");
+                this.showMessage("Spel verwijderd uit je wishlist.");
+            }
         }
-        else {
-            wishlistIcon.classList.remove("fas");
-            wishlistIcon.classList.add("far");
-            wishlistBtn.setAttribute("title", "Add to wishlist");
-            console.log(`Removed game ${this.game?.id} from wishlist`);
+        catch (error) {
+            this.showMessage("Er is iets misgegaan bij het aanpassen van je wishlist.");
         }
     }
 
