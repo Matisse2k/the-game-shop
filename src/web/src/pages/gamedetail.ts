@@ -346,6 +346,11 @@ class GameDetailsPageComponent extends HTMLElement {
                 transform: translateY(-3px);
                 box-shadow: 0 6px 15px rgba(236, 174, 32, 0.4);
             }
+
+            .wishlist-icon {
+                width: 24px;
+                height: 24px;
+            }
             
             @media (max-width: 900px) {
                 .game-card {
@@ -375,6 +380,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 .container {
                     padding: 20px;
                 }
+                
                 
                 .game-image-container {
                     flex: 0 0 200px;
@@ -418,7 +424,8 @@ class GameDetailsPageComponent extends HTMLElement {
                             <div class="action-buttons">
                                 <!-- Wishlist heart button -->
                                 <button  class="action-button" id="wishlist-btn" title="Add to wishlist">
-                                    <i class="far fa-heart"></i>
+                                    <img src="assets/images/wishlist.png" alt="Wishlist" class="wishlist-icon">
+                                    
                                 </button>
                                 <!-- Plus button for adding -->
                                 <button class="action-button" id="add-btn" title="Add">
