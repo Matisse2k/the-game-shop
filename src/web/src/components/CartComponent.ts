@@ -115,6 +115,18 @@ class CartComponent extends HTMLElement {
             cursor: pointer;
             font-weight: bold;
         }
+
+        .addToCart {
+            background: #1e90ff;
+            color: white;
+            width: 100%;
+            padding: 0.75rem;
+            margin-top: 1rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
         </style>
         `;
         /* TODO: make sure all static html prices are replaced with dynamic prices */
@@ -147,6 +159,7 @@ class CartComponent extends HTMLElement {
                             <span>€29,98</span>
                         </div>
                         <button id="checkout" class="checkout">Checkout</button>
+                        <button id="addToCart" class="addToCart">Add to cart</button>
                     </div>
                 </div>
             </div>
@@ -154,10 +167,10 @@ class CartComponent extends HTMLElement {
         this.shadowRoot.firstChild?.remove();
         this.shadowRoot.append(style, elements);
 
-        const addToCartButton: HTMLButtonElement = elements.querySelector("#checkout") as HTMLButtonElement;
+        const addToCartButton: HTMLButtonElement = elements.querySelector("#addToCart") as HTMLButtonElement;
 
         addToCartButton.addEventListener("click", async () => {
-            console.log("Clicked checkout button");
+            console.log("Clicked addToCart button");
             const cartresponse: cartResponse = await this._cartService.addToCart(1, 1);
             if (cartresponse.success) {
                 console.log("Added to cart successfully");
