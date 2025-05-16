@@ -417,7 +417,7 @@ class GameDetailsPageComponent extends HTMLElement {
                             
                             <div class="action-buttons">
                                 <!-- Wishlist heart button -->
-                                <button class="action-button" id="wishlist-btn" title="Add to wishlist">
+                                <button  class="action-button" id="wishlist-btn" title="Add to wishlist">
                                     <i class="far fa-heart"></i>
                                 </button>
                                 <!-- Plus button for adding -->

@@ -18,7 +18,7 @@ export class FavoriteGameService implements IPostGameFavoriteService {
             await this._databaseService.query(
                 connection,
                 `
-                INSERT INTO user_favorite (user_id, game_id, favorite)
+                INSERT INTO wishlist (user_id, game_id, wishlist)
                 VALUES (?, ?, ?)
                 `,
                 userId, id, true
