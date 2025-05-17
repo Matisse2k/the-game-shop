@@ -6,7 +6,7 @@ import { Request, Response } from "express";
 export class LoginController {
     private readonly _LoginService: ILoginService = new LoginService();
 
-    public async loginUser(req: Request, res: Response): Promise<boolean> {
+    public async loginUser(req: Request, res: Response): Promise<void> {
         const userInput: UserLogin = req.body as UserLogin;
         const result: number | undefined = await this._LoginService.getUserByUsernameAndPassword(
             userInput.username,
@@ -18,27 +18,17 @@ export class LoginController {
                 .json({
                     result: "",
                 });
-            return false;
+            return;
         }
         // Assign userId to session after login
         const sessionId: string | undefined = await this._LoginService.createSession(
             result
         );
-
-        if (!sessionId) {
-            res
-                .json({
-                    result: "",
-                });
-            return false;
-        }
         res
             .cookie("session", sessionId)
             .json({
                 result: result,
                 sessionId: sessionId,
             });
-
-        return true;
     }
 }
