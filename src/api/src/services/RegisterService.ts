@@ -13,7 +13,7 @@ export class RegisterService implements IRegisterService {
             const userExists: LoggedInUser | undefined = await this.checkExistingUser(User.username, User.email);
 
             if (userExists?.email === "" && userExists.username === "") {
-                return;
+                return undefined;
             }
             else {
                 const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
@@ -53,6 +53,10 @@ export class RegisterService implements IRegisterService {
                 username,
                 email
             );
+
+            if (!result[0]) {
+                return undefined;
+            }
 
             return result[0];
         }
