@@ -49,7 +49,7 @@ class GameDetailsPageComponent extends HTMLElement {
     }
 
     private showMessage(message: string): void {
-        const msg = document.createElement("div");
+        const msg: HTMLDivElement = document.createElement("div");
         msg.textContent = message;
         msg.style.position = "fixed";
         msg.style.bottom = "40px";
@@ -68,21 +68,16 @@ class GameDetailsPageComponent extends HTMLElement {
         const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
 
         try {
-            const isInWishlist = wishlistBtn.getAttribute("data-in-wishlist") === "true";
+            const isInWishlist: boolean = wishlistBtn.getAttribute("data-in-wishlist") === "true";
 
             if (!isInWishlist) {
                 await this.wishlistService.postGameFavorite(this.gameId);
                 wishlistBtn.setAttribute("data-in-wishlist", "true");
                 this.showMessage("Spel toegevoegd aan je wishlist!");
             }
-            // else {
-            //     // eventueel: verwijderen
-            //     // this.wishlistService.deleteFavorite(this.gameId);
-            //     wishlistBtn.setAttribute("data-in-wishlist", "false");
-            //     this.showMessage("Spel verwijderd uit je wishlist!");
-            // }
         }
         catch (error) {
+            console.error("Error toggling wishlist:", error);
             this.showMessage("Dit spel komt al voor in je wishlist.");
         }
     }

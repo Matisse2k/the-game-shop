@@ -1,8 +1,8 @@
 import { GetGameService } from "@web/services/GetGameService";
 
-// Define the Game interface locally since it's not exported from GetGameService
+// Define the Game interface locally to match the one from GetGameService
 interface Game {
-    id: string;
+    id: number;
     title: string;
     image: string;
     description: string;
@@ -243,7 +243,7 @@ class GamesPageComponent extends HTMLElement {
 
         gamesGrid.innerHTML = "";
 
-        this.games.forEach((game) => {
+        this.games.forEach(game => {
             const card: HTMLDivElement = document.createElement("div");
             card.classList.add("game-card");
             card.addEventListener("click", () => this.navigateToGameDetails(game.id));
@@ -260,7 +260,7 @@ class GamesPageComponent extends HTMLElement {
                 </div>
                 <div class="game-title">${game.title}</div>
                 <div class="price-tag">${priceDisplay}</div>
-                ${game.genre ? `<div class="genre-tag">${game.genre}</div>` : ''}
+                ${game.genre ? `<div class="genre-tag">${game.genre}</div>` : ""}
             `;
 
             // Add event listener to prevent event propagation when clicking the button
