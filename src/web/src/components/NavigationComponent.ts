@@ -340,7 +340,7 @@ export class NavigationComponent extends HTMLElement {
           <li><a href="#">Library</a></li>
           <li><a href="#">Point Shop</a></li>
           <li><a href="#">Recently Played</a></li>
-          <li><a href="#">Wishlist</a></li>
+          <li><a href="/wishlist.html">Wishlist</a></li>
         </ul>
         <div class="user-dropdown" id="userDropdown">
           <a href="/profile" class="dropdown-item">
