@@ -101,7 +101,6 @@ class CartComponent extends HTMLElement {
         // ─── DYNAMISCHE MARKUP ────────────────────────────────────────
         const elements: HTMLElement = html`
       <div class="shopping-cart">
-        <h1>your shopping cart</h1>
         <div class="cart-container">
           <div class="cart-items">
             ${items.map(item => html`
