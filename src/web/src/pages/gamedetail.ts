@@ -45,9 +45,9 @@ class GameDetailsPageComponent extends HTMLElement {
     }
 
     private toggleWishlist(): void {
-        const wishlistBtn = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
-        const wishlistIcon = wishlistBtn?.querySelector("i") as HTMLElement;
-        
+        const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
+        const wishlistIcon: HTMLElement = wishlistBtn.querySelector("i") as HTMLElement;
+
         if (wishlistIcon.classList.contains("far")) {
             wishlistIcon.classList.remove("far");
             wishlistIcon.classList.add("fas");
@@ -190,14 +190,16 @@ class GameDetailsPageComponent extends HTMLElement {
                 box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
                 overflow: hidden;
                 display: flex;
-                flex-direction: row;
-                max-width: 1000px;
+                flex-direction: column;
+                max-width: 900px;
                 width: 100%;
                 margin: 0 auto;
             }
             
             .game-image-container {
-                flex: 0 0 45%;
+                width: 100%;
+                height: 400px;
+                overflow: hidden;
                 position: relative;
             }
             
@@ -209,7 +211,6 @@ class GameDetailsPageComponent extends HTMLElement {
             }
             
             .game-content {
-                flex: 1;
                 padding: 30px;
                 display: flex;
                 flex-direction: column;
@@ -273,9 +274,8 @@ class GameDetailsPageComponent extends HTMLElement {
                 line-height: 1.7;
                 font-size: 1.1rem;
                 margin-bottom: 30px;
-                flex: 1;
+                max-height: 300px;
                 overflow-y: auto;
-                padding-right: 10px;
             }
             
             .game-description::-webkit-scrollbar {
@@ -290,7 +290,7 @@ class GameDetailsPageComponent extends HTMLElement {
             .game-buttons {
                 display: flex;
                 gap: 15px;
-                margin-top: auto;
+                margin-top: 20px;
             }
             
             .game-button {
@@ -321,12 +321,11 @@ class GameDetailsPageComponent extends HTMLElement {
             
             @media (max-width: 900px) {
                 .game-card {
-                    flex-direction: column;
                     max-width: 600px;
                 }
                 
                 .game-image-container {
-                    flex: 0 0 300px;
+                    height: 350px;
                 }
                 
                 .game-content {
@@ -349,7 +348,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 }
                 
                 .game-image-container {
-                    flex: 0 0 200px;
+                    height: 250px;
                 }
                 
                 .game-header {
@@ -367,7 +366,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 
                 .game-description {
                     font-size: 1rem;
-                    max-height: 200px;
+                    max-height: 250px;
                 }
             }
         `;
@@ -399,7 +398,7 @@ class GameDetailsPageComponent extends HTMLElement {
                             </div>
                         </div>
                         <div class="game-price">
-                         ${this.game?.price ?? "$69,99"}
+                            ${this.game?.price ?? "$69,99"}
                         </div>
                         
                         <div class="game-description">
@@ -418,4 +417,5 @@ class GameDetailsPageComponent extends HTMLElement {
         `;
     }
 }
+
 window.customElements.define("game-details-page", GameDetailsPageComponent);

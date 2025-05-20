@@ -21,7 +21,6 @@ type GameQueryResult = {
 };
 
 export class ProductService implements IGetGameService {
-    
     private readonly _databaseService: DatabaseService = new DatabaseService();
 
     public async getAllGameImages(): Promise<GameImage[]> {
@@ -36,7 +35,7 @@ export class ProductService implements IGetGameService {
                 `
             );
 
-            return result.map((row) => ({
+            return result.map(row => ({
                 id: row.id,
                 title: row.title,
                 description: row.description,
@@ -44,9 +43,11 @@ export class ProductService implements IGetGameService {
                 price: row.price,
                 genre: row.genre,
             }));
-        } catch (e: unknown) {
+        }
+        catch (e: unknown) {
             throw new Error(`Failed to get game images: ${e}`);
-        } finally {
+        }
+        finally {
             connection.release();
         }
     }
@@ -63,7 +64,7 @@ export class ProductService implements IGetGameService {
                 `
             );
 
-            return result.map((row) => ({
+            return result.map(row => ({
                 id: row.id,
                 title: row.title,
                 description: row.description,
@@ -71,13 +72,15 @@ export class ProductService implements IGetGameService {
                 price: row.price,
                 genre: row.genre,
             }));
-
-        } catch (e: unknown) {
+        }
+        catch (e: unknown) {
             throw new Error(`Failed to get all games: ${e}`);
-        } finally {
+        }
+        finally {
             connection.release();
         }
     }
+
     // Pak een game op met een bepaalde id
     public async getGameById(id: number): Promise<GameImage | undefined> {
         const connection: PoolConnection = await this._databaseService.openConnection();
@@ -102,9 +105,11 @@ export class ProductService implements IGetGameService {
                 price: result[0].price,
                 genre: result[0].genre,
             };
-        } catch (e: unknown) {
+        }
+        catch (e: unknown) {
             throw new Error(`Failed to get game by ID: ${e}`);
-        } finally {
+        }
+        finally {
             connection.release();
         }
     }
@@ -122,7 +127,7 @@ export class ProductService implements IGetGameService {
                 `,
                 id
             );
-           
+
             if (result.length === 0) return undefined;
 
             return {
@@ -133,10 +138,11 @@ export class ProductService implements IGetGameService {
                 price: result[0].price,
                 genre: result[0].genre,
             };
-
-        } catch (e: unknown) {
+        }
+        catch (e: unknown) {
             throw new Error(`Failed to get game image by ID: ${e}`);
-        } finally {
+        }
+        finally {
             connection.release();
         }
     }

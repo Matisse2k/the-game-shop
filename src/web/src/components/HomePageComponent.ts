@@ -1,266 +1,269 @@
-
 import { GameImage } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService";
 
 class HomePageComponent extends HTMLElement {
-  private gameService: GetGameService = new GetGameService();
-  private allGames: GameImage[] = []; // Dit is de lijst met ALLE games
-  private carouselImages: GameImage[] = [];
-  private currentIndex: number = 0;
-  private autoPlayInterval: number | null = null;
+    private gameService: GetGameService = new GetGameService();
+    private allGames: GameImage[] = []; // Dit is de lijst met ALLE games
+    private carouselImages: GameImage[] = [];
+    private currentIndex: number = 0;
+    private autoPlayInterval: number | null = null;
 
-  public connectedCallback(): void {
-    this.attachShadow({ mode: "open" });
-    this.render();
-    this.loadImages();
-    
-    // Start auto-play for carousel
-    this.startAutoPlay();
-  }
+    public connectedCallback(): void {
+        this.attachShadow({ mode: "open" });
+        this.render();
+        void this.loadImages();
 
-  public disconnectedCallback(): void {
-    // Clear auto-play interval when component is removed
-    if (this.autoPlayInterval) {
-      window.clearInterval(this.autoPlayInterval);
-    }
-  }
-  
-  private startAutoPlay(): void {
-    this.autoPlayInterval = window.setInterval(() => {
-      this.nextImage();
-    }, 5000); // Change image every 5 seconds
-  }
-
-  private async loadImages(): Promise<void> {
-    try {
-      this.allGames = await this.gameService.getAllGameImages(); // Laadt alle games uit de database
-      this.previewGames(this.allGames); // Laadt een subset van games voor preview
-      this.loadCarouselImages(this.allGames); // Laadt carousel games
-    } catch (error) {
-      console.error("Error loading game images:", error);
-    }
-  }
-
-  private previewGames(images: GameImage[]): void {
-    const previewGames = this.getRandomGames(images, 5); // Changed from 8 to 5 games
-    this.updatePreviewImages(previewGames);
-  }
-
-  private getRandomGames(allGames: GameImage[], amount: number): GameImage[] {
-    const shuffled = [...allGames].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, amount);
-  }
-
-  private loadCarouselImages(images: GameImage[]): void {
-    this.carouselImages = this.getRandomGames(images, 5);
-    this.currentIndex = 0;
-    this.updateCarouselImage();
-
-    // Add carousel navigation with indicators
-    this.createCarouselIndicators();
-
-    this.shadowRoot?.querySelector(".arrow.left")?.addEventListener("click", () => {
-      if (this.autoPlayInterval) window.clearInterval(this.autoPlayInterval);
-      this.previousImage();
-      this.startAutoPlay();
-    });
-    this.shadowRoot?.querySelector(".arrow.right")?.addEventListener("click", () => {
-      if (this.autoPlayInterval) window.clearInterval(this.autoPlayInterval);
-      this.nextImage();
-      this.startAutoPlay();
-    });
-
-    // Add click handler for carousel image to navigate to game details
-    const carouselWrapper = this.shadowRoot?.querySelector(".carousel-wrapper");
-    carouselWrapper?.addEventListener("click", () => {
-      if (this.carouselImages.length && this.carouselImages[this.currentIndex]) {
-        this.navigateToGameDetails(this.carouselImages[this.currentIndex].id);
-      }
-    });
-  }
-
-  private createCarouselIndicators(): void {
-    const indicatorsContainer = this.shadowRoot?.querySelector(".carousel-indicators");
-    if (!indicatorsContainer || !this.carouselImages.length) return;
-
-    indicatorsContainer.innerHTML = "";
-    
-    this.carouselImages.forEach((_, index) => {
-      const indicator = document.createElement("div");
-      indicator.classList.add("indicator");
-      if (index === this.currentIndex) {
-        indicator.classList.add("active");
-      }
-      
-      indicator.addEventListener("click", () => {
-        if (this.autoPlayInterval) window.clearInterval(this.autoPlayInterval);
-        this.currentIndex = index;
-        this.updateCarouselImage();
+        // Start auto-play for carousel
         this.startAutoPlay();
-      });
-      
-      indicatorsContainer.appendChild(indicator);
-    });
-  }
-
-  private updateCarouselImage(): void {
-    const carouselImageElement = this.shadowRoot?.getElementById("carousel-game-image") as HTMLImageElement;
-    const container = carouselImageElement?.parentElement;
-    const indicators = this.shadowRoot?.querySelectorAll(".indicator");
-
-    if (!carouselImageElement || !this.carouselImages.length || !container) return;
-
-    let overlay = container.querySelector(".carousel-overlay") as HTMLDivElement;
-    if (!overlay) {
-      overlay = document.createElement("div");
-      overlay.classList.add("carousel-overlay");
-      const title = document.createElement("div");
-      title.classList.add("carousel-title");
-      overlay.appendChild(title);
-      container.appendChild(overlay);
     }
 
-    const overlayTitle = overlay.querySelector(".carousel-title") as HTMLDivElement;
-
-    carouselImageElement.classList.add("fade-out");
-
-    setTimeout(() => {
-      carouselImageElement.src = this.carouselImages[this.currentIndex].image;
-      overlayTitle.textContent = this.carouselImages[this.currentIndex].title;
-      carouselImageElement.classList.remove("fade-out");
-      
-      // Update indicators
-      indicators?.forEach((indicator, index) => {
-        if (index === this.currentIndex) {
-          indicator.classList.add("active");
-        } else {
-          indicator.classList.remove("active");
+    public disconnectedCallback(): void {
+    // Clear auto-play interval when component is removed
+        if (this.autoPlayInterval) {
+            window.clearInterval(this.autoPlayInterval);
         }
-      });
-    }, 300);
-  }
-
-  private updatePreviewImages(previewGames: GameImage[]): void {
-    const container = this.shadowRoot?.getElementById("game-preview");
-    if (!container || !previewGames) return;
-
-    container.innerHTML = "";
-
-    previewGames.forEach((game) => {
-      const card = document.createElement("div");
-      card.classList.add("game-card");
-      card.addEventListener("click", () => this.onGameClick(game));
-
-      const imgDiv = document.createElement("div");
-      imgDiv.classList.add("game-img");
-      imgDiv.style.backgroundImage = `url(${game.image})`;
-      imgDiv.style.backgroundSize = "cover";
-      imgDiv.style.backgroundPosition = "center";
-
-      const overlay = document.createElement("div");
-      overlay.classList.add("game-overlay");
-
-      const overlayTitle = document.createElement("div");
-      overlayTitle.classList.add("game-overlay-title");
-      overlayTitle.textContent = game.title;
-
-      const buyButton = document.createElement("button");
-      buyButton.classList.add("play-button");
-      buyButton.textContent = "Buy Now";
-      
-      // Prevent event propagation when clicking the button (optional)
-      buyButton.addEventListener("click", (event) => {
-        event.stopPropagation();
-        this.navigateToGameDetails(game.id);
-      });
-
-      overlay.appendChild(overlayTitle);
-      overlay.appendChild(buyButton);
-
-      const titleDiv = document.createElement("div");
-      titleDiv.classList.add("game-title");
-      titleDiv.textContent = game.title;
-
-      card.appendChild(imgDiv);
-      card.appendChild(overlay);
-      card.appendChild(titleDiv);
-
-      container.appendChild(card);
-    });
-  }
-
-  private onGameClick(game: GameImage): void {
-    // Replace alert with navigation to game details page
-    this.navigateToGameDetails(game.id);
-  }
-
-  private navigateToGameDetails(gameId: number): void {
-    // Navigate to game details page with the game ID
-    window.location.href = `/game-details.html?id=${gameId}`;
-  }
-
-  private previousImage(): void {
-    if (this.carouselImages.length === 0) return;
-
-    this.currentIndex = (this.currentIndex - 1 + this.carouselImages.length) % this.carouselImages.length;
-    this.updateCarouselImage();
-  }
-
-  private nextImage(): void {
-    if (this.carouselImages.length === 0) return;
-
-    this.currentIndex = (this.currentIndex + 1) % this.carouselImages.length;
-    this.updateCarouselImage();
-  }
-
-  private attachSearchHandler(): void {
-    const searchInput = this.shadowRoot?.getElementById("search-input") as HTMLInputElement;
-    const suggestions = this.shadowRoot?.getElementById("search-suggestions");
-
-    if (!searchInput || !suggestions) return;
-
-    searchInput.addEventListener("input", async (event) => {
-      const query = (event.target as HTMLInputElement).value.toLowerCase();
-      if (query) {
-        const filteredGames = this.allGames.filter(game => game.title.toLowerCase().includes(query));
-        this.showSearchSuggestions(filteredGames, suggestions);
-      } else {
-        suggestions.style.display = "none";
-      }
-    });
-
-    // Close suggestions when clicking outside
-    document.addEventListener("click", (event) => {
-      if (event.target !== searchInput) {
-        suggestions.style.display = "none";
-      }
-    });
-  }
-
-  private showSearchSuggestions(filteredGames: GameImage[], suggestions: HTMLElement): void {
-    suggestions.innerHTML = "";
-    if (filteredGames.length) {
-      suggestions.style.display = "block";
-      filteredGames.forEach(game => {
-        const suggestionItem = document.createElement("div");
-        suggestionItem.textContent = game.title;
-        suggestionItem.addEventListener("click", () => {
-          // Update to navigate to game details instead of showing alert
-          this.navigateToGameDetails(game.id);
-          suggestions.style.display = "none";
-          (this.shadowRoot?.getElementById("search-input") as HTMLInputElement).value = game.title;
-        });
-        suggestions.appendChild(suggestionItem);
-      });
-    } else {
-      suggestions.style.display = "none";
     }
-  }
 
-  private render(): void {
-    if (!this.shadowRoot) return;
+    private startAutoPlay(): void {
+        this.autoPlayInterval = window.setInterval(() => {
+            this.nextImage();
+        }, 5000); // Change image every 5 seconds
+    }
 
-    const style = `
+    private async loadImages(): Promise<void> {
+        try {
+            this.allGames = await this.gameService.getAllGameImages(); // Laadt alle games uit de database
+            this.previewGames(this.allGames); // Laadt een subset van games voor preview
+            this.loadCarouselImages(this.allGames); // Laadt carousel games
+        }
+        catch (error) {
+            console.error("Error loading game images:", error);
+        }
+    }
+
+    private previewGames(images: GameImage[]): void {
+        const previewGames: GameImage[] = this.getRandomGames(images, 5); // Changed from 8 to 5 games
+        this.updatePreviewImages(previewGames);
+    }
+
+    private getRandomGames(allGames: GameImage[], amount: number): GameImage[] {
+        const shuffled: GameImage[] = [...allGames].sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, amount);
+    }
+
+    private loadCarouselImages(images: GameImage[]): void {
+        this.carouselImages = this.getRandomGames(images, 5);
+        this.currentIndex = 0;
+        this.updateCarouselImage();
+
+        // Add carousel navigation with indicators
+        this.createCarouselIndicators();
+
+        this.shadowRoot?.querySelector(".arrow.left")?.addEventListener("click", () => {
+            if (this.autoPlayInterval) window.clearInterval(this.autoPlayInterval);
+            this.previousImage();
+            this.startAutoPlay();
+        });
+        this.shadowRoot?.querySelector(".arrow.right")?.addEventListener("click", () => {
+            if (this.autoPlayInterval) window.clearInterval(this.autoPlayInterval);
+            this.nextImage();
+            this.startAutoPlay();
+        });
+
+        // Add click handler for carousel image to navigate to game details
+        const carouselWrapper: Element | null = this.shadowRoot?.querySelector(".carousel-wrapper") ?? null;
+        carouselWrapper?.addEventListener("click", () => {
+            if (this.carouselImages.length && this.carouselImages[this.currentIndex]) {
+                this.navigateToGameDetails(this.carouselImages[this.currentIndex].id);
+            }
+        });
+    }
+
+    private createCarouselIndicators(): void {
+        const indicatorsContainer: HTMLElement | null = this.shadowRoot?.querySelector(".carousel-indicators") as HTMLElement | null;
+        if (!indicatorsContainer || !this.carouselImages.length) return;
+
+        indicatorsContainer.innerHTML = "";
+
+        this.carouselImages.forEach((_, index) => {
+            const indicator: HTMLDivElement = document.createElement("div");
+            indicator.classList.add("indicator");
+            if (index === this.currentIndex) {
+                indicator.classList.add("active");
+            }
+
+            indicator.addEventListener("click", () => {
+                if (this.autoPlayInterval) window.clearInterval(this.autoPlayInterval);
+                this.currentIndex = index;
+                this.updateCarouselImage();
+                this.startAutoPlay();
+            });
+
+            indicatorsContainer.appendChild(indicator);
+        });
+    }
+
+    private updateCarouselImage(): void {
+        const carouselImageElement: HTMLImageElement | null = this.shadowRoot?.getElementById("carousel-game-image") as HTMLImageElement | null;
+        if (!carouselImageElement) return;
+        const container: HTMLElement | null = carouselImageElement.parentElement;
+        const indicators: NodeListOf<Element> | undefined = this.shadowRoot?.querySelectorAll(".indicator");
+        if (!this.carouselImages.length || !container) return;
+
+        let overlay: HTMLDivElement | null = container.querySelector(".carousel-overlay");
+        if (!overlay) {
+            overlay = document.createElement("div");
+            overlay.classList.add("carousel-overlay");
+            const title: HTMLDivElement = document.createElement("div");
+            title.classList.add("carousel-title");
+            overlay.appendChild(title);
+            container.appendChild(overlay);
+        }
+
+        const overlayTitle: HTMLDivElement = overlay.querySelector(".carousel-title") as HTMLDivElement;
+
+        carouselImageElement.classList.add("fade-out");
+
+        setTimeout(() => {
+            carouselImageElement.src = this.carouselImages[this.currentIndex].image;
+            overlayTitle.textContent = this.carouselImages[this.currentIndex].title;
+            carouselImageElement.classList.remove("fade-out");
+
+            // Update indicators
+            indicators?.forEach((indicator, index) => {
+                if (index === this.currentIndex) {
+                    indicator.classList.add("active");
+                }
+                else {
+                    indicator.classList.remove("active");
+                }
+            });
+        }, 300);
+    }
+
+    private updatePreviewImages(previewGames: GameImage[]): void {
+        const container: HTMLElement | null | undefined = this.shadowRoot?.getElementById("game-preview");
+        if (!container) return;
+
+        container.innerHTML = "";
+
+        previewGames.forEach(game => {
+            const card: HTMLDivElement = document.createElement("div");
+            card.classList.add("game-card");
+            card.addEventListener("click", () => this.onGameClick(game));
+
+            const imgDiv: HTMLDivElement = document.createElement("div");
+            imgDiv.classList.add("game-img");
+            imgDiv.style.backgroundImage = `url(${game.image})`;
+            imgDiv.style.backgroundSize = "cover";
+            imgDiv.style.backgroundPosition = "center";
+
+            const overlay: HTMLDivElement = document.createElement("div");
+            overlay.classList.add("game-overlay");
+
+            const overlayTitle: HTMLDivElement = document.createElement("div");
+            overlayTitle.classList.add("game-overlay-title");
+            overlayTitle.textContent = game.title;
+
+            const buyButton: HTMLButtonElement = document.createElement("button");
+            buyButton.classList.add("play-button");
+            buyButton.textContent = "Buy Now";
+
+            // Prevent event propagation when clicking the button (optional)
+            buyButton.addEventListener("click", event => {
+                event.stopPropagation();
+                this.navigateToGameDetails(game.id);
+            });
+
+            overlay.appendChild(overlayTitle);
+            overlay.appendChild(buyButton);
+
+            const titleDiv: HTMLDivElement = document.createElement("div");
+            titleDiv.classList.add("game-title");
+            titleDiv.textContent = game.title;
+
+            card.appendChild(imgDiv);
+            card.appendChild(overlay);
+            card.appendChild(titleDiv);
+
+            container.appendChild(card);
+        });
+    }
+
+    private onGameClick(game: GameImage): void {
+    // Replace alert with navigation to game details page
+        this.navigateToGameDetails(game.id);
+    }
+
+    private navigateToGameDetails(gameId: number): void {
+    // Navigate to game details page with the game ID
+        window.location.href = `/game-details.html?id=${gameId}`;
+    }
+
+    private previousImage(): void {
+        if (this.carouselImages.length === 0) return;
+
+        this.currentIndex = (this.currentIndex - 1 + this.carouselImages.length) % this.carouselImages.length;
+        this.updateCarouselImage();
+    }
+
+    private nextImage(): void {
+        if (this.carouselImages.length === 0) return;
+
+        this.currentIndex = (this.currentIndex + 1) % this.carouselImages.length;
+        this.updateCarouselImage();
+    }
+
+    private attachSearchHandler(): void {
+        const searchInput: HTMLInputElement = this.shadowRoot?.getElementById("search-input") as HTMLInputElement;
+        const suggestions: HTMLElement | null | undefined = this.shadowRoot?.getElementById("search-suggestions");
+
+        if (!suggestions) return;
+
+        searchInput.addEventListener("input", event => {
+            const query: string = (event.target as HTMLInputElement).value.toLowerCase();
+            if (query) {
+                const filteredGames: GameImage[] = this.allGames.filter(game => game.title.toLowerCase().includes(query));
+                this.showSearchSuggestions(filteredGames, suggestions);
+            }
+            else {
+                suggestions.style.display = "none";
+            }
+        });
+
+        // Close suggestions when clicking outside
+        document.addEventListener("click", event => {
+            if (event.target !== searchInput) {
+                suggestions.style.display = "none";
+            }
+        });
+    }
+
+    private showSearchSuggestions(filteredGames: GameImage[], suggestions: HTMLElement): void {
+        suggestions.innerHTML = "";
+        if (filteredGames.length) {
+            suggestions.style.display = "block";
+            filteredGames.forEach(game => {
+                const suggestionItem: HTMLDivElement = document.createElement("div");
+                suggestionItem.textContent = game.title;
+                suggestionItem.addEventListener("click", () => {
+                    // Update to navigate to game details instead of showing alert
+                    this.navigateToGameDetails(game.id);
+                    suggestions.style.display = "none";
+                    (this.shadowRoot?.getElementById("search-input") as HTMLInputElement).value = game.title;
+                });
+                suggestions.appendChild(suggestionItem);
+            });
+        }
+        else {
+            suggestions.style.display = "none";
+        }
+    }
+
+    private render(): void {
+        if (!this.shadowRoot) return;
+
+        const style: string = `
     * {
       box-sizing: border-box;
       margin: 0;
@@ -616,7 +619,7 @@ class HomePageComponent extends HTMLElement {
     }
     `;
 
-    this.shadowRoot.innerHTML = `
+        this.shadowRoot.innerHTML = `
       <style>${style}</style>
       <div class="container">
         <div class="search-bar">
@@ -642,8 +645,8 @@ class HomePageComponent extends HTMLElement {
       </div>
     `;
 
-    this.attachSearchHandler();
-  }
+        this.attachSearchHandler();
+    }
 }
 
 window.customElements.define("home-page", HomePageComponent);
