@@ -7,7 +7,7 @@ export class ContactFormPageComponent extends HTMLElement {
     }
 
     private showMessage(message: string, isError: boolean = false): void {
-        const messageBox: HTMLElement | null = this.shadowRoot?.querySelector("#message-box");
+        const messageBox: HTMLElement | null = this.shadowRoot ? this.shadowRoot.querySelector("#message-box") : null;
         if (messageBox instanceof HTMLElement) {
             messageBox.textContent = message;
             messageBox.className = `message-box ${isError ? "error" : "success"}`;

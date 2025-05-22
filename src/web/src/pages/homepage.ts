@@ -10,17 +10,17 @@ class HomePageComponent extends HTMLElement {
         this.attachShadow({ mode: "open" });
 
         this.render();
-        this.loadCarouselImage(); // Laad de carousel-afbeelding
+        void this.loadCarouselImage(); // Laad de carousel-afbeelding
     }
 
     private getRandomFiveGames(allGames: GameImage[]): GameImage[] {
-        const shuffled = [...allGames].sort(() => 0.5 - Math.random());
+        const shuffled: GameImage[] = [...allGames].sort(() => 0.5 - Math.random());
         return shuffled.slice(0, 5);
     }
 
     private async loadCarouselImage(): Promise<void> {
         try {
-            const allImages = await this.gameService.getAllGameImages();
+            const allImages: GameImage[] = await this.gameService.getAllGameImages();
             this.gameImages = this.getRandomFiveGames(allImages);
             console.log(this.gameImages[0]);
             this.currentIndex = 0;
@@ -30,15 +30,16 @@ class HomePageComponent extends HTMLElement {
                 ?.querySelector(".arrow.left")
                 ?.addEventListener("click", () => this.previousImage());
             this.shadowRoot?.querySelector(".arrow.right")?.addEventListener("click", () => this.nextImage());
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Error loading game image:", error);
         }
     }
 
     private updateCarouselImage(): void {
-        const carouselImageElement = this.shadowRoot?.getElementById(
+        const carouselImageElement: HTMLImageElement | null = this.shadowRoot?.getElementById(
             "carousel-game-image"
-        ) as HTMLImageElement;
+        ) as HTMLImageElement | null;
         if (!carouselImageElement || this.gameImages.length === 0) return;
 
         carouselImageElement.classList.add("fade-out");
@@ -67,7 +68,7 @@ class HomePageComponent extends HTMLElement {
         if (!this.shadowRoot) {
             return;
         }
-        const style = `
+        const style: string = `
         * {
             box-sizing: border-box;
             margin: 0;
@@ -215,7 +216,7 @@ class HomePageComponent extends HTMLElement {
 
         `;
 
-        this.shadowRoot!.innerHTML = `
+        this.shadowRoot.innerHTML = `
             <style> ${style}</style>
             <header>
                 <div class="hamburger">&#9776;</div>

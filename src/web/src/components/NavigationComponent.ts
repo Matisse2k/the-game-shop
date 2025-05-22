@@ -313,24 +313,24 @@ const styles: string = css`
 `;
 
 export class NavigationComponent extends HTMLElement {
-  private _userService: UserService = new UserService();
+    private _userService: UserService = new UserService();
 
-  public connectedCallback(): void {
-    this.attachShadow({ mode: "open" });
-    void this.render();
-  }
-
-  private async render(): Promise<void> {
-    if (!this.shadowRoot) {
-      return;
+    public connectedCallback(): void {
+        this.attachShadow({ mode: "open" });
+        void this.render();
     }
 
-    const element: HTMLElement = html`
+    private async render(): Promise<void> {
+        if (!this.shadowRoot) {
+            return;
+        }
+
+        const element: HTMLElement = html`
       <nav class="navbar">
         <div class="left-section">
           <button class="hamburger" id="hamburger">&#9776;</button>
           <div class="logo">
-            <a href="/index.html">Lukastore</a>
+            <a href="/index.html">Lucastore</a>
           </div>
         </div>
         <div class="right-section" id="right-section">
@@ -340,7 +340,7 @@ export class NavigationComponent extends HTMLElement {
           <li><a href="#">Library</a></li>
           <li><a href="#">Point Shop</a></li>
           <li><a href="#">Recently Played</a></li>
-          <li><a href="#">Wishlist</a></li>
+          <li><a href="/wishlist.html">Wishlist</a></li>
         </ul>
         <div class="user-dropdown" id="userDropdown">
           <a href="/profile" class="dropdown-item">
@@ -356,86 +356,86 @@ export class NavigationComponent extends HTMLElement {
       </nav>
     `;
 
-    this.shadowRoot.firstChild?.remove();
+        this.shadowRoot.firstChild?.remove();
 
-    const elements: HTMLElement[] = htmlArray`
+        const elements: HTMLElement[] = htmlArray`
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
       <style>
         ${styles}
       </style>
       ${element}
     `;
-    this.shadowRoot.append(...elements);
+        this.shadowRoot.append(...elements);
 
-    const hamburger: HTMLDivElement = this.shadowRoot.getElementById("hamburger") as HTMLDivElement;
-    const navLinks: HTMLUListElement = this.shadowRoot.getElementById("navLinks") as HTMLUListElement;
-    const userDropdown: HTMLDivElement = this.shadowRoot.getElementById("userDropdown") as HTMLDivElement;
-    const logoutBtn: HTMLDivElement = this.shadowRoot.getElementById("logoutBtn") as HTMLDivElement;
+        const hamburger: HTMLDivElement = this.shadowRoot.getElementById("hamburger") as HTMLDivElement;
+        const navLinks: HTMLUListElement = this.shadowRoot.getElementById("navLinks") as HTMLUListElement;
+        const userDropdown: HTMLDivElement = this.shadowRoot.getElementById("userDropdown") as HTMLDivElement;
+        const logoutBtn: HTMLDivElement = this.shadowRoot.getElementById("logoutBtn") as HTMLDivElement;
 
-    hamburger.addEventListener("click", () => {
-      navLinks.classList.toggle("active");
-      userDropdown.classList.remove("active");
-    });
+        hamburger.addEventListener("click", () => {
+            navLinks.classList.toggle("active");
+            userDropdown.classList.remove("active");
+        });
 
-    logoutBtn.addEventListener("click", () => {
-      this.logout();
-    });
+        logoutBtn.addEventListener("click", () => {
+            this.logout();
+        });
 
-    const profilePage: HTMLDivElement = this.shadowRoot.getElementById("right-section") as HTMLDivElement;
-    const sessionId: string | undefined = this.getCookie("session");
-    if (sessionId) {
-      // Check if the user is logged in
-      const userInfo: LoggedInUser | undefined = await this._userService.getUser();
+        const profilePage: HTMLDivElement = this.shadowRoot.getElementById("right-section") as HTMLDivElement;
+        const sessionId: string | undefined = this.getCookie("session");
+        if (sessionId) {
+            // Check if the user is logged in
+            const userInfo: LoggedInUser | undefined = await this._userService.getUser();
 
-      if (userInfo) {
-        profilePage.innerHTML = `
+            if (userInfo) {
+                profilePage.innerHTML = `
           <div class="user-profile" id="userProfileBtn">
             <p>${userInfo.username}</p>
             <img class="user-icon" src="assets/images/default-user.png">
           </div>
         `;
 
-        const userProfileBtn: HTMLDivElement = this.shadowRoot.getElementById("userProfileBtn") as HTMLDivElement;
-        userProfileBtn.addEventListener("click", () => {
-          userDropdown.classList.toggle("active");
-          navLinks.classList.remove("active");
-        });
+                const userProfileBtn: HTMLDivElement = this.shadowRoot.getElementById("userProfileBtn") as HTMLDivElement;
+                userProfileBtn.addEventListener("click", () => {
+                    userDropdown.classList.toggle("active");
+                    navLinks.classList.remove("active");
+                });
 
-        // Close dropdown when clicking outside
-        document.addEventListener("click", (event) => {
-          const target = event.target as Node;
-          if (!this.shadowRoot?.contains(target) || 
-             (target !== userProfileBtn && !userProfileBtn.contains(target) && !userDropdown.contains(target))) {
-            userDropdown.classList.remove("active");
-          }
-        });
-      }
-    } else {
-      profilePage.innerHTML = `
+                // Close dropdown when clicking outside
+                document.addEventListener("click", (event: MouseEvent) => {
+                    const target: Node = event.target as Node;
+                    if (!this.shadowRoot?.contains(target) || (target !== userProfileBtn && !userProfileBtn.contains(target) && !userDropdown.contains(target))) {
+                        userDropdown.classList.remove("active");
+                    }
+                });
+            }
+        }
+        else {
+            profilePage.innerHTML = `
         <a href="/login"><button>Login</button></a>
         <a href="/register"><button>Register</button></a>
       `;
+        }
     }
-  }
 
-  private logout(): void {
-    // Delete the session cookie
-    document.cookie = "session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    
-    // Refresh the page
-    window.location.reload();
-  }
+    private logout(): void {
+        // Delete the session cookie
+        document.cookie = "session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 
-  public getCookie(name: string): string | undefined {
-    const cookies: string[] = document.cookie.split("; ");
-    for (const cookie of cookies) {
-      const [key, value] = cookie.split("=");
-      if (key === name) {
-        return decodeURIComponent(value);
-      }
+        // Refresh the page
+        window.location.reload();
     }
-    return undefined;
-  }
+
+    public getCookie(name: string): string | undefined {
+        const cookies: string[] = document.cookie.split("; ");
+        for (const cookie of cookies) {
+            const [key, value] = cookie.split("=");
+            if (key === name) {
+                return decodeURIComponent(value);
+            }
+        }
+        return undefined;
+    }
 }
 
 window.customElements.define("webshop-navigation", NavigationComponent);

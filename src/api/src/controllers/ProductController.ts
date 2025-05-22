@@ -7,7 +7,7 @@ export class ProductController {
 
     public async getAllGameImages(_req: Request, res: Response): Promise<void> {
         try {
-            const images = await this._productService.getAllGameImages();
+            const images: unknown[] | Error = await this._productService.getAllGameImages();
 
             console.log(images[0]);
             res.json({
@@ -22,7 +22,7 @@ export class ProductController {
     }
 
     public async getGameImageById(req: Request, res: Response): Promise<void> {
-        const id = parseInt(req.params.id);
+        const id: number = parseInt(req.params.id);
 
         if (isNaN(id)) {
             res.status(400).json({ error: "Invalid game ID" });
