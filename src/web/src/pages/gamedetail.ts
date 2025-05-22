@@ -36,35 +36,32 @@ class GameDetailsPageComponent extends HTMLElement {
     }
 
     private attachEventListeners(): void {
-        // Add event listeners for the wishlist and add buttons
-        const wishlistBtn = this.shadowRoot?.querySelector("#wishlist-btn");
-        const addBtn = this.shadowRoot?.querySelector("#add-btn");
+        // Add event listeners for the wishlist and favourite buttons
+        const wishlistBtn: Element | null | undefined = this.shadowRoot?.querySelector("#wishlist-btn");
+        const favouriteBtn: Element | null | undefined = this.shadowRoot?.querySelector("#add-btn");
 
         wishlistBtn?.addEventListener("click", () => this.toggleWishlist());
-        addBtn?.addEventListener("click", () => this.addToCart());
+        favouriteBtn?.addEventListener("click", () => this.toggleFavourite());
+    }
+
+    private toggleFavourite(): void {
+        const favouriteBtn: HTMLElement = this.shadowRoot?.querySelector("#add-btn") as HTMLElement;
+        favouriteBtn.classList.toggle("active");
+        console.log(`Toggled favourite for game ${this.game?.id}`);
     }
 
     private toggleWishlist(): void {
         const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
-        const wishlistIcon: HTMLElement = wishlistBtn.querySelector("i") as HTMLElement;
-
-        if (wishlistIcon.classList.contains("far")) {
-            wishlistIcon.classList.remove("far");
-            wishlistIcon.classList.add("fas");
-            wishlistBtn.setAttribute("title", "Remove from wishlist");
-            console.log(`Added game ${this.game?.id} to wishlist`);
-        } else {
-            wishlistIcon.classList.remove("fas");
-            wishlistIcon.classList.add("far");
-            wishlistBtn.setAttribute("title", "Add to wishlist");
-            console.log(`Removed game ${this.game?.id} from wishlist`);
-        }
+        wishlistBtn.classList.toggle("active");
+        console.log(`Toggled wishlist for game ${this.game?.id}`);
     }
 
-    private addToCart(): void {
-        console.log(`Added game ${this.game?.id} to cart`);
-        alert("Product added!");
-    }
+    // private addToCart(): void {
+    //     const buyButton: HTMLElement = this.shadowRoot?.querySelector(".primary-button") as HTMLElement;
+    //     buyButton.textContent = "Added to Cart!";
+    //     console.log(`Added game ${this.game?.id} to cart`);
+    //     alert("Product added!");
+    // }
 
     private renderError(message: string): void {
         const style: string = `
@@ -255,18 +252,31 @@ class GameDetailsPageComponent extends HTMLElement {
                 align-items: center;
                 justify-content: center;
                 background-color: white;
-                border: 2px solid #ecae20;
-                color: #ecae20;
+                border: 2px solid #373e98;
+                color: #373e98;
                 font-size: 1.2rem;
                 cursor: pointer;
                 transition: all 0.3s ease;
+                padding: 8px;
             }
             
             .action-button:hover {
-                background-color: #ecae20;
+                background-color: #373e98;
                 color: white;
                 transform: scale(1.1);
-                box-shadow: 0 5px 15px rgba(236, 174, 32, 0.3);
+                box-shadow: 0 5px 15px rgba(55, 62, 152, 0.3);
+            }
+
+            .action-icon {
+                width: 20px;
+                height: 20px;
+                object-fit: contain;
+                filter: brightness(0) saturate(100%) invert(22%) sepia(30%) saturate(2618%) hue-rotate(228deg) brightness(96%) contrast(104%);
+                transition: all 0.3s ease;
+            }
+
+            .action-button:hover .action-icon {
+                filter: brightness(0) saturate(100%) invert(100%);
             }
             
             .game-description {
@@ -387,13 +397,13 @@ class GameDetailsPageComponent extends HTMLElement {
                     </div>
                     
                     <div class="action-buttons">
-                    <!-- Wishlist heart button -->
+                    <!-- Wishlist button -->
                     <button class="action-button" id="wishlist-btn" title="Add to wishlist">
-                        <i class="far fa-heart"></i>
+                        <img src="assets/images/wishlist.png" alt="Wishlist" class="action-icon">
                     </button>
-                    <!-- Plus button for adding -->
-                    <button class="action-button" id="add-btn" title="Add">
-                        <i class="fas fa-plus"></i>
+                    <!-- Favourite button -->
+                    <button class="action-button" id="add-btn" title="Add to favourites">
+                        <img src="assets/images/favourite.png" alt="Favourite" class="action-icon">
                     </button>
                     </div>
                 </div>
