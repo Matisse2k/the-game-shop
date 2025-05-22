@@ -1,4 +1,4 @@
-import { cartResponse, CartItemDetail, GetCartResponse } from "@shared/types";
+import { CartItemDetail, GetCartResponse } from "@shared/types";
 import { html } from "@web/helpers/webComponents";
 import { ICartService } from "@web/interfaces/ICartService";
 import { CartService } from "@web/services/CartService";
@@ -121,7 +121,6 @@ class CartComponent extends HTMLElement {
               <span>€${total}</span>
             </div>
             <button id="checkout" class="checkout">Checkout</button>
-            <button id="addToCart" class="addToCart">Add to cart</button>
           </div>
         </div>
       </div>
@@ -130,21 +129,6 @@ class CartComponent extends HTMLElement {
         // ─── RENDEREN ──────────────────────────────────────────────────
         this.shadowRoot.innerHTML = "";
         this.shadowRoot.append(style, elements);
-
-        const addToCartButton: HTMLButtonElement = elements.querySelector("#addToCart") as HTMLButtonElement;
-
-        addToCartButton.addEventListener("click", async () => {
-            console.log("Clicked addToCart button");
-            const gameId: number = 1; // Replace with the actual game ID you want to add to the cart
-            const cartresponse: cartResponse = await this._cartService.addToCart(gameId);
-            if (cartresponse.success) {
-                console.log("Added to cart successfully");
-            }
-            else {
-                console.error("Failed to add to cart");
-                console.error(cartresponse.message);
-            }
-        });
     }
 }
 
