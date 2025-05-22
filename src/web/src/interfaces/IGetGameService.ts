@@ -24,3 +24,5 @@ export interface Game {
     price: number;
     genre: string;
 }
+
+//                 error: `Failed to fetch games: ${e}`,

@@ -1,8 +1,8 @@
 import { GetGameService } from "@web/services/GetGameService";
 
-// Define the Game interface locally since it's not exported from GetGameService
+// Define the Game interface locally to match the one from GetGameService
 interface Game {
-    id: string;
+    id: number;
     title: string;
     image: string;
     description: string;
@@ -25,7 +25,8 @@ class GamesPageComponent extends HTMLElement {
         try {
             this.games = await this.gameService.getAllGames();
             this.renderGames();
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Error loading games:", error);
         }
     }
@@ -237,18 +238,18 @@ class GamesPageComponent extends HTMLElement {
     }
 
     private renderGames(): void {
-        const gamesGrid = this.shadowRoot!.getElementById("games-grid");
+        const gamesGrid: HTMLElement | null = this.shadowRoot!.getElementById("games-grid");
         if (!gamesGrid || !this.games.length) return;
 
         gamesGrid.innerHTML = "";
 
-        this.games.forEach((game) => {
-            const card = document.createElement("div");
+        this.games.forEach(game => {
+            const card: HTMLDivElement = document.createElement("div");
             card.classList.add("game-card");
             card.addEventListener("click", () => this.navigateToGameDetails(game.id));
 
             // Format price if available
-            const priceDisplay = game.price ? `$${game.price.toFixed(2)}` : "Free";
+            const priceDisplay: string = game.price ? `$${game.price.toFixed(2)}` : "Free";
 
             // Create HTML structure
             card.innerHTML = `
@@ -259,13 +260,13 @@ class GamesPageComponent extends HTMLElement {
                 </div>
                 <div class="game-title">${game.title}</div>
                 <div class="price-tag">${priceDisplay}</div>
-                ${game.genre ? `<div class="genre-tag">${game.genre}</div>` : ''}
+                ${game.genre ? `<div class="genre-tag">${game.genre}</div>` : ""}
             `;
 
             // Add event listener to prevent event propagation when clicking the button
-            const buyButton = card.querySelector(".buy-button");
+            const buyButton: HTMLButtonElement | null = card.querySelector(".buy-button");
             if (buyButton) {
-                buyButton.addEventListener("click", (event) => {
+                buyButton.addEventListener("click", event => {
                     event.stopPropagation();
                     this.navigateToGameDetails(game.id);
                 });

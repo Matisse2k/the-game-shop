@@ -1,6 +1,7 @@
 import { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
 import { ILoginService } from "@api/interfaces/ILoginService";
+import crypto from "crypto";
 
 type userIdResult = {
     id: number;

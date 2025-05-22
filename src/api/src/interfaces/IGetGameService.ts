@@ -6,6 +6,6 @@ export abstract class IGetGameService {
 
 export interface GameImage {
     id: number;
-    image: string; 
+    image: string;
     title: string;
 }
