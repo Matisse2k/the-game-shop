@@ -1,6 +1,9 @@
+import { Game, ownedGameList } from "@shared/types";
 import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
 import { css, html, htmlArray } from "@web/helpers/webComponents";
+import { GetGameService } from "@web/services/GetGameService";
+import { LibraryService } from "@web/services/LibraryService";
 
 const styles: string = css`
 .container {
@@ -22,7 +25,7 @@ const styles: string = css`
     margin-bottom: 30px;
 }
 
-.favorite-game {
+.favorite-game, .game {
     background-color: rgb(77, 73, 185);
     padding: 10px;
     margin-bottom: 10px;
@@ -35,31 +38,27 @@ const styles: string = css`
     transition: background-color 0.2s ease;
 }
 
-.favorite-game:hover {
+.game:hover, .favorite-game:hover {
     background-color: rgb(87, 83, 206);
-}
-
-.game {
-    background-color: green;
-    padding: 10px;
-    margin-bottom: 10px;
-    border-radius: 12px;
-    cursor: pointer;
 }
 
 `;
 export class GameListComponent extends HTMLElement {
-    public connectedCallback(): void {
+    private _libraryService: LibraryService = new LibraryService();
+    private gameService: GetGameService = new GetGameService();
+    private _gameElement: HTMLElement | null | undefined = null;
+
+    public async connectedCallback(): Promise<void> {
         this.attachShadow({ mode: "open" });
 
         if (!this.shadowRoot) {
             return;
         }
 
-        this.render();
+        await this.render();
     }
 
-    private render(): void {
+    private async render(): Promise<void> {
         if (!this.shadowRoot) {
             return;
         }
@@ -75,16 +74,7 @@ export class GameListComponent extends HTMLElement {
                             Favorited Game
                         </div>
                     </section>
-                    <section class="game-container">
-                        <div class="game">
-                            Game
-                        </div>
-                        <div class="favorite-game">
-                            Favorited Game
-                        </div>
-                        <div class="game">
-                            Game
-                        </div>
+                    <section class="game-container" id="game-container">
                     </section>
                 </main>
             </div>
@@ -99,6 +89,19 @@ export class GameListComponent extends HTMLElement {
         ${element}
         `;
         this.shadowRoot.append(...elements);
+
+        const ownedGames: ownedGameList | undefined = await this._libraryService.getGamesByUser();
+
+        if (ownedGames) {
+            this._gameElement = this.shadowRoot.getElementById("game-container");
+
+            const game: Game = await this.gameService.getGameById(ownedGames.games[0].game_id);
+
+            const gameDiv: HTMLDivElement = document.createElement("div");
+            gameDiv.className = "game";
+            gameDiv.textContent = game.title;
+            this._gameElement?.appendChild(gameDiv);
+        }
     }
 }
 

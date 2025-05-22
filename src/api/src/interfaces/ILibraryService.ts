@@ -1,5 +1,7 @@
+import { ownedGame } from "@shared/types";
+
 @Interface
 export abstract class ILibraryService {
-    public abstract getGamesByUser(userId: number): Promise<string | undefined>;
-    public abstract setGameFavorite(id: number): Promise<string | undefined>;
+    public abstract getOwnedGamesByUser(userId: number | undefined): Promise<ownedGame[] | undefined>;
+    // public abstract setGameFavorite(id: number): Promise<string | undefined>;
 }

@@ -7,6 +7,7 @@ import { UserController } from "./controllers/UserController";
 import { ProductController } from "./controllers/ProductController";
 // import { GetGameController } from "./controllers/GetGameController";
 import { ContactFormController } from "./controllers/ContactFormController";
+import { LibraryController } from "./controllers/LibraryController";
 // import { LoginController } from "./controllers/LoginController";
 // import { UserController } from "./controllers/UserController";
 
@@ -24,6 +25,7 @@ const contactFormController: ContactFormController = new ContactFormController()
 const registerController: RegisterController = new RegisterController();
 const loginController: LoginController = new LoginController();
 const userController: UserController = new UserController();
+const libraryController: LibraryController = new LibraryController();
 
 // Creates a user after registration
 router.post("/check-user", (req, res) => registerController.checkExistingUser(req, res));
@@ -37,7 +39,6 @@ router.use(sessionMiddleware);
 
 router.get("/session", (req, res) => welcomeController.getSession(req, res));
 router.delete("/session", (req, res) => welcomeController.deleteSession(req, res));
-router.delete("/session/expired", (req, res) => welcomeController.deleteExpiredSessions(req, res));
 router.get("/welcome", (req, res) => welcomeController.getWelcome(req, res));
 
 router.get("/games/images", (req, res) => new ProductController().getAllGameImages(req, res));
@@ -56,6 +57,8 @@ router.use(requireValidSessionMiddleware);
 
 // Gets user info
 router.get("/user", (req, res) => userController.getLoggedInUser(req, res));
+// Gets game from user
+router.get("/usergame", (req, res) => libraryController.getOwnedGamesByUser(req, res));
 
 router.get("/secret", (req, res) => welcomeController.getSecret(req, res));
 
