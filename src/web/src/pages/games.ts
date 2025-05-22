@@ -248,7 +248,7 @@ class GamesPageComponent extends HTMLElement {
             card.addEventListener("click", () => this.navigateToGameDetails(game.id));
 
             // Format price if available
-            const priceDisplay = game.price ? `$${game.price.toFixed(2)}` : "Free";
+            // const priceDisplay = game.price ? `$${game.price.toFixed(2)}` : "Free";
 
             // Create HTML structure
             card.innerHTML = `
@@ -258,7 +258,7 @@ class GamesPageComponent extends HTMLElement {
                     <button class="buy-button">Buy Now</button>
                 </div>
                 <div class="game-title">${game.title}</div>
-                <div class="price-tag">${priceDisplay}</div>
+                <div class="price-tag">${game.price}</div>
                 ${game.genre ? `<div class="genre-tag">${game.genre}</div>` : ''}
             `;
 
