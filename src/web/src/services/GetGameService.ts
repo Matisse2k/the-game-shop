@@ -8,7 +8,10 @@ export class GetGameService implements IGetGameService {
         const response: Response = await fetch(`${VITE_API_URL}games/images`, {
             credentials: "include",
         });
-        const gameImages: GameImage[] = await response.json();
+        interface GameImagesResponse {
+            images: GameImage[];
+        }
+        const gameImages: GameImagesResponse = await response.json() as GameImagesResponse;
 
         return gameImages.images;
     }
@@ -18,9 +21,11 @@ export class GetGameService implements IGetGameService {
             credentials: "include",
         });
 
-        const gameImage: GameImage = await response.json();
-
-        return gameImage;
+        interface GameImageResponse {
+            image: GameImage;
+        }
+        const data: GameImageResponse = await response.json() as GameImageResponse;
+        return data.image;
     }
 
     public async getAllGames(): Promise<Game[]> {
@@ -49,8 +54,8 @@ export class GetGameService implements IGetGameService {
         const responseJson: GameResponse = await response.json() as GameResponse;
 
         //  PAK UIT 'game'
-        console.log(responseJson)
-        const game: Game = responseJson.game; // <-- niet responseJson maar responseJson.game!!
+        console.log(responseJson);
+        const game: Game = responseJson.game;
 
         return game;
     }

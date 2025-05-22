@@ -375,44 +375,44 @@ class GameDetailsPageComponent extends HTMLElement {
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
             <style>${style}</style>
             <div class="container">
-                <div class="game-card">
-                    <div class="game-image-container">
-                        <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" class="game-image" />
+            <div class="game-card">
+                <div class="game-image-container">
+                <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" class="game-image" />
+                </div>
+                
+                <div class="game-content">
+                <div class="game-header">
+                    <div class="game-title-container">
+                    <h1 class="game-title">${this.game?.title ?? "Game Title"}</h1>
                     </div>
                     
-                    <div class="game-content">
-                        <div class="game-header">
-                            <div class="game-title-container">
-                                <h1 class="game-title">${this.game?.title ?? "Game Title"}</h1>
-                            </div>
-                            
-                            <div class="action-buttons">
-                                <!-- Wishlist heart button -->
-                                <button class="action-button" id="wishlist-btn" title="Add to wishlist">
-                                    <i class="far fa-heart"></i>
-                                </button>
-                                <!-- Plus button for adding -->
-                                <button class="action-button" id="add-btn" title="Add">
-                                    <i class="fas fa-plus"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="game-price">
-                            ${this.game?.price ?? "$69,99"}
-                        </div>
-                        
-                        <div class="game-description">
-                            ${this.game?.description ?? "Game description will be available soon. Check back later for full details about gameplay, features, and story."}
-                        </div>
-                        
-                        <div class="game-buttons">
-                            <button class="game-button primary-button">
-                                <i class="fas fa-shopping-cart button-icon"></i>
-                                <span>Buy Now</span>
-                            </button>
-                        </div>
+                    <div class="action-buttons">
+                    <!-- Wishlist heart button -->
+                    <button class="action-button" id="wishlist-btn" title="Add to wishlist">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <!-- Plus button for adding -->
+                    <button class="action-button" id="add-btn" title="Add">
+                        <i class="fas fa-plus"></i>
+                    </button>
                     </div>
                 </div>
+                <div class="game-price">
+                    €${this.game?.price ?? "69,99"}
+                </div>
+                
+                <div class="game-description">
+                    ${this.game?.description ?? "Game description will be available soon. Check back later for full details about gameplay, features, and story."}
+                </div>
+                
+                <div class="game-buttons">
+                    <button class="game-button primary-button">
+                    <i class="fas fa-shopping-cart button-icon"></i>
+                    <span>Buy Now</span>
+                    </button>
+                </div>
+                </div>
+            </div>
             </div>
         `;
     }
