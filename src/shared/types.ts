@@ -46,3 +46,12 @@ export type UserLogin = {
 export type UserSession = {
     id: string;
 };
+
+export type Game = {
+    id: string;
+    title: string;
+    image: string;
+    description: string;
+    price: number;
+    genre: string;
+};
