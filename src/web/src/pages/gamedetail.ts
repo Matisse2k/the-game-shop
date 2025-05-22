@@ -1,6 +1,8 @@
 import { Game } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService";
 import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
+import { LoggedInUser } from "@shared/types";
+import { UserService } from "@web/services/UserService";
 
 class GameDetailsPageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
@@ -62,12 +64,21 @@ class GameDetailsPageComponent extends HTMLElement {
         msg.style.zIndex = "9999";
         msg.style.fontWeight = "bold";
         this.shadowRoot!.appendChild(msg);
+
+        setTimeout(() => {
+            msg.remove();
+        }, 3000);
     }
 
     private async toggleWishlist(): Promise<void> {
-        const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
-
+        const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement; 
         try {
+            const userInfo: LoggedInUser | undefined = await new UserService().getUser();
+
+            if (!userInfo) {
+                this.showMessage("Je moet ingelogd zijn om een spel aan je wishlist toe te voegen.");
+                return;
+            }
             const isInWishlist: boolean = wishlistBtn.getAttribute("data-in-wishlist") === "true";
 
             if (!isInWishlist) {
@@ -81,9 +92,15 @@ class GameDetailsPageComponent extends HTMLElement {
                 this.showMessage("Spel komt voor in je wishlist!");
             }
         }
-        catch (error) {
+        catch (error: unknown) {
             console.error("Error toggling wishlist:", error);
-            this.showMessage("Dit spel komt al voor in je wishlist.");
+
+            if (typeof error === "object" && error !== null && "response" in error && typeof (error as { response: { status?: number } }).response.status === "number" && (error as { response: { status: number } }).response.status === 401) {
+                this.showMessage("Je bent niet ingelogd. Log in om dit spel aan je wishlist toe te voegen.");
+            }
+            else {
+                this.showMessage("Deze spel komt voor in je wishlist!");
+            }
         }
     }
 
