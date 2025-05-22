@@ -44,4 +44,21 @@ export class CartService implements ICartService {
         // data heeft nu altijd .success én .items
         return data;
     }
+
+    public async removeFromCart(game_id: number): Promise<cartResponse> {
+        const response: Response = await fetch(`${VITE_API_URL}cart/${game_id}`, {
+            method: "DELETE",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+            },
+        });
+
+        if (!response.ok) {
+            return { success: false, message: "Failed to remove from cart" };
+        }
+
+        const data: cartResponse = await response.json();
+        return data;
+    }
 }

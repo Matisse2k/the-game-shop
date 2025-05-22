@@ -19,4 +19,12 @@ export class CartController {
         const result: cartResponse = await this._cartService.getCart(user_id);
         res.status(result.success ? 200 : 500).json(result);
     }
+
+    public async removeFromCart(req: Request, res: Response): Promise<void> {
+        const game_id: number = Number(req.params.id);
+        const user_id: number = Number(req.userId);
+
+        const result: cartResponse = await this._cartService.removeFromCart(user_id, game_id);
+        res.status(result.success ? 200 : 400).json(result);
+    }
 }

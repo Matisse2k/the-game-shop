@@ -77,7 +77,7 @@ export class CartService implements ICartService {
                 g.id,
                 g.title,
                 g.image,
-                CAST(g.price AS DECIMAL(10,2)) AS price
+                CAST(g.price AS DECIMAL(10,2)) + 0.0 AS price
             FROM carts c
             JOIN cart_items ci ON ci.cart_id = c.id
             JOIN game g       ON ci.game_id = g.id
@@ -85,14 +85,59 @@ export class CartService implements ICartService {
             ORDER BY ci.added_at DESC
         `, [user_id]);
 
-            // Bereken totaal (prijzen zijn nu al numbers door CAST)
-            const total: number = items.reduce((sum, item) => sum + item.price, 0);
+            // Bereken totaal met expliciete number conversie
+            const total: number = items.reduce((sum: number, item: CartItemDetail) => {
+                const price: number = Number(item.price); // Force naar number
+                console.log(`Backend adding: ${sum} + ${price} = ${sum + price}`);
+                return sum + price;
+            }, 0);
+
+            console.log("Backend final total:", total, typeof total);
 
             return { success: true, items, total };
         }
         catch (e: unknown) {
             console.error("Failed to fetch cart:", e);
             return { success: false, items: [], total: 0 };
+        }
+        finally {
+            connection.release();
+        }
+    }
+
+    public async removeFromCart(user_id: number, game_id: number): Promise<cartResponse> {
+        const connection: PoolConnection = await this._databaseService.openConnection();
+
+        try {
+            // Find the user's cart
+            const existingCart: { id: number }[] = await this._databaseService.query<{ id: number }[]>(
+                connection,
+                `SELECT id FROM carts WHERE user_id = ?`,
+                user_id
+            );
+
+            if (existingCart.length === 0) {
+                return { success: false, message: "Cart not found" };
+            }
+
+            const cartId = existingCart[0].id;
+
+            // Remove the specific game from cart
+            const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
+                connection,
+                `DELETE FROM cart_items WHERE cart_id = ? AND game_id = ?`,
+                cartId, game_id
+            );
+
+            if (result.affectedRows === 0) {
+                return { success: false, message: "Game not found in cart" };
+            }
+
+            return { success: true, message: "Game removed from cart" };
+        }
+        catch (e: unknown) {
+            console.error("Failed to remove from cart:", e);
+            return { success: false, message: "Failed to remove game from cart" };
         }
         finally {
             connection.release();

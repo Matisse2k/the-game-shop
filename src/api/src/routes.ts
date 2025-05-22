@@ -74,3 +74,6 @@ router.post("/cart", (req, res) => cartController.addToCart(req, res));
 
 // gets all products in the cart
 router.get("/get/cart/", (req, res) => cartController.getCart(req, res));
+
+// Deletes a product from the cart
+router.delete("/cart/:id", (req, res) => cartController.removeFromCart(req, res));
