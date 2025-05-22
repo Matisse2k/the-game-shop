@@ -30,8 +30,7 @@ export class IndexPageComponent extends HTMLElement {
 
         const element: HTMLElement = html`
             <div>
-               <cart-page> </cart-page>
-               <cart-component></cart-component>
+               <home-page></home-page>
             </div>
         `;
 

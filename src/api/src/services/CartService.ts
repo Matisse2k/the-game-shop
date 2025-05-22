@@ -112,7 +112,7 @@ export class CartService implements ICartService {
             // Find the user's cart
             const existingCart: { id: number }[] = await this._databaseService.query<{ id: number }[]>(
                 connection,
-                `SELECT id FROM carts WHERE user_id = ?`,
+                "SELECT id FROM carts WHERE user_id = ?",
                 user_id
             );
 
@@ -125,7 +125,7 @@ export class CartService implements ICartService {
             // Remove the specific game from cart
             const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
                 connection,
-                `DELETE FROM cart_items WHERE cart_id = ? AND game_id = ?`,
+                "DELETE FROM cart_items WHERE cart_id = ? AND game_id = ?",
                 cartId, game_id
             );
 

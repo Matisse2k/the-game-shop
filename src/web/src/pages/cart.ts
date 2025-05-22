@@ -1,9 +1,24 @@
 import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
+import "@web/components/HomePageComponent";
 
-class CartPageComponent extends HTMLElement {
+import { WebshopEvent } from "@web/enums/WebshopEvent";
+import "@web/pages/cart.ts";
+import "@web/components/CartComponent.ts";
+
+import { html } from "@web/helpers/webComponents";
+import { WebshopEventService } from "@web/services/WebshopEventService";
+
+export class CartPageComponent extends HTMLElement {
+    private _webshopEventService: WebshopEventService = new WebshopEventService();
+
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
+
+        // NOTE: This is just an example event, remove it!
+        this._webshopEventService.addEventListener<string>(WebshopEvent.Welcome, message => {
+            console.log(`Welcome event triggered: ${message}`);
+        });
 
         this.render();
     }
@@ -13,19 +28,14 @@ class CartPageComponent extends HTMLElement {
             return;
         }
 
-        const style: string = `
+        const element: HTMLElement = html`
+            <div>
+               <cart-component></cart-component>
+            </div>
+        `;
 
-        h1 {
-            font-size: 2rem;
-            font-style: italic;
-            margin-bottom: 1rem;
-        }
-        `;
-        /* TODO: make sure all static html prices are replaced with dynamic prices */
-        this.shadowRoot.innerHTML = `
-            <style>${style}</style>
-            <h1> your shopping cart </h1>
-        `;
+        this.shadowRoot.firstChild?.remove();
+        this.shadowRoot.append(element);
     }
 }
 
