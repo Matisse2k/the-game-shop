@@ -29,6 +29,21 @@ export class FavoriteGameController {
         }
     }
 
+    public async getFavoriteGames(req: Request, res: Response): Promise<void> {
+        const userId: number | undefined = req.userId;
+        if (userId === undefined) {
+            res.status(401).json({ error: "User not authenticated" });
+            return;
+        }
+        try { // Verkrijg de lijst van favoriete games via de service
+            const favoriteGames = await this._favoriteGameService.getFavoriteGames(userId);
+            res.status(200).json(favoriteGames);
+        }
+        catch (e) {
+            res.status(500).json({ error: `Failed to retrieve favorite games: ${e}` });
+        }
+    }
+
     // Methode om een game uit de favorieten te verwijderen
     public async deleteFavorite(req: Request<{ id: string }>, res: Response): Promise<void> {
         const id: number = parseInt(req.params.id);

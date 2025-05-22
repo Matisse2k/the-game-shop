@@ -75,6 +75,11 @@ class GameDetailsPageComponent extends HTMLElement {
                 wishlistBtn.setAttribute("data-in-wishlist", "true");
                 this.showMessage("Spel toegevoegd aan je wishlist!");
             }
+            else {
+                await this.wishlistService.getFavoriteGames();
+                wishlistBtn.setAttribute("data-in-wishlist", "false");
+                this.showMessage("Spel komt voor in je wishlist!");
+            }
         }
         catch (error) {
             console.error("Error toggling wishlist:", error);

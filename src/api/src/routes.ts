@@ -50,6 +50,7 @@ router.get("/games", (req, res) => new ProductController().getAllGames(req, res)
 router.get("/games/:id", (req, res) => new ProductController().getGameById(req, res));
 router.post("/contact", (req, res) => contactFormController.createContactForm(req, res));
 router.post("/games/favorite/:id", (req, res) => favoriteGameController.addFavorite(req, res));
+router.get("/games/favorite", (req, res) => favoriteGameController.getFavoriteGames(req, res));
 router.delete("/games/favorite/:id", (req, res) => favoriteGameController.deleteFavorite(req, res));
 // NOTE: After this line, all endpoints will require a valid session.
 router.use(requireValidSessionMiddleware);

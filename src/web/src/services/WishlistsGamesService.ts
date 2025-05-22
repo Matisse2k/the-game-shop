@@ -1,4 +1,4 @@
-import { IFavoriteGamesService, } from "@web/interfaces/IWishGamesService";
+import { IFavoriteGamesService, FavoriteGame } from "@web/interfaces/IWishGamesService";
 
 /**
  * Service for managing favorite games.
@@ -13,6 +13,19 @@ export class FavoriteGamesService implements IFavoriteGamesService {
         if (!response.ok) {
             throw new Error("Failed to add game to favorites");
         }
+    }
+
+    public async getFavoriteGames(): Promise<FavoriteGame[]> {
+        const response: Response = await fetch(`${VITE_API_URL}games/favorite`, {
+            method: "GET",
+            credentials: "include",
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch favorite games");
+        }
+
+        return response.json() as Promise<FavoriteGame[]>;
     }
 
     public async deleteGameFavorite(id: number): Promise<void> {
