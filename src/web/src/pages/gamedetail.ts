@@ -93,7 +93,8 @@ class GameDetailsPageComponent extends HTMLElement {
                     buyButton.style.backgroundColor = "#ecae20";
                     buyButton.disabled = false;
                 }, 3000);
-            } else {
+            }
+            else {
                 console.error("Failed to add to cart");
                 console.error(cartResponse.message);
                 buyButton.textContent = "Error - Try Again";
@@ -119,7 +120,7 @@ class GameDetailsPageComponent extends HTMLElement {
 
     private showSuccessMessage(message: string): void {
         // Create a temporary success message
-        const successDiv = document.createElement('div');
+        const successDiv: HTMLDivElement = document.createElement("div");
         successDiv.style.cssText = `
             position: fixed;
             top: 20px;
