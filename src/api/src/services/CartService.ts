@@ -68,29 +68,31 @@ export class CartService implements ICartService {
         }
     }
 
-    public async getCart(user_id: number): Promise<{ success: boolean; items: CartItemDetail[] }> {
+    public async getCart(user_id: number): Promise<{ success: boolean; items: CartItemDetail[]; total: number }> {
         const connection: PoolConnection = await this._databaseService.openConnection();
 
         try {
             const items: CartItemDetail[] = await this._databaseService.query<CartItemDetail[]>(connection, `
-      SELECT
-        g.id,
-        g.title,
-        CONCAT(SUBSTRING_INDEX(g.description, '. ', 1), '...') AS short_description,
-        g.image,
-        g.price
-      FROM carts c
-      JOIN cart_items ci ON ci.cart_id = c.id
-      JOIN game g       ON ci.game_id = g.id
-      WHERE c.user_id = ?
-      ORDER BY ci.added_at DESC
-    `, [user_id]);
+            SELECT
+                g.id,
+                g.title,
+                g.image,
+                CAST(g.price AS DECIMAL(10,2)) AS price
+            FROM carts c
+            JOIN cart_items ci ON ci.cart_id = c.id
+            JOIN game g       ON ci.game_id = g.id
+            WHERE c.user_id = ?
+            ORDER BY ci.added_at DESC
+        `, [user_id]);
 
-            return { success: true, items };
+            // Bereken totaal (prijzen zijn nu al numbers door CAST)
+            const total: number = items.reduce((sum, item) => sum + item.price, 0);
+
+            return { success: true, items, total };
         }
         catch (e: unknown) {
             console.error("Failed to fetch cart:", e);
-            return { success: false, items: [] };
+            return { success: false, items: [], total: 0 };
         }
         finally {
             connection.release();

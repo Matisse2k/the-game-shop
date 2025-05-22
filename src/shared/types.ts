@@ -66,4 +66,5 @@ export type CartItemDetail = {
 export type GetCartResponse = {
     success: boolean;
     items: CartItemDetail[];
+    total?: number;
 };

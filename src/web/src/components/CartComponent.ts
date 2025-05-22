@@ -18,8 +18,13 @@ class CartComponent extends HTMLElement {
         const cartresponse: GetCartResponse = await this._cartService.getCart();
         const items: CartItemDetail[] = cartresponse.success ? cartresponse.items : [];
 
-        // ─── TS-LOGICA: totale prijs berekenen ────────────────────────
-        const total: number = items.reduce((sum, i) => sum + i.price, 0);
+        // ─── TS-LOGICA: totale prijs van backend gebruiken ────────────
+        const total: number = cartresponse.success ? cartresponse.total : 0;
+
+        // Debug: log de waardes om te zien wat er gebeurt
+        console.log("Cart response:", cartresponse);
+        console.log("Total from backend:", cartresponse.total, typeof cartresponse.total);
+        console.log("Items:", items.map(item => ({ title: item.title, price: item.price, type: typeof item.price })));
 
         // ─── STYLES ───────────────────────────────────────────────────
         const style: HTMLElement = html`
@@ -109,7 +114,7 @@ class CartComponent extends HTMLElement {
                 <div class="info">
                   <h3>${item.title}</h3>
                 </div>
-                <div class="price">€${item.price}</div>
+                <div class="price">€${typeof item.price === 'number' ? item.price.toFixed(2) : parseFloat(item.price).toFixed(2)}</div>
               </div>
             `)}
           </div>
@@ -118,7 +123,7 @@ class CartComponent extends HTMLElement {
             <div>Shipping: Free</div>
             <div class="total">
               <span>Total:</span>
-              <span>€${total}</span>
+              <span>€${typeof total === 'number' ? total.toFixed(2) : parseFloat(total).toFixed(2)}</span>
             </div>
             <button id="checkout" class="checkout">Checkout</button>
           </div>
