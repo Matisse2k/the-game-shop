@@ -1,5 +1,6 @@
 import { Cart, cartResponse, GetCartResponse } from "@shared/types";
 import { ICartService } from "@web/interfaces/ICartService";
+
 /**
  * Service for fetching game images from the backend API.
  */
@@ -20,7 +21,9 @@ export class CartService implements ICartService {
         if (!response.ok) {
             return { success: false };
         }
-        const data: cartResponse = await response.json();
+
+        // Fix: Proper type annotation
+        const data: cartResponse = await response.json() as cartResponse;
         if (!data.success) {
             return { success: false, message: data.message };
         }
@@ -36,11 +39,11 @@ export class CartService implements ICartService {
 
         // Bij network/fetch-fout of 4xx/5xx
         if (!response.ok) {
-            return { success: false, items: [] };
+            return { success: false, items: [], total: 0 };
         }
 
-        // Parse en cast
-        const data = (await response.json()) as GetCartResponse;
+        // Fix: Proper type annotation and casting
+        const data: GetCartResponse = await response.json() as GetCartResponse;
         // data heeft nu altijd .success én .items
         return data;
     }
@@ -58,7 +61,8 @@ export class CartService implements ICartService {
             return { success: false, message: "Failed to remove from cart" };
         }
 
-        const data: cartResponse = await response.json();
+        // Fix: Proper type annotation
+        const data: cartResponse = await response.json() as cartResponse;
         return data;
     }
 }

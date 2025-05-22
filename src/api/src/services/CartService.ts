@@ -120,7 +120,7 @@ export class CartService implements ICartService {
                 return { success: false, message: "Cart not found" };
             }
 
-            const cartId = existingCart[0].id;
+            const cartId: number = existingCart[0].id;
 
             // Remove the specific game from cart
             const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(

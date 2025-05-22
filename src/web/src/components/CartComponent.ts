@@ -1,4 +1,4 @@
-import { CartItemDetail, GetCartResponse } from "@shared/types";
+import { CartItemDetail, cartResponse, GetCartResponse } from "@shared/types";
 import { html } from "@web/helpers/webComponents";
 import { ICartService } from "@web/interfaces/ICartService";
 import { CartService } from "@web/services/CartService";
@@ -207,19 +207,21 @@ class CartComponent extends HTMLElement {
       <div class="shopping-cart">
         <div class="cart-container">
           <div class="cart-items">
-            ${items.length === 0 ? html`
+            ${items.length === 0
+                ? html`
               <div class="empty-cart">
                 <div class="empty-cart-icon">🛒</div>
                 <h3>Your cart is empty</h3>
                 <p>Add some games to get started!</p>
               </div>
-            ` : items.map(item => html`
+            `
+                : items.map(item => html`
               <div class="item">
                 <img src="${item.image}" alt="${item.title}" />
                 <div class="info">
                   <h3>${item.title}</h3>
                 </div>
-                <div class="price">€${typeof item.price === 'number' ? item.price.toFixed(2) : parseFloat(item.price).toFixed(2)}</div>
+                <div class="price">€${typeof item.price === "number" ? item.price.toFixed(2) : parseFloat(item.price).toFixed(2)}</div>
                 <button class="remove-btn" data-game-id="${item.id}" title="Remove from cart">
                   <svg viewBox="0 0 24 24">
                     <path d="M3 6h18"></path>
@@ -234,9 +236,10 @@ class CartComponent extends HTMLElement {
           </div>
           <div class="order-summary">
             <h2>Order Summary</h2>
+            <div>Shipping: Free</div>
             <div class="total">
               <span>Total:</span>
-              <span>€${typeof total === 'number' ? total.toFixed(2) : parseFloat(total).toFixed(2)}</span>
+              <span>€${typeof total === "number" ? total.toFixed(2) : parseFloat(total).toFixed(2)}</span>
             </div>
             <button id="checkout" class="checkout">Checkout</button>
           </div>
@@ -266,45 +269,46 @@ class CartComponent extends HTMLElement {
     private setupEventListeners(): void {
         if (!this.shadowRoot) return;
 
-        const modal = this.shadowRoot.querySelector('#removeModal') as HTMLElement;
-        const confirmBtn = this.shadowRoot.querySelector('#confirmRemove') as HTMLElement;
-        const cancelBtn = this.shadowRoot.querySelector('#cancelRemove') as HTMLElement;
+        const modal: HTMLElement | null = this.shadowRoot.querySelector("#removeModal");
+        const confirmBtn: HTMLElement | null = this.shadowRoot.querySelector("#confirmRemove");
+        const cancelBtn: HTMLElement | null = this.shadowRoot.querySelector("#cancelRemove");
         let gameIdToRemove: number | null = null;
 
         // Remove button clicks
-        this.shadowRoot.querySelectorAll('.remove-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const target = e.currentTarget as HTMLElement;
-                gameIdToRemove = parseInt(target.dataset.gameId || '0');
-                modal.style.display = 'block';
+        this.shadowRoot.querySelectorAll(".remove-btn").forEach(btn => {
+            btn.addEventListener("click", e => {
+                const target: HTMLElement = e.currentTarget as HTMLElement;
+                gameIdToRemove = parseInt(target.dataset.gameId || "0");
+                modal?.style.setProperty("display", "block");
             });
         });
 
         // Confirm removal
-        confirmBtn.addEventListener('click', async () => {
+        confirmBtn?.addEventListener("click", async () => {
             if (gameIdToRemove) {
-                const result = await this._cartService.removeFromCart(gameIdToRemove);
+                const result: cartResponse = await this._cartService.removeFromCart(gameIdToRemove);
                 if (result.success) {
                     // Refresh the cart
                     await this.render();
-                } else {
-                    alert('Failed to remove item from cart');
+                }
+                else {
+                    alert("Failed to remove item from cart");
                 }
             }
-            modal.style.display = 'none';
+            modal?.style.setProperty("display", "none");
             gameIdToRemove = null;
         });
 
         // Cancel removal
-        cancelBtn.addEventListener('click', () => {
-            modal.style.display = 'none';
+        cancelBtn?.addEventListener("click", () => {
+            modal?.style.setProperty("display", "none");
             gameIdToRemove = null;
         });
 
         // Close modal when clicking outside
-        modal.addEventListener('click', (e) => {
+        modal?.addEventListener("click", e => {
             if (e.target === modal) {
-                modal.style.display = 'none';
+                modal.style.setProperty("display", "none");
                 gameIdToRemove = null;
             }
         });

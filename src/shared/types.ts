@@ -66,5 +66,5 @@ export type CartItemDetail = {
 export type GetCartResponse = {
     success: boolean;
     items: CartItemDetail[];
-    total?: number;
+    total: number; // Voeg total toe als verplicht veld
 };
