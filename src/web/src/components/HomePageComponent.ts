@@ -18,6 +18,7 @@ class HomePageComponent extends HTMLElement {
     }
 
     public disconnectedCallback(): void {
+    // Clear auto-play interval when component is removed
         // Clear auto-play interval when component is removed
         if (this.autoPlayInterval) {
             window.clearInterval(this.autoPlayInterval);

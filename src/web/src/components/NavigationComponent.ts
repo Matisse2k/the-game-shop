@@ -78,21 +78,24 @@ const styles: string = css`
   transform: scale(1.1);
 }
 
+/* Nav Links Styling */
 .nav-links {
-  border-radius: 15px;
+  border-radius: 18px;
   position: absolute;
   top: 90px;
   left: 20px;
-  background: #2d3277;
-  width: 220px;
+  background: rgba(45, 50, 119, 0.95);
+  backdrop-filter: blur(10px);
+  width: 250px;
   display: none;
   flex-direction: column;
   padding: 15px 0;
   z-index: 100;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-  transform: translateY(-10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  transform: translateY(-15px);
   opacity: 0;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .nav-links.active {
@@ -104,34 +107,73 @@ const styles: string = css`
 .nav-links li {
   list-style: none;
   padding: 0;
-  margin: 5px 0;
+  margin: 6px 15px;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
 }
 
 .nav-links li a {
   color: white;
   text-decoration: none;
-  font-style: normal;
   font-weight: 500;
-  padding: 12px 25px;
-  display: block;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
   transition: all 0.3s ease;
   position: relative;
-}
-
-.nav-links li a:hover {
-  color: #ecae20;
-  background-color: rgba(236, 174, 32, 0.1);
+  z-index: 1;
 }
 
 .nav-links li a::before {
-  content: '→';
-  margin-right: 10px;
-  transition: transform 0.3s ease;
-  display: inline-block;
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, rgba(236, 174, 32, 0.2) 0%, rgba(236, 174, 32, 0) 100%);
+  z-index: -1;
+  transition: width 0.3s ease-out;
 }
 
 .nav-links li a:hover::before {
-  transform: translateX(5px);
+  width: 100%;
+}
+
+.nav-links li a .menu-icon {
+  width: 20px;
+  height: 20px;
+  margin-right: 12px;
+  transition: transform 0.3s ease;
+  filter: brightness(0) saturate(100%) invert(75%) sepia(85%) saturate(1465%) hue-rotate(318deg) brightness(101%) contrast(97%);
+}
+
+.nav-links li a:hover .menu-icon {
+  transform: translateX(3px) scale(1.1);
+}
+
+.nav-links li a .menu-text {
+  position: relative;
+}
+
+.nav-links li a .menu-text::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: #ecae20;
+  transition: width 0.3s ease;
+}
+
+.nav-links li a:hover .menu-text::after {
+  width: 100%;
+}
+
+.nav-links li:hover {
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 .right-section {
@@ -290,6 +332,10 @@ const styles: string = css`
     padding: 8px 16px;
     font-size: 14px;
   }
+
+  .nav-links {
+    width: 220px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -309,18 +355,27 @@ const styles: string = css`
   .user-profile p {
     display: none;
   }
+
+  .nav-links {
+    width: 200px;
+    left: 10px;
+  }
 }
 `;
 
 export class NavigationComponent extends HTMLElement {
     private _userService: UserService = new UserService();
+    private hamburger: HTMLElement | null = null;
+    private navLinks: HTMLElement | null = null;
+    private userDropdown: HTMLElement | null = null;
+    private logoutBtn: HTMLElement | null = null;
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
-        void this.render();
+        this.render();
     }
 
-    private async render(): Promise<void> {
+    private render(): void {
         if (!this.shadowRoot) {
             return;
         }
@@ -333,15 +388,18 @@ export class NavigationComponent extends HTMLElement {
             <a href="/index.html">Lucastore</a>
           </div>
         </div>
-        <div class="right-section" id="right-section">
-        </div>
+
+        <div class="right-section" id="right-section"></div>
+
         <ul class="nav-links" id="navLinks">
-          <li><a href="#">Favorites</a></li>
-          <li><a href="#">Library</a></li>
-          <li><a href="#">Point Shop</a></li>
-          <li><a href="#">Recently Played</a></li>
-          <li><a href="/wishlist.html">Wishlist</a></li>
+          <li><a href="games.html"><img src="assets/images/allgames.png" alt="All Games" class="menu-icon"><span class="menu-text">All Games</span></a></li>
+          <li><a href="#"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
+          <li><a href="#"><img src="assets/images/recentlyplayed.png" alt="Recently Played" class="menu-icon"><span class="menu-text">Recently Played</span></a></li>
+          <li><a href="#"><img src="assets/images/favourite.png" alt="Favorites" class="menu-icon"><span class="menu-text">Favorites</span></a></li>
+          <li><a href="#"><img src="assets/images/wishlist.png" alt="Wishlist" class="menu-icon"><span class="menu-text">Wishlist</span></a></li>
+          <li><a href="#"><img src="assets/images/pointshop.png" alt="Point Shop" class="menu-icon"><span class="menu-text">Point Shop</span></a></li>
         </ul>
+
         <div class="user-dropdown" id="userDropdown">
           <a href="/profile" class="dropdown-item">
             <i class="fas fa-user dropdown-icon"></i>
@@ -356,7 +414,7 @@ export class NavigationComponent extends HTMLElement {
       </nav>
     `;
 
-        this.shadowRoot.firstChild?.remove();
+        this.shadowRoot.innerHTML = "";
 
         const elements: HTMLElement[] = htmlArray`
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
@@ -367,55 +425,97 @@ export class NavigationComponent extends HTMLElement {
     `;
         this.shadowRoot.append(...elements);
 
-        const hamburger: HTMLDivElement = this.shadowRoot.getElementById("hamburger") as HTMLDivElement;
-        const navLinks: HTMLUListElement = this.shadowRoot.getElementById("navLinks") as HTMLUListElement;
-        const userDropdown: HTMLDivElement = this.shadowRoot.getElementById("userDropdown") as HTMLDivElement;
-        const logoutBtn: HTMLDivElement = this.shadowRoot.getElementById("logoutBtn") as HTMLDivElement;
+        // Initialize elements after they've been added to DOM
+        setTimeout(() => {
+            this.initializeElements();
+            this.setupEventListeners();
+            void this.checkUserLogin();
+        }, 0);
+    }
 
-        hamburger.addEventListener("click", () => {
-            navLinks.classList.toggle("active");
-            userDropdown.classList.remove("active");
+    private initializeElements(): void {
+        if (!this.shadowRoot) return;
+
+        this.hamburger = this.shadowRoot.getElementById("hamburger");
+        this.navLinks = this.shadowRoot.getElementById("navLinks");
+        this.userDropdown = this.shadowRoot.getElementById("userDropdown");
+        this.logoutBtn = this.shadowRoot.getElementById("logoutBtn");
+    }
+
+    private setupEventListeners(): void {
+        // Hamburger menu toggle
+        this.hamburger?.addEventListener("click", e => {
+            e.stopPropagation();
+            this.navLinks?.classList.toggle("active");
+            this.userDropdown?.classList.remove("active");
         });
 
-        logoutBtn.addEventListener("click", () => {
+        // Logout button event
+        this.logoutBtn?.addEventListener("click", () => {
             this.logout();
         });
 
-        const profilePage: HTMLDivElement = this.shadowRoot.getElementById("right-section") as HTMLDivElement;
+        // Close nav menu when clicking outside
+        document.addEventListener("click", event => {
+            const target: Node = event.target as Node;
+
+            // Check if click was outside our component
+            if (!this.shadowRoot?.contains(target)) {
+                this.navLinks?.classList.remove("active");
+                this.userDropdown?.classList.remove("active");
+            }
+        });
+
+        // Prevent closing when clicking inside the navLinks
+        this.navLinks?.addEventListener("click", e => {
+            e.stopPropagation();
+        });
+    }
+
+    private async checkUserLogin(): Promise<void> {
+        if (!this.shadowRoot) return;
+
+        const profileSection: HTMLElement | null = this.shadowRoot.getElementById("right-section");
+        if (!profileSection) return;
+
         const sessionId: string | undefined = this.getCookie("session");
+
         if (sessionId) {
-            // Check if the user is logged in
-            const userInfo: LoggedInUser | undefined = await this._userService.getUser();
+            try {
+                // Check if the user is logged in
+                const userInfo: LoggedInUser | undefined = await this._userService.getUser();
 
-            if (userInfo) {
-                profilePage.innerHTML = `
-          <div class="user-profile" id="userProfileBtn">
-            <p>${userInfo.username}</p>
-            <img class="user-icon" src="assets/images/default-user.png">
-          </div>
-        `;
+                if (userInfo) {
+                    profileSection.innerHTML = `
+                        <div class="user-profile" id="userProfileBtn">
+                            <p>${userInfo.username}</p>
+                            <img class="user-icon" src="assets/images/default-user.png">
+                        </div>
+                    `;
 
-                const userProfileBtn: HTMLDivElement = this.shadowRoot.getElementById("userProfileBtn") as HTMLDivElement;
-                userProfileBtn.addEventListener("click", () => {
-                    userDropdown.classList.toggle("active");
-                    navLinks.classList.remove("active");
-                });
-
-                // Close dropdown when clicking outside
-                document.addEventListener("click", (event: MouseEvent) => {
-                    const target: Node = event.target as Node;
-                    if (!this.shadowRoot?.contains(target) || (target !== userProfileBtn && !userProfileBtn.contains(target) && !userDropdown.contains(target))) {
-                        userDropdown.classList.remove("active");
-                    }
-                });
+                    const userProfileBtn: HTMLElement | null = this.shadowRoot.getElementById("userProfileBtn");
+                    userProfileBtn?.addEventListener("click", e => {
+                        e.stopPropagation();
+                        this.userDropdown?.classList.toggle("active");
+                        this.navLinks?.classList.remove("active");
+                    });
+                }
+            }
+            catch (error) {
+                console.error("Error fetching user info:", error);
+                this.showLoginButtons(profileSection);
             }
         }
         else {
-            profilePage.innerHTML = `
-        <a href="/login"><button>Login</button></a>
-        <a href="/register"><button>Register</button></a>
-      `;
+            this.showLoginButtons(profileSection);
         }
+    }
+
+    private showLoginButtons(container: HTMLElement): void {
+        container.innerHTML = `
+            <a href="/login"><button>Login</button></a>
+            <a href="/register"><button>Register</button></a>
+        `;
     }
 
     private logout(): void {
