@@ -2,7 +2,6 @@ import { Game, ownedGameList } from "@shared/types";
 import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
 import { css, html, htmlArray } from "@web/helpers/webComponents";
-import { GetGameService } from "@web/services/GetGameService";
 import { LibraryService } from "@web/services/LibraryService";
 
 const styles: string = css`
@@ -16,11 +15,6 @@ const styles: string = css`
     color: white;
 }
 
-.favorite {
-    margin-top: 20px;
-    margin-bottom: 20px;
-}
-
 .favorite-container {
     margin-bottom: 30px;
 }
@@ -28,7 +22,6 @@ const styles: string = css`
 .favorite-game, .game {
     background-color: rgb(77, 73, 185);
     padding: 10px;
-    margin-bottom: 10px;
     border-radius: 12px;
     cursor: pointer;
     display: flex;
@@ -36,6 +29,8 @@ const styles: string = css`
     align-items: center;
     justify-content: space-between;
     transition: background-color 0.2s ease;
+    margin-top: 20px;
+    margin-bottom: 20px;
 }
 
 .game:hover, .favorite-game:hover {
@@ -45,8 +40,8 @@ const styles: string = css`
 `;
 export class GameListComponent extends HTMLElement {
     private _libraryService: LibraryService = new LibraryService();
-    private gameService: GetGameService = new GetGameService();
     private _gameElement: HTMLElement | null | undefined = null;
+    private game: Game | undefined = undefined;
 
     public async connectedCallback(): Promise<void> {
         this.attachShadow({ mode: "open" });
@@ -66,9 +61,6 @@ export class GameListComponent extends HTMLElement {
         const element: HTMLElement = html`
             <div class="container">
                 <main class="content">
-                    <section class="favorite">
-                        Favorites
-                    </section>
                     <section class="favorite-container">
                         <div class="favorite-game">
                             Favorited Game
@@ -95,12 +87,31 @@ export class GameListComponent extends HTMLElement {
         if (ownedGames) {
             this._gameElement = this.shadowRoot.getElementById("game-container");
 
-            const game: Game = await this.gameService.getGameById(ownedGames.games[0].game_id);
+            for (const gameItem of ownedGames.games) {
+                this.game = await this._libraryService.getGameById(gameItem.game_id);
+                if (this.game) {
+                    console.log(this.game);
 
-            const gameDiv: HTMLDivElement = document.createElement("div");
-            gameDiv.className = "game";
-            gameDiv.textContent = game.title;
-            this._gameElement?.appendChild(gameDiv);
+                    const gameDiv: HTMLDivElement = document.createElement("div");
+                    gameDiv.className = "game";
+                    gameDiv.textContent = this.game.title;
+
+                    const game: Game = this.game;
+
+                    // Attach click listener that dispatches full game object
+                    gameDiv.addEventListener("click", () => {
+                        const event: CustomEvent = new CustomEvent("game-selected", {
+                            detail: { game },
+                            bubbles: true,
+                            composed: true,
+                        });
+
+                        this.dispatchEvent(event); // Important: dispatch on the custom element itself
+                    });
+
+                    this._gameElement?.appendChild(gameDiv);
+                }
+            }
         }
     }
 }

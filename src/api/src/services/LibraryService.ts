@@ -1,6 +1,6 @@
 import { PoolConnection } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
-import { ownedGame } from "@shared/types";
+import { Game, ownedGame } from "@shared/types";
 import { ILibraryService } from "@api/interfaces/ILibraryService";
 
 export class LibraryService implements ILibraryService {
@@ -28,6 +28,41 @@ export class LibraryService implements ILibraryService {
         }
         catch (e: unknown) {
             throw new Error(`Failed to get game: ${e}`);
+        }
+        finally {
+            connection.release();
+        }
+    }
+
+    public async getGameById(id: number): Promise<Game | undefined> {
+        const connection: PoolConnection = await this._databaseService.openConnection();
+
+        try {
+            const result: Game[] = await this._databaseService.query<Game[]>(
+                connection,
+                `
+                    SELECT id, image, title, description, price, genre
+                    FROM game
+                    WHERE id = ?
+                    `,
+                id
+            );
+
+            if (result.length === 0) {
+                return undefined;
+            }
+
+            return {
+                id: result[0].id,
+                image: result[0].image,
+                title: result[0].title,
+                description: result[0].description,
+                price: result[0].price,
+                genre: result[0].genre,
+            };
+        }
+        catch (e: unknown) {
+            throw new Error(`Failed to get game image by ID: ${e}`);
         }
         finally {
             connection.release();

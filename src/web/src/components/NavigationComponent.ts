@@ -337,7 +337,7 @@ export class NavigationComponent extends HTMLElement {
         </div>
         <ul class="nav-links" id="navLinks">
           <li><a href="#">Favorites</a></li>
-          <li><a href="#">Library</a></li>
+          <li><a href="/library">Library</a></li>
           <li><a href="#">Point Shop</a></li>
           <li><a href="#">Recently Played</a></li>
           <li><a href="/wishlist.html">Wishlist</a></li>

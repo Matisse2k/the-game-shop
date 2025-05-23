@@ -2,6 +2,7 @@ import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
 import "@web/components/GameListComponent";
 import { css, html, htmlArray } from "@web/helpers/webComponents";
+import { Game } from "@shared/types";
 
 const styles: string = css`
 .container {
@@ -42,6 +43,12 @@ const styles: string = css`
     overflow: scroll;
 }
 
+.description a {
+  color: #ecae20;
+  text-decoration: underline;
+}
+
+
 @media screen and (max-width: 1150px) {
   .content {
     flex-direction: column;
@@ -51,6 +58,10 @@ const styles: string = css`
   .box, .list {
     width: 100%;
     margin-bottom: 20px;
+  }
+
+  .list {
+    height: auto;
   }
 }
 
@@ -67,32 +78,56 @@ export class LibraryPage extends HTMLElement {
     }
 
     private render(): void {
-        if (!this.shadowRoot) {
-            return;
-        }
+        if (!this.shadowRoot) return;
 
         const element: HTMLElement = html`
-            <div class="container">
-            <webshop-navigation></webshop-navigation>
-                <main class="content">
-                <div class="list">
-                    <gamelist-component></gamelist-component>
-                </div>
-                <div class="box">
-                </div>
-                </main>
-            </div>
-        `;
+    <div class="container">
+      <webshop-navigation></webshop-navigation>
+      <main class="content">
+        <div class="list">
+          <gamelist-component></gamelist-component>
+        </div>
+        <div class="box">
+          <div id="game-info">
+            <p>Select a game from the list to see details</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  `;
 
         this.shadowRoot.firstChild?.remove();
 
         const elements: HTMLElement[] = htmlArray`
-        <style>
-            ${styles}
-        </style>
-        ${element}
-        `;
+    <style>
+      ${styles}
+    </style>
+    ${element}
+  `;
+
         this.shadowRoot.append(...elements);
+
+        // ✅ Listen for event
+        const gameListComponent: Element | null = this.shadowRoot.querySelector("gamelist-component");
+
+        gameListComponent?.addEventListener("game-selected", (e: Event) => {
+            const customEvent: CustomEvent = e as CustomEvent<{ game: Game }>;
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+            const game: Game = customEvent.detail.game as Game;
+            console.log(game);
+
+            const infoContainer: HTMLElement | null | undefined = this.shadowRoot?.getElementById("game-info");
+            if (infoContainer) {
+                infoContainer.innerHTML = `
+                  <h2 style="color: #fff;">${game.title}</h2>
+                  <img src="${game.image}" alt="${game.title}" style="width: 100%; max-height: 300px; object-fit: contain; border-radius: 10px; margin: 1rem 0;" />
+                  <p style="color: #ccc;"><strong>Price:</strong> €${game.price}</p>
+                  <div class="description" style="color: #eee; margin-top: 1rem;">
+                    ${game.description}
+                  </div>
+                `;
+            }
+        });
     }
 }
 

@@ -49,6 +49,7 @@ router.get("/games/images/:id", (req, res) => new ProductController().getGameIma
 // router.get("/games/images/:id", (req, res) => new GetGameController().getGameImageById(req, res));
 router.get("/games", (req, res) => new ProductController().getAllGames(req, res));
 router.get("/games/:id", (req, res) => new ProductController().getGameById(req, res));
+router.get("/game/:id", (req, res) => new LibraryController().getGameById(req, res));
 router.post("/contact", (req, res) => contactFormController.createContactForm(req, res));
 router.post("/games/favorite/:id", (req, res) => favoriteGameController.addFavorite(req, res));
 router.get("/games/favorite", (req, res) => favoriteGameController.getFavoriteGames(req, res));
