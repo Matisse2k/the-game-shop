@@ -1,8 +1,8 @@
 import { GetGameService } from "@web/services/GetGameService";
 
-// Define the Game interface locally since it's not exported from GetGameService
+// Define the Game interface locally to match the one from GetGameService
 interface Game {
-    id: string;
+    id: number;
     title: string;
     image: string;
     description: string;

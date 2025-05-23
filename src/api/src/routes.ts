@@ -4,6 +4,7 @@ import { RegisterController } from "./controllers/RegisterController";
 import { requireValidSessionMiddleware, sessionMiddleware } from "./middleware/sessionMiddleware";
 import { LoginController } from "./controllers/LoginController";
 import { UserController } from "./controllers/UserController";
+import { FavoriteGameController } from "./controllers/WishGameController";
 import { ProductController } from "./controllers/ProductController";
 // import { GetGameController } from "./controllers/GetGameController";
 import { ContactFormController } from "./controllers/ContactFormController";
@@ -24,6 +25,7 @@ const contactFormController: ContactFormController = new ContactFormController()
 const registerController: RegisterController = new RegisterController();
 const loginController: LoginController = new LoginController();
 const userController: UserController = new UserController();
+const favoriteGameController: FavoriteGameController = new FavoriteGameController();
 
 // Creates a user after registration
 router.post("/check-user", (req, res) => registerController.checkExistingUser(req, res));
@@ -52,6 +54,10 @@ router.post("/contact", (req, res) => contactFormController.createContactForm(re
 // router.put("/contact/:id/st atus", (req, res) => contactFormController.updateStatus(req, res));
 
 // NOTE: After this line, a ll endpoints will require a valid session.
+router.post("/games/favorite/:id", (req, res) => favoriteGameController.addFavorite(req, res));
+router.get("/games/favorite", (req, res) => favoriteGameController.getFavoriteGames(req, res));
+router.delete("/games/favorite/:id", (req, res) => favoriteGameController.deleteFavorite(req, res));
+// NOTE: After this line, all endpoints will require a valid session.
 router.use(requireValidSessionMiddleware);
 
 // Gets use r info
