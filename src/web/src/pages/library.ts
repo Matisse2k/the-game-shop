@@ -1,8 +1,10 @@
 import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
 import "@web/components/GameListComponent";
+import "@web/components/loggedOutComponent";
 import { css, html, htmlArray } from "@web/helpers/webComponents";
-import { Game } from "@shared/types";
+import { Game, LoggedInUser } from "@shared/types";
+import { UserService } from "@web/services/UserService";
 
 const styles: string = css`
 .container {
@@ -67,18 +69,36 @@ const styles: string = css`
 
 `;
 export class LibraryPage extends HTMLElement {
-    public connectedCallback(): void {
+    private _userService: UserService = new UserService();
+    public async connectedCallback(): Promise<void> {
         this.attachShadow({ mode: "open" });
 
         if (!this.shadowRoot) {
             return;
         }
 
-        this.render();
+        await this.render();
     }
 
-    private render(): void {
+    private async render(): Promise<void> {
         if (!this.shadowRoot) return;
+        // Check if the user is logged in
+        const userInfo: LoggedInUser | undefined = await this._userService.getUser();
+        if (!userInfo) {
+            const element: HTMLElement = html`
+            <logout-component></logout-component>
+          `;
+            this.shadowRoot.firstChild?.remove();
+
+            const elements: HTMLElement[] = htmlArray`
+              <style>
+                ${styles}
+              </style>
+            ${element}
+            `;
+            this.shadowRoot.append(...elements);
+            return;
+        }
 
         const element: HTMLElement = html`
     <div class="container">
@@ -99,11 +119,11 @@ export class LibraryPage extends HTMLElement {
         this.shadowRoot.firstChild?.remove();
 
         const elements: HTMLElement[] = htmlArray`
-    <style>
-      ${styles}
-    </style>
-    ${element}
-  `;
+        <style>
+          ${styles}
+        </style>
+        ${element}
+        `;
 
         this.shadowRoot.append(...elements);
 
