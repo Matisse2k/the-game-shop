@@ -46,3 +46,22 @@ export type UserLogin = {
 export type UserSession = {
     id: string;
 };
+
+export interface Game {
+    id: number;
+    title: string;
+    description: string;
+    image: string;
+    price: number;
+    genre: string;
+}
+
+export type ownedGame = {
+    id: number;
+    user_id: number;
+    game_id: number;
+};
+
+export type ownedGameList = {
+    games: ownedGame[];
+};

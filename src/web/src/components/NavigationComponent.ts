@@ -393,7 +393,7 @@ export class NavigationComponent extends HTMLElement {
 
         <ul class="nav-links" id="navLinks">
           <li><a href="games.html"><img src="assets/images/allgames.png" alt="All Games" class="menu-icon"><span class="menu-text">All Games</span></a></li>
-          <li><a href="#"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
+          <li><a href="/library"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
           <li><a href="#"><img src="assets/images/recentlyplayed.png" alt="Recently Played" class="menu-icon"><span class="menu-text">Recently Played</span></a></li>
           <li><a href="#"><img src="assets/images/favourite.png" alt="Favorites" class="menu-icon"><span class="menu-text">Favorites</span></a></li>
           <li><a href="#"><img src="assets/images/wishlist.png" alt="Wishlist" class="menu-icon"><span class="menu-text">Wishlist</span></a></li>

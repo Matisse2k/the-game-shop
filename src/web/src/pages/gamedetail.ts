@@ -32,6 +32,7 @@ class GameDetailsPageComponent extends HTMLElement {
 
         try {
             this.game = await this.gameService.getGameById(gameId);
+            console.log(this.game);
             this.render();
             this.attachEventListeners();
         }
@@ -77,7 +78,7 @@ class GameDetailsPageComponent extends HTMLElement {
     }
 
     private async toggleWishlist(): Promise<void> {
-        const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement; 
+        const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
         try {
             const userInfo: LoggedInUser | undefined = await new UserService().getUser();
 
