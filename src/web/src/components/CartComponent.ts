@@ -3,25 +3,58 @@ import { html } from "@web/helpers/webComponents";
 import { ICartService } from "@web/interfaces/ICartService";
 import { CartService } from "@web/services/CartService";
 
+/**
+ * Shopping cart web component that displays cart items, handles item removal,
+ * and provides checkout functionality with a responsive UI.
+ *
+ * Features:
+ * - Displays cart items with images, titles, and prices
+ * - Confirmation modal for item removal
+ * - Order summary with total calculation
+ * - Empty cart state with friendly message
+ * - Responsive design with flexbox layout
+ *
+ * @example
+ * ```html
+ * <cart-component></cart-component>
+ * ```
+ */
 class CartComponent extends HTMLElement {
+    /** Service for handling cart operations (add, remove, fetch) */
     private _cartService: ICartService = new CartService();
 
+    /**
+     * Lifecycle callback invoked when the component is added to the DOM.
+     * Initializes shadow DOM and triggers the initial render.
+     */
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
         void this.render();
     }
 
+    /**
+     * Renders the complete cart component including styles and markup.
+     * Fetches cart data from the service and displays items or empty state.
+     *
+     * @private
+     * @returns Promise that resolves when rendering is complete
+     */
     private async render(): Promise<void> {
         if (!this.shadowRoot) return;
 
         // ─── TS-LOGICA: data ophalen ──────────────────────────────────
+        /** Response containing cart items and total from the backend */
         const cartresponse: GetCartResponse = await this._cartService.getCart();
+
+        /** Array of cart items to display, empty array if fetch failed */
         const items: CartItemDetail[] = cartresponse.success ? cartresponse.items : [];
 
         // ─── TS-LOGICA: totale prijs van backend gebruiken ────────────
+        /** Total price calculated by backend, 0 if fetch failed */
         const total: number = cartresponse.success ? cartresponse.total : 0;
 
         // ─── STYLES ───────────────────────────────────────────────────
+        /** CSS styles for the cart component with responsive design */
         const style: HTMLElement = html`
       <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -203,6 +236,7 @@ class CartComponent extends HTMLElement {
     `;
 
         // ─── DYNAMISCHE MARKUP ────────────────────────────────────────
+        /** Main cart elements including items list and order summary */
         const elements: HTMLElement = html`
       <div class="shopping-cart">
         <div class="cart-container">
@@ -266,17 +300,33 @@ class CartComponent extends HTMLElement {
         this.setupEventListeners();
     }
 
+    /**
+     * Sets up all event listeners for cart interactions including:
+     * - Remove button clicks (shows confirmation modal)
+     * - Modal confirmation and cancellation
+     * - Click outside modal to close
+     *
+     * @private
+     */
     private setupEventListeners(): void {
         if (!this.shadowRoot) return;
 
+        /** Confirmation modal element */
         const modal: HTMLElement | null = this.shadowRoot.querySelector("#removeModal");
+
+        /** Confirm removal button in modal */
         const confirmBtn: HTMLElement | null = this.shadowRoot.querySelector("#confirmRemove");
+
+        /** Cancel removal button in modal */
         const cancelBtn: HTMLElement | null = this.shadowRoot.querySelector("#cancelRemove");
+
+        /** ID of the game item pending removal, null when no removal is pending */
         let gameIdToRemove: number | null = null;
 
         // Remove button clicks
         this.shadowRoot.querySelectorAll(".remove-btn").forEach(btn => {
             btn.addEventListener("click", e => {
+                /** Button element that was clicked */
                 const target: HTMLElement = e.currentTarget as HTMLElement;
                 gameIdToRemove = parseInt(target.dataset.gameId || "0");
                 modal?.style.setProperty("display", "block");
@@ -286,9 +336,10 @@ class CartComponent extends HTMLElement {
         // Confirm removal
         confirmBtn?.addEventListener("click", async () => {
             if (gameIdToRemove) {
+                /** Result of the remove operation from the service */
                 const result: cartResponse = await this._cartService.removeFromCart(gameIdToRemove);
                 if (result.success) {
-                    // Refresh the cart
+                    // Refresh the cart to reflect changes
                     await this.render();
                 }
                 else {
@@ -315,4 +366,5 @@ class CartComponent extends HTMLElement {
     }
 }
 
+// Register the custom element
 window.customElements.define("cart-component", CartComponent);
