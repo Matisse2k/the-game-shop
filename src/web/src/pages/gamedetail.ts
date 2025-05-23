@@ -43,12 +43,18 @@ class GameDetailsPageComponent extends HTMLElement {
     }
 
     private attachEventListeners(): void {
-        // Add event listeners for the wishlist and add buttons
-        const wishlistBtn: HTMLElement | null = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement | null;
-        const addBtn: HTMLElement | null = this.shadowRoot?.querySelector("#add-btn") as HTMLElement | null;
+        // Add event listeners for the wishlist and favourite buttons
+        const wishlistBtn: Element | null | undefined = this.shadowRoot?.querySelector("#wishlist-btn");
+        const favouriteBtn: Element | null | undefined = this.shadowRoot?.querySelector("#add-btn");
 
         wishlistBtn?.addEventListener("click", () => this.toggleWishlist());
-        addBtn?.addEventListener("click", () => this.addToCart());
+        favouriteBtn?.addEventListener("click", () => this.toggleFavourite());
+    }
+
+    private toggleFavourite(): void {
+        const favouriteBtn: HTMLElement = this.shadowRoot?.querySelector("#add-btn") as HTMLElement;
+        favouriteBtn.classList.toggle("active");
+        console.log(`Toggled favourite for game ${this.game?.id}`);
     }
 
     private showMessage(message: string): void {
@@ -105,10 +111,12 @@ class GameDetailsPageComponent extends HTMLElement {
         }
     }
 
-    private addToCart(): void {
-        console.log(`Added game ${this.game?.id} to cart`);
-        alert("Product added!");
-    }
+    // private addToCart(): void {
+    //     const buyButton: HTMLElement = this.shadowRoot?.querySelector(".primary-button") as HTMLElement;
+    //     buyButton.textContent = "Added to Cart!";
+    //     console.log(`Added game ${this.game?.id} to cart`);
+    //     alert("Product added!");
+    // }
 
     private renderError(message: string): void {
         const style: string = `
@@ -196,6 +204,7 @@ class GameDetailsPageComponent extends HTMLElement {
     }
 
     private render(): void {
+        console.log(this.game);
         const style: string = `
             * {
                 box-sizing: border-box;
@@ -233,14 +242,16 @@ class GameDetailsPageComponent extends HTMLElement {
                 box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
                 overflow: hidden;
                 display: flex;
-                flex-direction: row;
-                max-width: 1000px;
+                flex-direction: column;
+                max-width: 900px;
                 width: 100%;
                 margin: 0 auto;
             }
             
             .game-image-container {
-                flex: 0 0 45%;
+                width: 100%;
+                height: 400px;
+                overflow: hidden;
                 position: relative;
             }
             
@@ -252,7 +263,6 @@ class GameDetailsPageComponent extends HTMLElement {
             }
             
             .game-content {
-                flex: 1;
                 padding: 30px;
                 display: flex;
                 flex-direction: column;
@@ -297,18 +307,31 @@ class GameDetailsPageComponent extends HTMLElement {
                 align-items: center;
                 justify-content: center;
                 background-color: white;
-                border: 2px solid #ecae20;
-                color: #ecae20;
+                border: 2px solid #373e98;
+                color: #373e98;
                 font-size: 1.2rem;
                 cursor: pointer;
                 transition: all 0.3s ease;
+                padding: 8px;
             }
             
             .action-button:hover {
-                background-color: #ecae20;
+                background-color: #373e98;
                 color: white;
                 transform: scale(1.1);
-                box-shadow: 0 5px 15px rgba(236, 174, 32, 0.3);
+                box-shadow: 0 5px 15px rgba(55, 62, 152, 0.3);
+            }
+
+            .action-icon {
+                width: 20px;
+                height: 20px;
+                object-fit: contain;
+                filter: brightness(0) saturate(100%) invert(22%) sepia(30%) saturate(2618%) hue-rotate(228deg) brightness(96%) contrast(104%);
+                transition: all 0.3s ease;
+            }
+
+            .action-button:hover .action-icon {
+                filter: brightness(0) saturate(100%) invert(100%);
             }
             
             .game-description {
@@ -316,9 +339,8 @@ class GameDetailsPageComponent extends HTMLElement {
                 line-height: 1.7;
                 font-size: 1.1rem;
                 margin-bottom: 30px;
-                flex: 1;
+                max-height: 300px;
                 overflow-y: auto;
-                padding-right: 10px;
             }
             
             .game-description::-webkit-scrollbar {
@@ -333,7 +355,7 @@ class GameDetailsPageComponent extends HTMLElement {
             .game-buttons {
                 display: flex;
                 gap: 15px;
-                margin-top: auto;
+                margin-top: 20px;
             }
             
             .game-button {
@@ -369,12 +391,11 @@ class GameDetailsPageComponent extends HTMLElement {
             
             @media (max-width: 900px) {
                 .game-card {
-                    flex-direction: column;
                     max-width: 600px;
                 }
                 
                 .game-image-container {
-                    flex: 0 0 300px;
+                    height: 350px;
                 }
                 
                 .game-content {
@@ -398,7 +419,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 
                 
                 .game-image-container {
-                    flex: 0 0 200px;
+                    height: 250px;
                 }
                 
                 .game-header {
@@ -416,7 +437,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 
                 .game-description {
                     font-size: 1rem;
-                    max-height: 200px;
+                    max-height: 250px;
                 }
             }
         `;
@@ -425,15 +446,21 @@ class GameDetailsPageComponent extends HTMLElement {
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
             <style>${style}</style>
             <div class="container">
-                <div class="game-card">
-                    <div class="game-image-container">
-                        <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" class="game-image" />
+            <div class="game-card">
+                <div class="game-image-container">
+                <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" class="game-image" />
+                </div>
+                
+                <div class="game-content">
+                <div class="game-header">
+                    <div class="game-title-container">
+                    <h1 class="game-title">${this.game?.title ?? "Game Title"}</h1>
                     </div>
                     
                     <div class="game-content">
                         <div class="game-header">
                             <div class="game-title-container">
-                                <h1 class="game-title">${this.game?.title ?? "Game Title"}</h1>
+                             
                             </div>
                             
                             <div class="action-buttons">
@@ -447,21 +474,27 @@ class GameDetailsPageComponent extends HTMLElement {
                                 </button>
                             </div>
                         </div>
-                        <div class="game-price">$59.99</div>
-                        
-                        <div class="game-description">
-                            ${this.game?.description ?? "Game description will be available soon. Check back later for full details about gameplay, features, and story."}
-                        </div>
-                        
-                        <div class="game-buttons">
-                            <button class="game-button primary-button">
-                                <i class="fas fa-shopping-cart button-icon"></i>
-                                <span>Buy Now</span>
-                            </button>
+                        <div class="game-price"></div>
+                    
                         </div>
                     </div>
-                    <p>${this.game?.description ?? "Geen beschrijving beschikbaar."}</p>
                 </div>
+                <div class="game-price">
+                    €${this.game?.price ?? "69,99"}
+                </div>
+                
+                <div class="game-description">
+                    ${this.game?.description ?? "Game description will be available soon. Check back later for full details about gameplay, features, and story."}
+                </div>
+                
+                <div class="game-buttons">
+                    <button class="game-button primary-button">
+                    <i class="fas fa-shopping-cart button-icon"></i>
+                    <span>Add to cart</span>
+                    </button>
+                </div>
+                </div>
+            </div>
             </div>
         </div>
     `;

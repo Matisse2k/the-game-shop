@@ -249,22 +249,22 @@ class GamesPageComponent extends HTMLElement {
             card.addEventListener("click", () => this.navigateToGameDetails(game.id));
 
             // Format price if available
-            const priceDisplay: string = game.price ? `$${game.price.toFixed(2)}` : "Free";
+            // const priceDisplay = game.price ? `$${game.price.toFixed(2)}` : "Free";
 
             // Create HTML structure
             card.innerHTML = `
                 <div class="game-img" style="background-image: url(${game.image})"></div>
                 <div class="game-overlay">
                     <div class="game-overlay-title">${game.title}</div>
-                    <button class="buy-button">Buy Now</button>
+                    <button class="buy-button">See Details</button>
                 </div>
                 <div class="game-title">${game.title}</div>
-                <div class="price-tag">${priceDisplay}</div>
+                <div class="price-tag">${game.price}</div>
                 ${game.genre ? `<div class="genre-tag">${game.genre}</div>` : ""}
             `;
 
             // Add event listener to prevent event propagation when clicking the button
-            const buyButton: HTMLButtonElement | null = card.querySelector(".buy-button");
+            const buyButton: Element | null = card.querySelector(".buy-button");
             if (buyButton) {
                 buyButton.addEventListener("click", event => {
                     event.stopPropagation();
