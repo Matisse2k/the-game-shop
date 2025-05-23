@@ -1,6 +1,9 @@
 import { cartResponse } from "@shared/types";
 import { Game } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService";
+import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
+import { LoggedInUser } from "@shared/types";
+import { UserService } from "@web/services/UserService";
 import { ICartService } from "@web/interfaces/ICartService";
 import { CartService } from "@web/services/CartService";
 
@@ -8,6 +11,9 @@ class GameDetailsPageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
     private _cartService: ICartService = new CartService();
     private game: Game | null = null;
+    private isInWishlist: boolean = false;
+    private gameId: number = this.getGameIdFromUrl()!;
+    private wishlistService: FavoriteGamesService = new FavoriteGamesService();
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -30,6 +36,7 @@ class GameDetailsPageComponent extends HTMLElement {
 
         try {
             this.game = await this.gameService.getGameById(gameId);
+            console.log(this.game);
             this.render();
             this.attachEventListeners();
         }
@@ -56,11 +63,60 @@ class GameDetailsPageComponent extends HTMLElement {
         console.log(`Toggled favourite for game ${this.game?.id}`);
     }
 
-    private toggleWishlist(): void {
-        const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
-        wishlistBtn.classList.toggle("active");
-        console.log(`Toggled wishlist for game ${this.game?.id}`);
+    private showMessage(message: string): void {
+        const msg: HTMLDivElement = document.createElement("div");
+        msg.textContent = message;
+        msg.style.position = "fixed";
+        msg.style.bottom = "40px";
+        msg.style.left = "50%";
+        msg.style.transform = "translateX(-50%)";
+        msg.style.background = "#373e98";
+        msg.style.color = "white";
+        msg.style.padding = "16px 32px";
+        msg.style.borderRadius = "8px";
+        msg.style.zIndex = "9999";
+        msg.style.fontWeight = "bold";
+        this.shadowRoot!.appendChild(msg);
+
+        setTimeout(() => {
+            msg.remove();
+        }, 3000);
     }
+
+private async toggleWishlist(): Promise<void> {
+        const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
+        try {
+            const userInfo: LoggedInUser | undefined = await new UserService().getUser();
+
+            if (!userInfo) {
+                this.showMessage("Je moet ingelogd zijn om een spel aan je wishlist toe te voegen.");
+                return;
+            }
+            const isInWishlist: boolean = wishlistBtn.getAttribute("data-in-wishlist") === "true";
+
+            if (!isInWishlist) {
+                await this.wishlistService.postGameFavorite(this.gameId);
+                wishlistBtn.setAttribute("data-in-wishlist", "true");
+                this.showMessage("Spel toegevoegd aan je wishlist!");
+            }
+            else {
+                await this.wishlistService.getFavoriteGames();
+                wishlistBtn.setAttribute("data-in-wishlist", "false");
+                this.showMessage("Spel komt voor in je wishlist!");
+            }
+        }
+        catch (error: unknown) {
+            console.error("Error toggling wishlist:", error);
+
+            if (typeof error === "object" && error !== null && "response" in error && typeof (error as { response: { status?: number } }).response.status === "number" && (error as { response: { status: number } }).response.status === 401) {
+                this.showMessage("Je bent niet ingelogd. Log in om dit spel aan je wishlist toe te voegen.");
+            }
+            else {
+                this.showMessage("Deze spel komt voor in je wishlist!");
+            }
+        }
+    }
+
 
     private async addToCart(): Promise<void> {
         const buyButton: HTMLButtonElement = this.shadowRoot?.querySelector(".primary-button") as HTMLButtonElement;
@@ -409,6 +465,11 @@ class GameDetailsPageComponent extends HTMLElement {
                 transform: translateY(-3px);
                 box-shadow: 0 6px 15px rgba(236, 174, 32, 0.4);
             }
+
+            .wishlist-icon {
+                width: 24px;
+                height: 24px;
+            }
             
             .primary-button:disabled {
                 opacity: 0.7;
@@ -443,6 +504,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 .container {
                     padding: 20px;
                 }
+                
                 
                 .game-image-container {
                     height: 250px;
@@ -483,15 +545,26 @@ class GameDetailsPageComponent extends HTMLElement {
                     <h1 class="game-title">${this.game?.title ?? "Game Title"}</h1>
                     </div>
                     
-                    <div class="action-buttons">
-                    <!-- Wishlist button -->
-                    <button class="action-button" id="wishlist-btn" title="Add to wishlist">
-                        <img src="assets/images/wishlist.png" alt="Wishlist" class="action-icon">
-                    </button>
-                    <!-- Favourite button -->
-                    <button class="action-button" id="add-btn" title="Add to favourites">
-                        <img src="assets/images/favourite.png" alt="Favourite" class="action-icon">
-                    </button>
+                    <div class="game-content">
+                        <div class="game-header">
+                            <div class="game-title-container">
+                             
+                            </div>
+                            
+                            <div class="action-buttons">
+                                <!-- Wishlist heart button -->
+                                <button  class="action-button" id="wishlist-btn" title="Add to wishlist">
+                                    <img src="assets/images/wishlist.png" alt="Wishlist" class="wishlist-icon">
+                                </button>
+                                <!-- Plus button for adding -->
+                                <button class="action-button" id="add-btn" title="Add">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="game-price"></div>
+                    
+                        </div>
                     </div>
                 </div>
                 <div class="game-price">
@@ -505,13 +578,22 @@ class GameDetailsPageComponent extends HTMLElement {
                 <div class="game-buttons">
                     <button class="game-button primary-button">
                     <i class="fas fa-shopping-cart button-icon"></i>
-                    <span>Add to Cart</span>
+                    <span>Add to cart</span>
                     </button>
                 </div>
                 </div>
             </div>
             </div>
-        `;
+        </div>
+    `;
+
+        const wishlistBtn: HTMLElement | null = this.shadowRoot!.querySelector("#wishlist-btn");
+        if (wishlistBtn) {
+            wishlistBtn.addEventListener("click", () => {
+                this.isInWishlist = !this.isInWishlist;
+                wishlistBtn.classList.toggle("in-wishlist", this.isInWishlist);
+            });
+        }
     }
 }
 
