@@ -1,7 +1,7 @@
 import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
 import "@web/components/GameListComponent";
-import "@web/components/loggedOutComponent";
+import "@web/components/LoggedOutComponent";
 import { css, html, htmlArray } from "@web/helpers/webComponents";
 import { Game, LoggedInUser } from "@shared/types";
 import { UserService } from "@web/services/UserService";
