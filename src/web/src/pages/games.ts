@@ -25,7 +25,8 @@ class GamesPageComponent extends HTMLElement {
         try {
             this.games = await this.gameService.getAllGames();
             this.renderGames();
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Error loading games:", error);
         }
     }
@@ -237,13 +238,13 @@ class GamesPageComponent extends HTMLElement {
     }
 
     private renderGames(): void {
-        const gamesGrid = this.shadowRoot!.getElementById("games-grid");
+        const gamesGrid: HTMLElement | null = this.shadowRoot!.getElementById("games-grid");
         if (!gamesGrid || !this.games.length) return;
 
         gamesGrid.innerHTML = "";
 
-        this.games.forEach((game) => {
-            const card = document.createElement("div");
+        this.games.forEach(game => {
+            const card: HTMLDivElement = document.createElement("div");
             card.classList.add("game-card");
             card.addEventListener("click", () => this.navigateToGameDetails(game.id));
 
@@ -255,17 +256,17 @@ class GamesPageComponent extends HTMLElement {
                 <div class="game-img" style="background-image: url(${game.image})"></div>
                 <div class="game-overlay">
                     <div class="game-overlay-title">${game.title}</div>
-                    <button class="buy-button">Buy Now</button>
+                    <button class="buy-button">See Details</button>
                 </div>
                 <div class="game-title">${game.title}</div>
                 <div class="price-tag">${game.price}</div>
-                ${game.genre ? `<div class="genre-tag">${game.genre}</div>` : ''}
+                ${game.genre ? `<div class="genre-tag">${game.genre}</div>` : ""}
             `;
 
             // Add event listener to prevent event propagation when clicking the button
-            const buyButton = card.querySelector(".buy-button");
+            const buyButton: Element | null = card.querySelector(".buy-button");
             if (buyButton) {
-                buyButton.addEventListener("click", (event) => {
+                buyButton.addEventListener("click", event => {
                     event.stopPropagation();
                     this.navigateToGameDetails(game.id);
                 });

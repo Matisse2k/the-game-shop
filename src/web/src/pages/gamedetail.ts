@@ -401,10 +401,6 @@ class GameDetailsPageComponent extends HTMLElement {
                     <button class="action-button" id="wishlist-btn" title="Add to wishlist">
                         <img src="assets/images/wishlist.png" alt="Wishlist" class="action-icon">
                     </button>
-                    <!-- Favourite button -->
-                    <button class="action-button" id="add-btn" title="Add to favourites">
-                        <img src="assets/images/favourite.png" alt="Favourite" class="action-icon">
-                    </button>
                     </div>
                 </div>
                 <div class="game-price">
@@ -418,7 +414,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 <div class="game-buttons">
                     <button class="game-button primary-button">
                     <i class="fas fa-shopping-cart button-icon"></i>
-                    <span>Buy Now</span>
+                    <span>Add to cart</span>
                     </button>
                 </div>
                 </div>

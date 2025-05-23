@@ -385,7 +385,7 @@ export class NavigationComponent extends HTMLElement {
         <div class="left-section">
           <button class="hamburger" id="hamburger">&#9776;</button>
           <div class="logo">
-            <a href="/index.html">Lukastore</a>
+            <a href="/index.html">Lucastore</a>
           </div>
         </div>
 

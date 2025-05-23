@@ -167,7 +167,7 @@ class HomePageComponent extends HTMLElement {
 
             const buyButton: HTMLButtonElement = document.createElement("button");
             buyButton.classList.add("play-button");
-            buyButton.textContent = "Buy Now";
+            buyButton.textContent = "See Details";
 
             // Prevent event propagation when clicking the button (optional)
             buyButton.addEventListener("click", event => {

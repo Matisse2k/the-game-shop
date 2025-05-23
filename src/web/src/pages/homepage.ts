@@ -99,7 +99,7 @@
 //         }
 
 //         .auth-buttons button:first-child {
-//             background-color: #1e90ff; 
+//             background-color: #1e90ff;
 //             border: none;
 //             color: white;
 //             border-radius: 5px;
@@ -148,7 +148,6 @@
 //         .carousel-image.fade-out {
 //         opacity: 0;
 //         }
-
 
 //         .arrow {
 //             position: absolute;

@@ -11,12 +11,10 @@ export class ExternalGameService {
             const response = await fetch("https://lucastars.hbo-ict.cloud/api/games/json");
             const data = await response.json();
             return data as ExternalGameApiResponse[];
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Fout bij het ophalen van de game-data:", error);
             return [];
         }
     }
-    
 }
-
-
