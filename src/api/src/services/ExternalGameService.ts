@@ -7,9 +7,14 @@ export type ExternalGameApiResponse = {
 
 export class ExternalGameService {
     public async getGames(): Promise<ExternalGameApiResponse[]> {
-        const response: Response = await fetch("https://lucastars.hbo-ict.cloud/api/games/json");
-        const data: ExternalGameApiResponse[] = await response.json() as ExternalGameApiResponse[];
-
-        return data;
+        try {
+            const response = await fetch("https://lucastars.hbo-ict.cloud/api/games/json");
+            const data = await response.json();
+            return data as ExternalGameApiResponse[];
+        }
+        catch (error) {
+            console.error("Fout bij het ophalen van de game-data:", error);
+            return [];
+        }
     }
 }

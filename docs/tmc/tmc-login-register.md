@@ -90,4 +90,53 @@ Ik heb validatie toegevoegd voor bestaande gebruikers informatie tijdens het reg
 ![User validatie](/docs/tmc/login-register-images/user-validatie.png)
 
 ## Check
+
+### Test plan
+Ik heb een testplan voorbereid voor mijn volgende tester. 
+
+**Doel:** Validatie van de login- en registratiefunctionaliteiten door een externe gebruiker.
+
+**Tester:** Broertje  
+**Datum:** 18 mei 2025  
+**Testmethode:** Scenario gebaseerde testing
+
+#### Testscenario’s:
+1. Registreren met een nieuw e-mailadres
+   - Verwacht resultaat: account wordt succesvol aangemaakt.
+2. Registreren met een bestaand e-mailadres
+   - Verwacht resultaat: foutmelding wordt getoond.
+3. Inloggen met correcte gegevens
+   - Verwacht resultaat: gebruiker wordt doorgestuurd en login/register knoppen verdwijnen.
+4. Inloggen met verkeerde gegevens
+   - Verwacht resultaat: foutmelding.
+
 ### Onze uitkomst
+
+Ik heb mijn login- en registratiepagina laten testen door mijn broertje. Hij heeft geen technische achtergrond, wat deze test waardevol maakt omdat het vergelijkbaar is met hoe een echte klant de functionaliteiten zou ervaren.
+
+We hebben samen de vier testscenario’s doorlopen.
+Resultaten van de testscenario’s:
+
+1. Registreren met een nieuw e-mailadres
+Succesvol. Het account werd correct aangemaakt.
+
+2. Registreren met een bestaand e-mailadres
+Succesvol. De juiste foutmelding werd getoond.
+
+3. Inloggen met correcte gegevens
+Succesvol. Na het inloggen verdween de login/register-knop en werd de profielknop zichtbaar.
+
+4. Inloggen met verkeerde gegevens
+Succesvol. Er verscheen een foutmelding zoals verwacht, maar mijn broertje merkte op dat er geen uitlog-knop beschikbaar was na het inloggen, waardoor hij niet wist hoe hij terug kon keren naar het login-scherm. Ik had mijn broertje moeten begeleiden wat niet het doel is. Mijn broertje ging ook terug naar de login page terwijl hij al ingelogd is. Ik heb dus geen redirections voor geen enkel van mijn pagina's.
+
+### Volgende stap
+
+De absentie van een uitlogknop maakt navigeren door de website heen hinderlijk. Ik moet er voor zorgen dat het duidelijk is voor gebruikers dat uitloggen mogelijk is.
+
+Ik doe dit door middel van een nieuwe userstory te maken en mijzelf de taak geven om een werkende uitlegknop te maken.
+Nieuwe user stories op basis van de test:
+
+    Als gebruiker wil ik kunnen uitloggen zodat ik kan wisselen van account of mijn sessie kan beëindigen.
+
+Het feit dat gebruikers terecht kunnen komen op pagina's waar ze niet horen is niet goed en onprofessioneel.
+Ik maak hier geen userstory van. Ik bespreek dit mondeling met mijn team en documenteer ons gesprek ook. Het doel van het gesprek met mijn team is dat we voortaan rekening moeten houden met redirections op pagina's zoals Profiel, Login en Register. Ik pas ook elke userstory aan waar dit relevant is en voeg correcte redirectie toe als een eis om te voorkomen dat gebruikers terecht kunnen komen op pagina's waar ze niet welkom zijn.

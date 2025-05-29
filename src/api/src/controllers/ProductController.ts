@@ -1,14 +1,15 @@
-import { IGetGameService } from "@api/interfaces/IGetGameService";
-import { GetGameService } from "@api/services/GetGameService";
+import { GameImage, IGetGameService } from "@api/interfaces/IGetGameService";
+import { ProductService } from "@api/services/ProductService";
 import { Request, Response } from "express";
 
-export class GetGameController {
-    private readonly _getGameService: IGetGameService = new GetGameService();
+export class ProductController {
+    private readonly _productService: IGetGameService = new ProductService();
 
     public async getAllGameImages(_req: Request, res: Response): Promise<void> {
         try {
-            const images = await this._getGameService.getAllGameImages();
+            const images: GameImage[] = await this._productService.getAllGameImages();
 
+            console.log(images[0]);
             res.json({
                 images,
             });
@@ -21,7 +22,7 @@ export class GetGameController {
     }
 
     public async getGameImageById(req: Request, res: Response): Promise<void> {
-        const id = parseInt(req.params.id);
+        const id: number = parseInt(req.params.id);
 
         if (isNaN(id)) {
             res.status(400).json({ error: "Invalid game ID" });
@@ -29,7 +30,7 @@ export class GetGameController {
         }
 
         try {
-            const image = await this._getGameService.getGameImageById(id);
+            const image: GameImage | undefined = await this._productService.getGameImageById(id);
 
             if (!image) {
                 res.status(404).json({ error: "Game image not found" });
@@ -49,7 +50,7 @@ export class GetGameController {
 
     public async getAllGames(_req: Request, res: Response): Promise<void> {
         try {
-            const games: unknown[] | Error = await this._getGameService.getAllGames();
+            const games: unknown[] | Error = await this._productService.getAllGameImages();
             if (games instanceof Error) {
                 res.status(500).json({ error: games.message });
                 return;
@@ -75,7 +76,7 @@ export class GetGameController {
         }
 
         try {
-            const game = await this._getGameService.getGameById(id);
+            const game: GameImage | undefined = await this._productService.getGameImageById(id);
 
             if (!game) {
                 res.status(404).json({ error: "Game not found" });

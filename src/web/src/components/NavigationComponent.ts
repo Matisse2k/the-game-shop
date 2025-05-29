@@ -4,194 +4,526 @@ import { UserService } from "@web/services/UserService";
 
 const styles: string = css`
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .navbar {
-    height: 100px;
-    border-radius: 13px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #373e98;
-    padding: 20px 30px;
-    color: white;
-    position: relative;
+  height: 90px;
+  border-radius: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #373e98 0%, #2d3277 100%);
+  padding: 0 30px;
+  color: white;
+  position: relative;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 15px rgba(55, 62, 152, 0.3);
+  transition: all 0.3s ease;
+}
 
-    margin-bottom: 2rem;
+.navbar:hover {
+  box-shadow: 0 6px 20px rgba(55, 62, 152, 0.4);
 }
 
 .left-section {
-    display: flex;
-    align-items: center;
-    gap: 15px;
+  display: flex;
+  align-items: center;
+  gap: 25px;
 }
 
 .logo a {
-    color: white;
-    text-decoration: none;
-    font-size: 20px;
-    font-weight: bold;
+  color: white;
+  text-decoration: none;
+  font-size: 28px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  transition: color 0.3s ease;
+  position: relative;
+}
+
+.logo a:hover {
+  color: #ecae20;
+}
+
+.logo a::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 3px;
+  bottom: -5px;
+  left: 0;
+  background-color: #ecae20;
+  transition: width 0.3s ease;
+}
+
+.logo a:hover::after {
+  width: 100%;
 }
 
 .hamburger {
-    font-size: 28px;
-    cursor: pointer;
-    background: none;
-    border: none;
-    color: white;
+  font-size: 28px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: white;
+  transition: color 0.3s ease, transform 0.3s ease;
+  padding: 8px;
+  border-radius: 50%;
 }
 
+.hamburger:hover {
+  color: #ecae20;
+  transform: scale(1.1);
+}
+
+/* Nav Links Styling */
 .nav-links {
-    border-radius: 13px;
-    position: absolute;
-    top: 80px;
-    left: 0;
-    background-color: #373e98;
-    width: 200px;
-    display: none;
-    flex-direction: column;
-    padding: 10px 0;
-    z-index: 100;
+  border-radius: 18px;
+  position: absolute;
+  top: 90px;
+  left: 20px;
+  background: rgba(45, 50, 119, 0.95);
+  backdrop-filter: blur(10px);
+  width: 250px;
+  display: none;
+  flex-direction: column;
+  padding: 15px 0;
+  z-index: 100;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  transform: translateY(-15px);
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .nav-links.active {
-    display: flex;
+  display: flex;
+  transform: translateY(0);
+  opacity: 1;
 }
 
 .nav-links li {
-    list-style: none;
-    padding: 10px 20px;
+  list-style: none;
+  padding: 0;
+  margin: 6px 15px;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
 }
 
 .nav-links li a {
-    color: white;
-    text-decoration: none;
-    font-style: italic;
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
 }
 
-.nav-links li a:hover {
-    color: #ecae20;
+.nav-links li a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, rgba(236, 174, 32, 0.2) 0%, rgba(236, 174, 32, 0) 100%);
+  z-index: -1;
+  transition: width 0.3s ease-out;
+}
+
+.nav-links li a:hover::before {
+  width: 100%;
+}
+
+.nav-links li a .menu-icon {
+  width: 20px;
+  height: 20px;
+  margin-right: 12px;
+  transition: transform 0.3s ease;
+  filter: brightness(0) saturate(100%) invert(75%) sepia(85%) saturate(1465%) hue-rotate(318deg) brightness(101%) contrast(97%);
+}
+
+.nav-links li a:hover .menu-icon {
+  transform: translateX(3px) scale(1.1);
+}
+
+.nav-links li a .menu-text {
+  position: relative;
+}
+
+.nav-links li a .menu-text::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: #ecae20;
+  transition: width 0.3s ease;
+}
+
+.nav-links li a:hover .menu-text::after {
+  width: 100%;
+}
+
+.nav-links li:hover {
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 .right-section {
-    display: flex;
-    gap: 10px;
-    padding: 5px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
 }
 
 .right-section button {
-    padding: 10px 20px;
-    background: #ecae20;
-    color: black;
-    border: none;
-    cursor: pointer;
-    border-radius: 13px;
+  padding: 10px 22px;
+  background: #ecae20;
+  color: #373e98;
+  border: none;
+  cursor: pointer;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(236, 174, 32, 0.3);
 }
 
 .right-section button:hover {
-    background: white;
-    color: #373e98;
+  background: white;
+  color: #373e98;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(236, 174, 32, 0.4);
 }
 
 .right-section a {
-    color: white;
-    text-decoration: none;
-    font-size: 15px;
+  color: white;
+  text-decoration: none;
 }
 
 .user-profile {
-    display: flex;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 15px;
+  border-radius: 30px;
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
 }
 
 .user-profile:hover {
-    cursor:  pointer;
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .user-profile p {
-    font-size: 25px;
-    margin: 0;
+  font-size: 16px;
+  margin: 0;
+  font-weight: 500;
 }
 
 .user-icon {
-    width: 25px;
-    object-fit: contain;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ecae20;
+}
+
+.notification-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  background-color: #ecae20;
+  border-radius: 50%;
+}
+
+.user-dropdown {
+  position: absolute;
+  top: 80px;
+  right: 20px;
+  background: #2d3277;
+  border-radius: 15px;
+  width: 200px;
+  padding: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  display: none;
+  z-index: 100;
+  transform: translateY(-10px);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.user-dropdown.active {
+  display: block;
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  color: white;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border-radius: 8px;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(236, 174, 32, 0.1);
+  color: #ecae20;
+}
+
+.dropdown-icon {
+  font-size: 18px;
+  width: 20px;
+  text-align: center;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.1);
+  margin: 10px 0;
+}
+
+.logout-btn {
+  width: 100%;
+  text-align: center;
+  margin-top: 10px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+  background-color: rgba(255, 0, 0, 0.2);
+  color: #ff6b6b;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 20px;
+    height: 80px;
+  }
+  
+  .logo a {
+    font-size: 22px;
+  }
+  
+  .right-section button {
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
+  .nav-links {
+    width: 220px;
+  }
+}
+
+@media (max-width: 480px) {
+  .left-section {
+    gap: 15px;
+  }
+  
+  .right-section {
+    gap: 10px;
+  }
+  
+  .right-section button {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+  
+  .user-profile p {
+    display: none;
+  }
+
+  .nav-links {
+    width: 200px;
+    left: 10px;
+  }
 }
 `;
 
 export class NavigationComponent extends HTMLElement {
     private _userService: UserService = new UserService();
+    private hamburger: HTMLElement | null = null;
+    private navLinks: HTMLElement | null = null;
+    private userDropdown: HTMLElement | null = null;
+    private logoutBtn: HTMLElement | null = null;
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
-
-        void this.render();
+        this.render();
     }
 
-    private async render(): Promise<void> {
+    private render(): void {
         if (!this.shadowRoot) {
             return;
         }
 
         const element: HTMLElement = html`
-            <nav class="navbar">
-                <div class="left-section">
-                    <button class="hamburger" id="hamburger">&#9776;</button>
-                    <div class="logo">
-                        <a href="/index.html">Lukastore</a>
-                    </div>
-                </div>
-                <div class="right-section" id="right-section">
-                </div>
-                <ul class="nav-links" id="navLinks">
-                    <li><a href="#">→ favorites</a></li>
-                    <li><a href="#">→ library</a></li>
-                    <li><a href="#">→ point shop</a></li>
-                </ul>
-            </nav>
-        `;
+      <nav class="navbar">
+        <div class="left-section">
+          <button class="hamburger" id="hamburger">&#9776;</button>
+          <div class="logo">
+            <a href="/index.html">Lucastore</a>
+          </div>
+        </div>
 
-        this.shadowRoot.firstChild?.remove();
+        <div class="right-section" id="right-section"></div>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="games.html"><img src="assets/images/allgames.png" alt="All Games" class="menu-icon"><span class="menu-text">All Games</span></a></li>
+          <li><a href="/library"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
+          <li><a href="#"><img src="assets/images/recentlyplayed.png" alt="Recently Played" class="menu-icon"><span class="menu-text">Recently Played</span></a></li>
+          <li><a href="#"><img src="assets/images/favourite.png" alt="Favorites" class="menu-icon"><span class="menu-text">Favorites</span></a></li>
+          <li><a href="#"><img src="assets/images/wishlist.png" alt="Wishlist" class="menu-icon"><span class="menu-text">Wishlist</span></a></li>
+          <li><a href="#"><img src="assets/images/pointshop.png" alt="Point Shop" class="menu-icon"><span class="menu-text">Point Shop</span></a></li>
+        </ul>
+
+        <div class="user-dropdown" id="userDropdown">
+          <a href="/profile" class="dropdown-item">
+            <i class="fas fa-user dropdown-icon"></i>
+            <span>Profile</span>
+          </a>
+          <div class="dropdown-divider"></div>
+          <div class="logout-btn" id="logoutBtn">
+            <i class="fas fa-sign-out-alt dropdown-icon"></i>
+            <span>Logout</span>
+          </div>
+        </div>
+      </nav>
+    `;
+
+        this.shadowRoot.innerHTML = "";
 
         const elements: HTMLElement[] = htmlArray`
-                <style>
-                    ${styles}
-                </style>
-                ${element}
-                `;
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+      <style>
+        ${styles}
+      </style>
+      ${element}
+    `;
         this.shadowRoot.append(...elements);
 
-        const hamburger: HTMLDivElement = this.shadowRoot.getElementById("hamburger") as HTMLDivElement;
-        const navLinks: HTMLUListElement = this.shadowRoot.getElementById("navLinks") as HTMLUListElement;
+        // Initialize elements after they've been added to DOM
+        setTimeout(() => {
+            this.initializeElements();
+            this.setupEventListeners();
+            void this.checkUserLogin();
+        }, 0);
+    }
 
-        hamburger.addEventListener("click", () => {
-            navLinks.classList.toggle("active");
+    private initializeElements(): void {
+        if (!this.shadowRoot) return;
+
+        this.hamburger = this.shadowRoot.getElementById("hamburger");
+        this.navLinks = this.shadowRoot.getElementById("navLinks");
+        this.userDropdown = this.shadowRoot.getElementById("userDropdown");
+        this.logoutBtn = this.shadowRoot.getElementById("logoutBtn");
+    }
+
+    private setupEventListeners(): void {
+        // Hamburger menu toggle
+        this.hamburger?.addEventListener("click", e => {
+            e.stopPropagation();
+            this.navLinks?.classList.toggle("active");
+            this.userDropdown?.classList.remove("active");
         });
 
-        const profilePage: HTMLDivElement = this.shadowRoot.getElementById("right-section") as HTMLDivElement;
-        const sessionId: string | undefined = this.getCookie("session");
-        if (sessionId) {
-            // Check if the user is logged in
-            const userInfo: LoggedInUser | undefined = await this._userService.getUser();
+        // Logout button event
+        this.logoutBtn?.addEventListener("click", () => {
+            this.logout();
+        });
 
-            if (userInfo) {
-                profilePage.innerHTML = `
-            <a href="/">
-                <div class="user-profile">
-                    <p>${userInfo.username}</p>
-                    <img class="user-icon" src="assets/images/default-user.png">
-                </div>
-            </a>
-            `;
+        // Close nav menu when clicking outside
+        document.addEventListener("click", event => {
+            const target: Node = event.target as Node;
+
+            // Check if click was outside our component
+            if (!this.shadowRoot?.contains(target)) {
+                this.navLinks?.classList.remove("active");
+                this.userDropdown?.classList.remove("active");
+            }
+        });
+
+        // Prevent closing when clicking inside the navLinks
+        this.navLinks?.addEventListener("click", e => {
+            e.stopPropagation();
+        });
+    }
+
+    private async checkUserLogin(): Promise<void> {
+        if (!this.shadowRoot) return;
+
+        const profileSection: HTMLElement | null = this.shadowRoot.getElementById("right-section");
+        if (!profileSection) return;
+
+        const sessionId: string | undefined = this.getCookie("session");
+
+        if (sessionId) {
+            try {
+                // Check if the user is logged in
+                const userInfo: LoggedInUser | undefined = await this._userService.getUser();
+
+                if (userInfo) {
+                    profileSection.innerHTML = `
+                        <div class="user-profile" id="userProfileBtn">
+                            <p>${userInfo.username}</p>
+                            <img class="user-icon" src="assets/images/default-user.png">
+                        </div>
+                    `;
+
+                    const userProfileBtn: HTMLElement | null = this.shadowRoot.getElementById("userProfileBtn");
+                    userProfileBtn?.addEventListener("click", e => {
+                        e.stopPropagation();
+                        this.userDropdown?.classList.toggle("active");
+                        this.navLinks?.classList.remove("active");
+                    });
+                }
+            }
+            catch (error) {
+                console.error("Error fetching user info:", error);
+                this.showLoginButtons(profileSection);
             }
         }
         else {
-            profilePage.innerHTML = `
-        <a href="/login"><button>Login</button></a>
-        <a href="/register"><button>Register</button></a>
-        `;
+            this.showLoginButtons(profileSection);
         }
+    }
+
+    private showLoginButtons(container: HTMLElement): void {
+        container.innerHTML = `
+            <a href="/login"><button>Login</button></a>
+            <a href="/register"><button>Register</button></a>
+        `;
+    }
+
+    private logout(): void {
+        // Delete the session cookie
+        document.cookie = "session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+
+        // Refresh the page
+        window.location.reload();
     }
 
     public getCookie(name: string): string | undefined {

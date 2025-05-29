@@ -7,6 +7,11 @@ export class UserService implements IUserService {
             credentials: "include",
         });
 
+        if (!response.ok) {
+            console.error("Failed to fetch user data:", response.statusText);
+            return undefined;
+        }
+
         const LoggedInUser: LoggedInUser | undefined = response.json() as unknown as LoggedInUser | undefined;
 
         return LoggedInUser;

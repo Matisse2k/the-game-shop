@@ -1,9 +1,15 @@
 import { Game } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService";
+import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
+import { LoggedInUser } from "@shared/types";
+import { UserService } from "@web/services/UserService";
 
 class GameDetailsPageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
     private game: Game | null = null;
+    private isInWishlist: boolean = false;
+    private gameId: number = this.getGameIdFromUrl()!;
+    private wishlistService: FavoriteGamesService = new FavoriteGamesService();
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -20,29 +26,119 @@ class GameDetailsPageComponent extends HTMLElement {
         const gameId: number | null = this.getGameIdFromUrl();
         if (!gameId) {
             console.error("No game ID provided in URL.");
-            this.renderError("Geen game ID gevonden.");
+            this.renderError("No game ID found.");
             return;
         }
 
         try {
             this.game = await this.gameService.getGameById(gameId);
+            console.log(this.game);
             this.render();
+            this.attachEventListeners();
         }
         catch (error) {
             console.error("Error loading game:", error);
-            this.renderError("Fout bij laden van het spel.");
+            this.renderError("Error loading the game.");
         }
     }
 
+    private attachEventListeners(): void {
+        // Add event listeners for the wishlist and favourite buttons
+        const wishlistBtn: Element | null | undefined = this.shadowRoot?.querySelector("#wishlist-btn");
+        const favouriteBtn: Element | null | undefined = this.shadowRoot?.querySelector("#add-btn");
+
+        wishlistBtn?.addEventListener("click", () => this.toggleWishlist());
+        favouriteBtn?.addEventListener("click", () => this.toggleFavourite());
+    }
+
+    private toggleFavourite(): void {
+        const favouriteBtn: HTMLElement = this.shadowRoot?.querySelector("#add-btn") as HTMLElement;
+        favouriteBtn.classList.toggle("active");
+        console.log(`Toggled favourite for game ${this.game?.id}`);
+    }
+
+    private showMessage(message: string): void {
+        const msg: HTMLDivElement = document.createElement("div");
+        msg.textContent = message;
+        msg.style.position = "fixed";
+        msg.style.bottom = "40px";
+        msg.style.left = "50%";
+        msg.style.transform = "translateX(-50%)";
+        msg.style.background = "#373e98";
+        msg.style.color = "white";
+        msg.style.padding = "16px 32px";
+        msg.style.borderRadius = "8px";
+        msg.style.zIndex = "9999";
+        msg.style.fontWeight = "bold";
+        this.shadowRoot!.appendChild(msg);
+
+        setTimeout(() => {
+            msg.remove();
+        }, 3000);
+    }
+
+    private async toggleWishlist(): Promise<void> {
+        const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
+        try {
+            const userInfo: LoggedInUser | undefined = await new UserService().getUser();
+
+            if (!userInfo) {
+                this.showMessage("Je moet ingelogd zijn om een spel aan je wishlist toe te voegen.");
+                return;
+            }
+            const isInWishlist: boolean = wishlistBtn.getAttribute("data-in-wishlist") === "true";
+
+            if (!isInWishlist) {
+                await this.wishlistService.postGameFavorite(this.gameId);
+                wishlistBtn.setAttribute("data-in-wishlist", "true");
+                this.showMessage("Spel toegevoegd aan je wishlist!");
+            }
+            else {
+                await this.wishlistService.getFavoriteGames();
+                wishlistBtn.setAttribute("data-in-wishlist", "false");
+                this.showMessage("Spel komt voor in je wishlist!");
+            }
+        }
+        catch (error: unknown) {
+            console.error("Error toggling wishlist:", error);
+
+            if (typeof error === "object" && error !== null && "response" in error && typeof (error as { response: { status?: number } }).response.status === "number" && (error as { response: { status: number } }).response.status === 401) {
+                this.showMessage("Je bent niet ingelogd. Log in om dit spel aan je wishlist toe te voegen.");
+            }
+            else {
+                this.showMessage("Deze spel komt voor in je wishlist!");
+            }
+        }
+    }
+
+    // private addToCart(): void {
+    //     const buyButton: HTMLElement = this.shadowRoot?.querySelector(".primary-button") as HTMLElement;
+    //     buyButton.textContent = "Added to Cart!";
+    //     console.log(`Added game ${this.game?.id} to cart`);
+    //     alert("Product added!");
+    // }
+
     private renderError(message: string): void {
         const style: string = `
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+            
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            
             .container {
                 display: flex;
                 justify-content: center;
                 align-items: center;
                 min-height: 100vh;
                 padding: 40px;
-                background-color: #f8f9fa;
+                background-color: #373e98;
                 box-sizing: border-box;
             }
             
@@ -51,113 +147,366 @@ class GameDetailsPageComponent extends HTMLElement {
                 width: 100%;
                 background: white;
                 border-radius: 16px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-                padding: 20px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                padding: 30px;
                 text-align: center;
+            }
+            
+            .error-title {
+                color: #373e98;
+                font-size: 24px;
+                margin-bottom: 15px;
             }
             
             .error-message {
                 color: #ff3860;
                 font-size: 18px;
+                margin-bottom: 20px;
+            }
+            
+            .back-button {
+                background-color: #ecae20;
+                color: #373e98;
+                border: none;
+                border-radius: 30px;
+                padding: 10px 20px;
+                font-weight: bold;
+                font-size: 16px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            }
+            
+            .back-button:hover {
+                background-color: #d9a01c;
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
             }
         `;
 
         this.shadowRoot!.innerHTML = `
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
             <style>${style}</style>
             <div class="container">
                 <div class="error-card">
-                    <h2>Error</h2>
+                    <h2 class="error-title">Error</h2>
                     <p class="error-message">${message}</p>
+                    <button class="back-button" id="back-btn">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </button>
                 </div>
             </div>
         `;
+
+        this.shadowRoot?.querySelector("#back-btn")?.addEventListener("click", () => {
+            window.location.href = "/index.html";
+        });
     }
 
     private render(): void {
+        console.log(this.game);
         const style: string = `
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+            
+            :host {
+                display: block;
+                width: 100%;
+                height: 100%;
+                background-color: #373e98;
+            }
+            
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            
             .container {
+                width: 100%;
+                min-height: 100vh;
+                padding: 40px;
+                background-color: #373e98;
+                box-sizing: border-box;
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                min-height: 100vh;
-                padding: 40px;
-                background-color: #f8f9fa;
-                box-sizing: border-box;
             }
-    
-            .card {
-                max-width: 600px;
-                width: 100%;
+            
+            .game-card {
                 background: white;
-                border-radius: 16px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                border-radius: 20px;
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
                 overflow: hidden;
                 display: flex;
                 flex-direction: column;
-            }
-    
-            .card img {
+                max-width: 900px;
                 width: 100%;
-                height: 250px;
-                object-fit: cover;
+                margin: 0 auto;
             }
-    
-            .card-content {
-                padding: 20px;
+            
+            .game-image-container {
+                width: 100%;
+                height: 400px;
+                overflow: hidden;
+                position: relative;
+            }
+            
+            .game-image {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+            
+            .game-content {
+                padding: 30px;
+                display: flex;
+                flex-direction: column;
+            }
+            
+            .game-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 20px;
+            }
+            
+            .game-title-container {
+                flex: 1;
+            }
+            
+            .game-title {
+                font-size: 2.4rem;
+                font-weight: 700;
+                color: #373e98;
+                margin-bottom: 10px;
+            }
+            
+            .game-price {
+                font-size: 1.8rem;
+                font-weight: 700;
+                color: #ecae20;
+                margin-top: 10px;
+                margin-bottom: 20px;
+            }
+            
+            .action-buttons {
+                display: flex;
+                gap: 10px;
+            }
+            
+            .action-button {
+                width: 42px;
+                height: 42px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background-color: white;
+                border: 2px solid #373e98;
+                color: #373e98;
+                font-size: 1.2rem;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                padding: 8px;
+            }
+            
+            .action-button:hover {
+                background-color: #373e98;
+                color: white;
+                transform: scale(1.1);
+                box-shadow: 0 5px 15px rgba(55, 62, 152, 0.3);
+            }
+
+            .action-icon {
+                width: 20px;
+                height: 20px;
+                object-fit: contain;
+                filter: brightness(0) saturate(100%) invert(22%) sepia(30%) saturate(2618%) hue-rotate(228deg) brightness(96%) contrast(104%);
+                transition: all 0.3s ease;
+            }
+
+            .action-button:hover .action-icon {
+                filter: brightness(0) saturate(100%) invert(100%);
+            }
+            
+            .game-description {
+                color: #444;
+                line-height: 1.7;
+                font-size: 1.1rem;
+                margin-bottom: 30px;
                 max-height: 300px;
                 overflow-y: auto;
             }
-    
-            .card-content h2 {
-                margin-top: 0;
-                font-size: 1.8em;
-                color: #333;
-            }
-    
-            .card-content p {
-                color: #555;
-                line-height: 1.5;
-                font-size: 1em;
-                overflow-wrap: break-word;
-            }
-    
-            .card-content::-webkit-scrollbar {
+            
+            .game-description::-webkit-scrollbar {
                 width: 6px;
             }
             
-            .card-content::-webkit-scrollbar-thumb {
-                background-color: #ccc;
+            .game-description::-webkit-scrollbar-thumb {
+                background-color: #ecae20;
                 border-radius: 3px;
             }
-    
+            
+            .game-buttons {
+                display: flex;
+                gap: 15px;
+                margin-top: 20px;
+            }
+            
+            .game-button {
+                padding: 12px 24px;
+                border-radius: 30px;
+                font-weight: bold;
+                font-size: 1rem;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                border: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+            }
+            
+            .primary-button {
+                background-color: #ecae20;
+                color: #373e98;
+                box-shadow: 0 4px 10px rgba(236, 174, 32, 0.3);
+            }
+            
+            .primary-button:hover {
+                background-color: #d9a01c;
+                transform: translateY(-3px);
+                box-shadow: 0 6px 15px rgba(236, 174, 32, 0.4);
+            }
+
+            .wishlist-icon {
+                width: 24px;
+                height: 24px;
+            }
+            
+            @media (max-width: 900px) {
+                .game-card {
+                    max-width: 600px;
+                }
+                
+                .game-image-container {
+                    height: 350px;
+                }
+                
+                .game-content {
+                    padding: 20px;
+                }
+                
+                .game-title {
+                    font-size: 2rem;
+                }
+                
+                .container {
+                    flex-direction: column;
+                    align-items: center;
+                }
+            }
+            
             @media (max-width: 600px) {
-                .card {
-                    max-width: 90%;
+                .container {
+                    padding: 20px;
                 }
-    
-                .card img {
-                    height: 200px;
+                
+                
+                .game-image-container {
+                    height: 250px;
                 }
-    
-                .card-content {
-                    padding: 16px;
+                
+                .game-header {
+                    flex-direction: column;
+                }
+                
+                .action-buttons {
+                    margin-top: 15px;
+                    align-self: flex-end;
+                }
+                
+                .game-title {
+                    font-size: 1.8rem;
+                }
+                
+                .game-description {
+                    font-size: 1rem;
                     max-height: 250px;
                 }
             }
         `;
 
         this.shadowRoot!.innerHTML = `
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
             <style>${style}</style>
             <div class="container">
-                <div class="card">
-                    <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" />
-                    <div class="card-content">
-                        <h2>${this.game?.title ?? "Game Titel"}</h2>
-                        <p>${this.game?.description ?? "Geen beschrijving beschikbaar."}</p>
+            <div class="game-card">
+                <div class="game-image-container">
+                <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" class="game-image" />
+                </div>
+                
+                <div class="game-content">
+                <div class="game-header">
+                    <div class="game-title-container">
+                    <h1 class="game-title">${this.game?.title ?? "Game Title"}</h1>
+                    </div>
+                    
+                    <div class="game-content">
+                        <div class="game-header">
+                            <div class="game-title-container">
+                             
+                            </div>
+                            
+                            <div class="action-buttons">
+                                <!-- Wishlist heart button -->
+                                <button  class="action-button" id="wishlist-btn" title="Add to wishlist">
+                                    <img src="assets/images/wishlist.png" alt="Wishlist" class="wishlist-icon">
+                                </button>
+                                <!-- Plus button for adding -->
+                                <button class="action-button" id="add-btn" title="Add">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="game-price"></div>
+                    
+                        </div>
                     </div>
                 </div>
+                <div class="game-price">
+                    €${this.game?.price ?? "69,99"}
+                </div>
+                
+                <div class="game-description">
+                    ${this.game?.description ?? "Game description will be available soon. Check back later for full details about gameplay, features, and story."}
+                </div>
+                
+                <div class="game-buttons">
+                    <button class="game-button primary-button">
+                    <i class="fas fa-shopping-cart button-icon"></i>
+                    <span>Add to cart</span>
+                    </button>
+                </div>
+                </div>
             </div>
-        `;
+            </div>
+        </div>
+    `;
+
+        const wishlistBtn: HTMLElement | null = this.shadowRoot!.querySelector("#wishlist-btn");
+        if (wishlistBtn) {
+            wishlistBtn.addEventListener("click", () => {
+                this.isInWishlist = !this.isInWishlist;
+                wishlistBtn.classList.toggle("in-wishlist", this.isInWishlist);
+            });
+        }
     }
 }
+
 window.customElements.define("game-details-page", GameDetailsPageComponent);

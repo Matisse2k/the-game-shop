@@ -14,6 +14,9 @@ export interface GameImage {
     id: number;
     image: string;
     title: string;
+    description: string;
+    price: number;
+    genre: string;
 }
 
 export interface Game {
@@ -24,3 +27,5 @@ export interface Game {
     price: number;
     genre: string;
 }
+
+//                 error: `Failed to fetch games: ${e}`,
