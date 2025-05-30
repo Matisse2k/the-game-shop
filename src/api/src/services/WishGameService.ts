@@ -41,7 +41,7 @@ export class FavoriteGameService implements IPostGameFavoriteService {
                 DELETE FROM game_favorite
                 WHERE game_id = ?
                 `,
-                [id]
+                id
             );
         }
         catch (e: unknown) {
@@ -55,14 +55,14 @@ export class FavoriteGameService implements IPostGameFavoriteService {
     public async getFavoritesByUser(userId: number): Promise<GameFavoriteQueryResult[]> {
         const connection: PoolConnection = await this._databaseService.openConnection();
         try {
-            const [results] = await this._databaseService.query<[GameFavoriteQueryResult[], any]>(
+            const results: GameFavoriteQueryResult[] = await this._databaseService.query<GameFavoriteQueryResult[]>(
                 connection,
                 `
                 SELECT id, user_id, game_id, wishlist
                 FROM wishlist
                 WHERE user_id = ?
                 `,
-                [userId]
+                userId
             );
             return results;
         }

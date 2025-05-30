@@ -5,7 +5,7 @@ import { IFavoriteGamesService, FavoriteGame } from "@web/interfaces/IWishGamesS
  */
 export class FavoriteGamesService implements IFavoriteGamesService {
     public async postGameFavorite(gameId: number): Promise<void> {
-        const response: Response = await fetch(`${VITE_API_URL}games/favorite/${gameId}`, {
+        const response: Response = await fetch(`${VITE_API_URL}games/wishlist/${gameId}`, {
             method: "POST",
             credentials: "include",
         });
@@ -16,7 +16,7 @@ export class FavoriteGamesService implements IFavoriteGamesService {
     }
 
     public async getFavoriteGames(): Promise<FavoriteGame[]> {
-        const response: Response = await fetch(`${VITE_API_URL}games/favorite`, {
+        const response: Response = await fetch(`${VITE_API_URL}games/wishlist`, {
             method: "GET",
             credentials: "include",
         });
@@ -29,7 +29,7 @@ export class FavoriteGamesService implements IFavoriteGamesService {
     }
 
     public async deleteGameFavorite(id: number): Promise<void> {
-        const response: Response = await fetch(`${VITE_API_URL}games/favorite/${id}`, {
+        const response: Response = await fetch(`${VITE_API_URL}games/wishlist/${id}`, {
             method: "DELETE",
             credentials: "include",
         });
