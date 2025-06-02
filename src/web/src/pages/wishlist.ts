@@ -7,6 +7,7 @@ import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
 class WishlistPageComponent extends HTMLElement {
     private wishlistService: IWishlistGamesService = new FavoriteGamesService();
     private wishlistItems: GameFavoriteQueryResult[] = [];
+    private game: Game | null = null;
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -16,12 +17,14 @@ class WishlistPageComponent extends HTMLElement {
 
     private async loadWishlistItems(): Promise<void> {
         try {
-            this.wishlistItems = await this.wishlistService.getGameFavorites();
+            this.wishlistItems = await this.wishlistService.getFavoriteGames(); // ← aangepast
             this.renderWishlistItems();
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Error loading wishlist items:", error);
         }
     }
+
 
     private render(): void {
         const style: string = `
@@ -56,7 +59,7 @@ class WishlistPageComponent extends HTMLElement {
             .wishlist-item button:hover { background-color: #d89e1a; }
         `;
 
-        const container = document.createElement("div");
+        const container: HTMLDivElement = document.createElement("div");
         container.className = "container";
         container.innerHTML = `
             <h1 class="section-title">Wishlist</h1>
@@ -73,18 +76,15 @@ class WishlistPageComponent extends HTMLElement {
 
     private renderWishlistItems(): void {
         if (!this.shadowRoot) return;
-        const wishlistItemsContainer = this.shadowRoot.querySelector("#wishlist-items") as HTMLDivElement;
-        if (!wishlistItemsContainer) return;
-
+        const wishlistItemsContainer: HTMLDivElement = this.shadowRoot.querySelector("#wishlist-items") as HTMLDivElement;
         wishlistItemsContainer.innerHTML = "";
 
         this.wishlistItems.forEach(item => {
             const itemElement = document.createElement("div");
             itemElement.className = "wishlist-item";
             itemElement.innerHTML = `
-                <img src="/images/game-placeholder.png" alt="Game" />
+                <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" class="game-image" />
                 <div>
-                    <h3>Game ID: ${item.game_id}</h3>
                     <p>Favorited: ${item.favorite ? "Yes" : "No"}</p>
                 </div>
                 <button class="remove-button" data-id="${item.id}">Remove</button>
