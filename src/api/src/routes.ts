@@ -4,26 +4,30 @@ import { RegisterController } from "./controllers/RegisterController";
 import { requireValidSessionMiddleware, sessionMiddleware } from "./middleware/sessionMiddleware";
 import { LoginController } from "./controllers/LoginController";
 import { UserController } from "./controllers/UserController";
+import { FavoriteGameController } from "./controllers/WishGameController";
 import { ProductController } from "./controllers/ProductController";
 // import { GetGameController } from "./controllers/GetGameController";
 import { ContactFormController } from "./controllers/ContactFormController";
+import { LibraryController } from "./controllers/LibraryController";
 // import { LoginController } from "./controllers/LoginController";
 // import { UserController } from "./controllers/UserController";
 
 // Create a router
 export const router: Router = Router();
 
-// Setup endpoints
+//  Setup endpoints
 router.get("/", (_, res) => {
-    res.send("Welcome to the API!");
+    res.send("W elcome to the API!");
 });
 
-// Forward endpoints to other routers
+// Forward endpoint     other routers
 const welcomeController: WelcomeController = new WelcomeController();
 const contactFormController: ContactFormController = new ContactFormController();
 const registerController: RegisterController = new RegisterController();
 const loginController: LoginController = new LoginController();
 const userController: UserController = new UserController();
+const libraryController: LibraryController = new LibraryController();
+const favoriteGameController: FavoriteGameController = new FavoriteGameController();
 
 // Creates a user after registration
 router.post("/check-user", (req, res) => registerController.checkExistingUser(req, res));
@@ -32,30 +36,36 @@ router.post("/register", (req, res) => registerController.createUser(req, res));
 // Logs user in
 router.post("/login", (req, res) => loginController.loginUser(req, res));
 
-// NOTE: After this line, all endpoints will check for a session.
+// NOTE: After this line, all endp oints will check for a session.
 router.use(sessionMiddleware);
 
 router.get("/session", (req, res) => welcomeController.getSession(req, res));
 router.delete("/session", (req, res) => welcomeController.deleteSession(req, res));
-router.delete("/session/expired", (req, res) => welcomeController.deleteExpiredSessions(req, res));
 router.get("/welcome", (req, res) => welcomeController.getWelcome(req, res));
 
 router.get("/games/images", (req, res) => new ProductController().getAllGameImages(req, res));
 router.get("/games/images/:id", (req, res) => new ProductController().getGameImageById(req, res));
 // router.get("/games/images", (req, res) => new GetGameController().getAllGameImages(req, res));
-// router.get("/games/images/:id", (req, res) => new GetGameController().getGameImageById(req, res));
+// router.get("/games/images/ :id", (req, res) => new GetGameController().getGameImageById(req, res));
 router.get("/games", (req, res) => new ProductController().getAllGames(req, res));
 router.get("/games/:id", (req, res) => new ProductController().getGameById(req, res));
+router.get("/game/:id", (req, res) => new LibraryController().getGameById(req, res));
 router.post("/contact", (req, res) => contactFormController.createContactForm(req, res));
 // router.get("/contact", (req, res) => contactFormController.getAllContactForms(req, res));
-// router.get("/contact/:id", (req, res) => contactFormController.getContactFormById(req, res));
-// router.put("/contact/:id/status", (req, res) => contactFormController.updateStatus(req, res));
+// router.get("/contact/:id", (req , res) => contactFormController.getContactFormById(req, res));
+// router.put("/contact/:id/st atus", (req, res) => contactFormController.updateStatus(req, res));
 
+// NOTE: After this line, a ll endpoints will require a valid session.
+router.post("/games/favorite/:id", (req, res) => favoriteGameController.addFavorite(req, res));
+router.get("/games/favorite", (req, res) => favoriteGameController.getFavoriteGames(req, res));
+router.delete("/games/favorite/:id", (req, res) => favoriteGameController.deleteFavorite(req, res));
 // NOTE: After this line, all endpoints will require a valid session.
 router.use(requireValidSessionMiddleware);
 
-// Gets user info
+// Gets use r info
 router.get("/user", (req, res) => userController.getLoggedInUser(req, res));
+// Gets game from user
+router.get("/usergame", (req, res) => libraryController.getOwnedGamesByUser(req, res));
 
 router.get("/secret", (req, res) => welcomeController.getSecret(req, res));
 
@@ -65,11 +75,11 @@ router.get("/products", (_req, _res) => {
 });
 
 router.get("/products/:id", (_req, _res) => {
-    throw new Error("Return a specific product");
+    throw new Error("    rn a specific product");
 });
 
 router.post("/cart/add", (_req, _res) => {
-    throw new Error("Add a product to the cart");
+    throw new Error("Add    roduct to the cart");
 });
 
 router.get("/cart", (_req, _res) => {

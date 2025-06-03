@@ -1,9 +1,15 @@
 import { Game } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService";
+import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
+import { LoggedInUser } from "@shared/types";
+import { UserService } from "@web/services/UserService";
 
 class GameDetailsPageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
     private game: Game | null = null;
+    private isInWishlist: boolean = false;
+    private gameId: number = this.getGameIdFromUrl()!;
+    private wishlistService: FavoriteGamesService = new FavoriteGamesService();
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -26,6 +32,7 @@ class GameDetailsPageComponent extends HTMLElement {
 
         try {
             this.game = await this.gameService.getGameById(gameId);
+            console.log(this.game);
             this.render();
             this.attachEventListeners();
         }
@@ -36,35 +43,80 @@ class GameDetailsPageComponent extends HTMLElement {
     }
 
     private attachEventListeners(): void {
-        // Add event listeners for the wishlist and add buttons
-        const wishlistBtn = this.shadowRoot?.querySelector("#wishlist-btn");
-        const addBtn = this.shadowRoot?.querySelector("#add-btn");
+        // Add event listeners for the wishlist and favourite buttons
+        const wishlistBtn: Element | null | undefined = this.shadowRoot?.querySelector("#wishlist-btn");
+        const favouriteBtn: Element | null | undefined = this.shadowRoot?.querySelector("#add-btn");
 
         wishlistBtn?.addEventListener("click", () => this.toggleWishlist());
-        addBtn?.addEventListener("click", () => this.addToCart());
+        favouriteBtn?.addEventListener("click", () => this.toggleFavourite());
     }
 
-    private toggleWishlist(): void {
-        const wishlistBtn = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
-        const wishlistIcon = wishlistBtn?.querySelector("i") as HTMLElement;
-        
-        if (wishlistIcon.classList.contains("far")) {
-            wishlistIcon.classList.remove("far");
-            wishlistIcon.classList.add("fas");
-            wishlistBtn.setAttribute("title", "Remove from wishlist");
-            console.log(`Added game ${this.game?.id} to wishlist`);
-        } else {
-            wishlistIcon.classList.remove("fas");
-            wishlistIcon.classList.add("far");
-            wishlistBtn.setAttribute("title", "Add to wishlist");
-            console.log(`Removed game ${this.game?.id} from wishlist`);
+    private toggleFavourite(): void {
+        const favouriteBtn: HTMLElement = this.shadowRoot?.querySelector("#add-btn") as HTMLElement;
+        favouriteBtn.classList.toggle("active");
+        console.log(`Toggled favourite for game ${this.game?.id}`);
+    }
+
+    private showMessage(message: string): void {
+        const msg: HTMLDivElement = document.createElement("div");
+        msg.textContent = message;
+        msg.style.position = "fixed";
+        msg.style.bottom = "40px";
+        msg.style.left = "50%";
+        msg.style.transform = "translateX(-50%)";
+        msg.style.background = "#373e98";
+        msg.style.color = "white";
+        msg.style.padding = "16px 32px";
+        msg.style.borderRadius = "8px";
+        msg.style.zIndex = "9999";
+        msg.style.fontWeight = "bold";
+        this.shadowRoot!.appendChild(msg);
+
+        setTimeout(() => {
+            msg.remove();
+        }, 3000);
+    }
+
+    private async toggleWishlist(): Promise<void> {
+        const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
+        try {
+            const userInfo: LoggedInUser | undefined = await new UserService().getUser();
+
+            if (!userInfo) {
+                this.showMessage("Je moet ingelogd zijn om een spel aan je wishlist toe te voegen.");
+                return;
+            }
+            const isInWishlist: boolean = wishlistBtn.getAttribute("data-in-wishlist") === "true";
+
+            if (!isInWishlist) {
+                await this.wishlistService.postGameFavorite(this.gameId);
+                wishlistBtn.setAttribute("data-in-wishlist", "true");
+                this.showMessage("Spel toegevoegd aan je wishlist!");
+            }
+            else {
+                await this.wishlistService.getFavoriteGames();
+                wishlistBtn.setAttribute("data-in-wishlist", "false");
+                this.showMessage("Spel komt voor in je wishlist!");
+            }
+        }
+        catch (error: unknown) {
+            console.error("Error toggling wishlist:", error);
+
+            if (typeof error === "object" && error !== null && "response" in error && typeof (error as { response: { status?: number } }).response.status === "number" && (error as { response: { status: number } }).response.status === 401) {
+                this.showMessage("Je bent niet ingelogd. Log in om dit spel aan je wishlist toe te voegen.");
+            }
+            else {
+                this.showMessage("Deze spel komt voor in je wishlist!");
+            }
         }
     }
 
-    private addToCart(): void {
-        console.log(`Added game ${this.game?.id} to cart`);
-        alert("Product added!");
-    }
+    // private addToCart(): void {
+    //     const buyButton: HTMLElement = this.shadowRoot?.querySelector(".primary-button") as HTMLElement;
+    //     buyButton.textContent = "Added to Cart!";
+    //     console.log(`Added game ${this.game?.id} to cart`);
+    //     alert("Product added!");
+    // }
 
     private renderError(message: string): void {
         const style: string = `
@@ -152,6 +204,7 @@ class GameDetailsPageComponent extends HTMLElement {
     }
 
     private render(): void {
+        console.log(this.game);
         const style: string = `
             * {
                 box-sizing: border-box;
@@ -189,14 +242,16 @@ class GameDetailsPageComponent extends HTMLElement {
                 box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
                 overflow: hidden;
                 display: flex;
-                flex-direction: row;
-                max-width: 1000px;
+                flex-direction: column;
+                max-width: 900px;
                 width: 100%;
                 margin: 0 auto;
             }
             
             .game-image-container {
-                flex: 0 0 45%;
+                width: 100%;
+                height: 400px;
+                overflow: hidden;
                 position: relative;
             }
             
@@ -208,7 +263,6 @@ class GameDetailsPageComponent extends HTMLElement {
             }
             
             .game-content {
-                flex: 1;
                 padding: 30px;
                 display: flex;
                 flex-direction: column;
@@ -253,18 +307,31 @@ class GameDetailsPageComponent extends HTMLElement {
                 align-items: center;
                 justify-content: center;
                 background-color: white;
-                border: 2px solid #ecae20;
-                color: #ecae20;
+                border: 2px solid #373e98;
+                color: #373e98;
                 font-size: 1.2rem;
                 cursor: pointer;
                 transition: all 0.3s ease;
+                padding: 8px;
             }
             
             .action-button:hover {
-                background-color: #ecae20;
+                background-color: #373e98;
                 color: white;
                 transform: scale(1.1);
-                box-shadow: 0 5px 15px rgba(236, 174, 32, 0.3);
+                box-shadow: 0 5px 15px rgba(55, 62, 152, 0.3);
+            }
+
+            .action-icon {
+                width: 20px;
+                height: 20px;
+                object-fit: contain;
+                filter: brightness(0) saturate(100%) invert(22%) sepia(30%) saturate(2618%) hue-rotate(228deg) brightness(96%) contrast(104%);
+                transition: all 0.3s ease;
+            }
+
+            .action-button:hover .action-icon {
+                filter: brightness(0) saturate(100%) invert(100%);
             }
             
             .game-description {
@@ -272,9 +339,8 @@ class GameDetailsPageComponent extends HTMLElement {
                 line-height: 1.7;
                 font-size: 1.1rem;
                 margin-bottom: 30px;
-                flex: 1;
+                max-height: 300px;
                 overflow-y: auto;
-                padding-right: 10px;
             }
             
             .game-description::-webkit-scrollbar {
@@ -289,7 +355,7 @@ class GameDetailsPageComponent extends HTMLElement {
             .game-buttons {
                 display: flex;
                 gap: 15px;
-                margin-top: auto;
+                margin-top: 20px;
             }
             
             .game-button {
@@ -317,15 +383,19 @@ class GameDetailsPageComponent extends HTMLElement {
                 transform: translateY(-3px);
                 box-shadow: 0 6px 15px rgba(236, 174, 32, 0.4);
             }
+
+            .wishlist-icon {
+                width: 24px;
+                height: 24px;
+            }
             
             @media (max-width: 900px) {
                 .game-card {
-                    flex-direction: column;
                     max-width: 600px;
                 }
                 
                 .game-image-container {
-                    flex: 0 0 300px;
+                    height: 350px;
                 }
                 
                 .game-content {
@@ -347,8 +417,9 @@ class GameDetailsPageComponent extends HTMLElement {
                     padding: 20px;
                 }
                 
+                
                 .game-image-container {
-                    flex: 0 0 200px;
+                    height: 250px;
                 }
                 
                 .game-header {
@@ -366,7 +437,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 
                 .game-description {
                     font-size: 1rem;
-                    max-height: 200px;
+                    max-height: 250px;
                 }
             }
         `;
@@ -375,21 +446,27 @@ class GameDetailsPageComponent extends HTMLElement {
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
             <style>${style}</style>
             <div class="container">
-                <div class="game-card">
-                    <div class="game-image-container">
-                        <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" class="game-image" />
+            <div class="game-card">
+                <div class="game-image-container">
+                <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" class="game-image" />
+                </div>
+                
+                <div class="game-content">
+                <div class="game-header">
+                    <div class="game-title-container">
+                    <h1 class="game-title">${this.game?.title ?? "Game Title"}</h1>
                     </div>
                     
                     <div class="game-content">
                         <div class="game-header">
                             <div class="game-title-container">
-                                <h1 class="game-title">${this.game?.title ?? "Game Title"}</h1>
+                             
                             </div>
                             
                             <div class="action-buttons">
                                 <!-- Wishlist heart button -->
-                                <button class="action-button" id="wishlist-btn" title="Add to wishlist">
-                                    <i class="far fa-heart"></i>
+                                <button  class="action-button" id="wishlist-btn" title="Add to wishlist">
+                                    <img src="assets/images/wishlist.png" alt="Wishlist" class="wishlist-icon">
                                 </button>
                                 <!-- Plus button for adding -->
                                 <button class="action-button" id="add-btn" title="Add">
@@ -397,22 +474,39 @@ class GameDetailsPageComponent extends HTMLElement {
                                 </button>
                             </div>
                         </div>
-                        <div class="game-price">$59.99</div>
-                        
-                        <div class="game-description">
-                            ${this.game?.description ?? "Game description will be available soon. Check back later for full details about gameplay, features, and story."}
-                        </div>
-                        
-                        <div class="game-buttons">
-                            <button class="game-button primary-button">
-                                <i class="fas fa-shopping-cart button-icon"></i>
-                                <span>Buy Now</span>
-                            </button>
+                        <div class="game-price"></div>
+                    
                         </div>
                     </div>
                 </div>
+                <div class="game-price">
+                    €${this.game?.price ?? "69,99"}
+                </div>
+                
+                <div class="game-description">
+                    ${this.game?.description ?? "Game description will be available soon. Check back later for full details about gameplay, features, and story."}
+                </div>
+                
+                <div class="game-buttons">
+                    <button class="game-button primary-button">
+                    <i class="fas fa-shopping-cart button-icon"></i>
+                    <span>Add to cart</span>
+                    </button>
+                </div>
+                </div>
             </div>
-        `;
+            </div>
+        </div>
+    `;
+
+        const wishlistBtn: HTMLElement | null = this.shadowRoot!.querySelector("#wishlist-btn");
+        if (wishlistBtn) {
+            wishlistBtn.addEventListener("click", () => {
+                this.isInWishlist = !this.isInWishlist;
+                wishlistBtn.classList.toggle("in-wishlist", this.isInWishlist);
+            });
+        }
     }
 }
+
 window.customElements.define("game-details-page", GameDetailsPageComponent);
