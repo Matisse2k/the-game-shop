@@ -1,6 +1,10 @@
 import { IFavoriteGamesService, FavoriteGame } from "@web/interfaces/IWishGamesService";
 
 /**
+ * Interface representing an item in the wishlist
+ */
+
+/**
  * Service for managing favorite games.
  */
 export class FavoriteGamesService implements IFavoriteGamesService {
