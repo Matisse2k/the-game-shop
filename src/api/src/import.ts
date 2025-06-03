@@ -45,4 +45,4 @@ config();
 config({ path: ".env.local", override: true });
 
 const importer: Importer = new Importer();
-importer.import();
+void importer.import();
