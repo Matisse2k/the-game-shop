@@ -73,7 +73,7 @@ export class ImportPriceService implements IImportPriceService {
 
     public async getPriceForGame(gameId: number): Promise<ExternalGamePriceResponse[] | null> {
         try {
-            const response: Response = await fetch(`http://oege.ie.hva.nl:8440/api/productprices/${gameId}`);
+            const response: Response = await fetch(`${VITE_API_PRICE_URL}${gameId}`);
 
             if (!response.ok) {
                 throw new Error(`API error (status ${response.status})`);
