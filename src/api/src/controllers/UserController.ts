@@ -15,4 +15,21 @@ export class UserController {
             email: userData?.email,
         });
     }
+
+    public async deleteUserSession(req: Request, res: Response): Promise<void> {
+        const result: boolean | undefined = await this._UserService.deleteSession(
+            req.userId
+        );
+
+        if (!result) {
+            res.status(400).end();
+
+            return;
+        }
+
+        // Clear the cookie
+        res.clearCookie("session");
+
+        res.status(204).end();
+    }
 }

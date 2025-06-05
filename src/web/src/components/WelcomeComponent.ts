@@ -1,5 +1,6 @@
 import { WebshopEvent } from "@web/enums/WebshopEvent";
 import { html } from "@web/helpers/webComponents";
+import { ImportService } from "@web/services/ImportService";
 import { WebshopEventService } from "@web/services/WebshopEventService";
 import { WelcomeService } from "@web/services/WelcomeService";
 
@@ -11,6 +12,7 @@ import { WelcomeService } from "@web/services/WelcomeService";
 export class WelcomeComponent extends HTMLElement {
     private _webshopEventService: WebshopEventService = new WebshopEventService();
     private _welcomeService: WelcomeService = new WelcomeService();
+    private _importService: ImportService = new ImportService();
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -32,6 +34,7 @@ export class WelcomeComponent extends HTMLElement {
                     <button id="delete-session-button">Verwijder sessie</button>
                     <button id="public-text-button">Publiek tekst</button>
                     <button id="secret-text-button">Geheime tekst</button>
+                    <button id="price-text-button">Import prices</button>
                 </div>
             </div>
         `;
@@ -41,6 +44,7 @@ export class WelcomeComponent extends HTMLElement {
         const deleteSessionButtonElement: HTMLElement = element.querySelector("#delete-session-button")!;
         const publicTextButtonElement: HTMLElement = element.querySelector("#public-text-button")!;
         const secretTextButtonElement: HTMLElement = element.querySelector("#secret-text-button")!;
+        const priceTextButtonElement: HTMLElement = element.querySelector("#price-text-button")!;
 
         createSessionButtonElement.addEventListener("click", async () => {
             const sessionId: string = await this._welcomeService.getSession();
@@ -66,6 +70,12 @@ export class WelcomeComponent extends HTMLElement {
             const secretText: string = await this._welcomeService.getSecret();
 
             resultElement.innerHTML = secretText;
+        });
+
+        priceTextButtonElement.addEventListener("click", async () => {
+            await this._importService.importPrices();
+
+            resultElement.innerHTML = "Success!";
         });
 
         this.shadowRoot.firstChild?.remove();
