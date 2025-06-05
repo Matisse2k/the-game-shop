@@ -1,6 +1,6 @@
 import { GameFavoriteQueryResult, IWishlistGamesService } from "@web/interfaces/IWishGamesService";
 import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
-import { Game } from "@web/interfaces/IGetGameService";
+// import { Game } from "@web/interfaces/IGetGameService";
 
 /**
  * Web component voor de wishlist-pagina.
@@ -8,7 +8,7 @@ import { Game } from "@web/interfaces/IGetGameService";
 class WishlistPageComponent extends HTMLElement {
     private wishlistService: IWishlistGamesService = new FavoriteGamesService();
     private wishlistItems: GameFavoriteQueryResult[] = [];
-    private game: Game | null = null;
+    // private game: Game | null = null;
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -163,7 +163,7 @@ class WishlistPageComponent extends HTMLElement {
         wishlistItemsContainer.innerHTML = "";
 
         this.wishlistItems.forEach(item => {
-            const itemElement = document.createElement("div");
+            const itemElement: HTMLDivElement = document.createElement("div");
             itemElement.className = "wishlist-item";
             itemElement.innerHTML = `
                 <img src="${item.image ?? ""}" alt="${item.title ?? "Game image"}" class="game-image" />
@@ -188,10 +188,10 @@ class WishlistPageComponent extends HTMLElement {
     }
 
     private attachEventListeners(): void {
-        const buttons = this.shadowRoot?.querySelectorAll<HTMLButtonElement>(".remove-button");
+        const buttons: NodeListOf<HTMLButtonElement> | undefined = this.shadowRoot?.querySelectorAll<HTMLButtonElement>(".remove-button");
         buttons?.forEach(button => {
             button.addEventListener("click", event => {
-                const id = parseInt((event.target as HTMLButtonElement).dataset.id || "0", 10);
+                const id: number = parseInt((event.target as HTMLButtonElement).dataset.id || "0", 10);
                 this.removeItemFromWishlist(id);
             });
         });

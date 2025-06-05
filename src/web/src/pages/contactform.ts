@@ -287,7 +287,7 @@ export class ContactFormPageComponent extends HTMLElement {
                     body: JSON.stringify({ name, email, message }),
                 });
 
-                const result: { error?: string } = await response.json();
+                const result: { error?: string | undefined } = await response.json() as { error?: string | undefined };
 
                 if (response.ok) {
                     this.showMessage("Bericht succesvol verzonden!");
