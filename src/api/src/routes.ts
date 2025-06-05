@@ -57,7 +57,6 @@ router.get("/games/:id", (req, res) => new ProductController().getGameById(req, 
 router.get("/game/:id", (req, res) => new LibraryController().getGameById(req, res));
 router.post("/contact", (req, res) => contactFormController.createContactForm(req, res));
 
-
 // NOTE: After this line, a ll endpoints will require a valid session.
 router.post("/games/wishlist/:id", (req, res) => favoriteGameController.addFavorite(req, res));
 router.delete("/games/wishlist/:id", (req, res) => favoriteGameController.deleteFavorite(req, res));
