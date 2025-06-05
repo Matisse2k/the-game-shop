@@ -58,7 +58,7 @@ export class FavoriteGameService implements IPostGameFavoriteService {
             const results: GameFavoriteQueryResult[] = await this._databaseService.query<GameFavoriteQueryResult[]>(
                 connection,
                 `
-                SELECT wishlist.id, wishlist.user_id, game.image, game.title, game.description, wishlist.wishlist
+                SELECT wishlist.id, wishlist.user_id, game.image, game.title, game.price, game.description, wishlist.wishlist
                 FROM wishlist
                 JOIN game ON wishlist.game_id = game.id
                 WHERE user_id = ?

@@ -1,14 +1,12 @@
 import { GameFavoriteQueryResult, IWishlistGamesService } from "@web/interfaces/IWishGamesService";
 import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
-// import { Game } from "@web/interfaces/IGetGameService";
 
 /**
- * Web component voor de wishlist-pagina.
+ * Web component voor de wishlist-pagina in Steam-stijl.
  */
 class WishlistPageComponent extends HTMLElement {
     private wishlistService: IWishlistGamesService = new FavoriteGamesService();
     private wishlistItems: GameFavoriteQueryResult[] = [];
-    // private game: Game | null = null;
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -28,116 +26,187 @@ class WishlistPageComponent extends HTMLElement {
 
     private render(): void {
         const style: string = `
-            * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-            .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-            .section-title {
-                font-size: 1.8rem;
-                font-weight: 600;
-                margin: 2rem 0 1.5rem;
-                color: black;
-                text-align: left;
-                position: relative;
-                padding-bottom: 0.5rem;
+        
+            * { 
+                box-sizing: border-box; 
+                margin: 0; 
+                padding: 0; 
+                font-family: "Motiva Sans", Arial, Helvetica, sans-serif; 
             }
-            .section-title::after {
-                content: ''; position: absolute; bottom: 0; left: 50%;
-                transform: translateX(-50%); width: 50px; height: 4px;
-                background-color: white;
+
+            element.style {
+            background: #000000;
             }
+
+            body {
+                background: #2c2f33;
+            }
+
+            .container { 
+                max-width: 1200px; 
+                margin: 0 auto; 
+                padding: 20px; 
+                background: linear-gradient(135deg, #373e98 0%, #373e98 100%);
+                min-height: 100vh;
+                color: #c6d4df;
+            }
+            
+            .header {
+                display: flex;
+                align-items: center;
+                margin-bottom: 30px;
+                padding-bottom: 20px;
+                border-bottom: 1px solid #3c4146;
+            }
+            
+            .header-icon {
+                width: 60px;
+                height: 60px;
+                background: linear-gradient(135deg, #373e98 0%, #1976d2 100%);
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-right: 20px;
+                font-size: 24px;
+                color: white;
+            }
+            
+            .header-content h1 {
+                font-size: 2.2rem;
+                font-weight: 300;
+                color: white;
+                margin-bottom: 5px;
+            }
+            
             .wishlist-items {
-                display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-                gap: 20px;
-                margin-top: 20px;
-            }
-            .wishlist-item {
                 display: flex;
                 flex-direction: column;
-                padding: 15px;
-                border: 1px solid #ccc;
-                border-radius: 8px;
-                background-color: #f9f9f9;
-                transition: all 0.3s ease;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-                height: 280px; /* Vaste hoogte per item */
+                gap: 1px;
+                background:  #373e98;
+                border-radius: 4px;
+                overflow: hidden;
             }
-            .wishlist-item:hover { 
-                background-color: #f1f1f1; 
-                transform: translateY(-2px);
-                box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            
+            .wishlist-item {
+                display: flex;
+                background:  #373e98;
+                padding: 20px;
+                transition: all 0.2s;
+                position: relative;
+                min-height: 130px;
             }
-            .wishlist-item img {
+            
+            .wishlist-item:hover {
+                background: # #
+                373e98;
+                transform: translateX(4px);
+            }
+            
+            .rank-number {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                font-size: 18px;
+                font-weight: bold;
+                color: #8f98a0;
+                margin-right: 20px;
+            }
+            
+            .game-image-container {
+                width: 230px;
+                height: 107px;
+                border-radius: 4px;
+                overflow: hidden;
+                margin-right: 20px;
+                flex-shrink: 0;
+                position: relative;
+            }
+          
+            .game-image-container img {
                 width: 100%;
-                height: 120px;
-                border-radius: 8px;
-                margin-bottom: 10px;
+                height: 100%;
                 object-fit: cover;
+                transition: transform 0.3s;
             }
-            .game-info {
+            
+            .wishlist-item:hover .game-image-container img {
+                transform: scale(1.05);
+            }
+            
+            .game-content {
                 flex: 1;
                 display: flex;
                 flex-direction: column;
-                gap: 8px;
-                overflow: hidden;
+                justify-content: space-between;
+                min-height: 107px;
             }
-            .wishlist-item h3 { 
-                font-size: 1.1rem; 
-                margin: 0; 
-                color: #333;
-                font-weight: 600;
+            
+            .game-title {
+                font-size: 18px;
+                font-weight: 400;
+                color: white;
+                margin-bottom: 10px;
+                text-decoration: none;
+                transition: color 0.2s;
             }
-            .wishlist-item p { 
-                font-size: 0.85rem; 
-                color: #666; 
-                margin: 0;
+            
+            .game-title:hover {
+                color: #4c9aff;
+            }
+            
+            .game-description {
+                font-size: 13px;
+                color: #ecae20;
                 line-height: 1.4;
-                /* Tekst truncation voor lange beschrijvingen */
+                margin-bottom: 15px;
                 display: -webkit-box;
-                -webkit-line-clamp: 3; /* Maximaal 3 regels */
+                -webkit-line-clamp: 2;
                 -webkit-box-orient: vertical;
                 overflow: hidden;
-                text-overflow: ellipsis;
             }
-            .button-container {
-                margin-top: auto;
-                padding-top: 10px;
+
+            
+            .game-actions {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
             }
-            .wishlist-item button {
-                background-color: #ecae20; 
-                color: white; 
-                border: none;
-                padding: 8px 12px; 
-                border-radius: 6px; 
+            
+            .btn-remove {
+                background: transparent;
+                color: #ecae20;
+                border: 3px solid #3c4146;
+                padding: 8px 16px;
+                border-radius: 4px;
                 cursor: pointer;
-                transition: background-color 0.3s;
-                font-size: 0.9rem;
-                font-weight: 500;
-                width: 100%;
+                font-size: 12px;
+                transition: all 0.2s;
+                text-transform: uppercase;
             }
-            .wishlist-item button:hover { 
-                background-color: #d89e1a; 
+            
+            .btn-remove:hover {
+                background: red;
+                border-color:rgb(195, 143, 23);
+                color: #ecae20;
             }
             
             @media (max-width: 768px) {
-                .wishlist-items {
-                    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-                    gap: 15px;
-                }
                 .wishlist-item {
-                    padding: 12px;
-                    height: 260px;
+                    flex-direction: column;
+                    padding: 15px;
                 }
-                .wishlist-item img {
-                    height: 100px;
+                
+                .rank-number {
+                    display: none;
                 }
-            }
-            
-            @media (max-width: 480px) {
-                .wishlist-items {
-                    grid-template-columns: 1fr;
-                }
-                .wishlist-item {
-                    height: 240px;
+                
+                .game-image-container {
+                    width: 100%;
+                    height: 200px;
+                    margin-right: 0;
+                    margin-bottom: 15px;
                 }
             }
         `;
@@ -145,7 +214,13 @@ class WishlistPageComponent extends HTMLElement {
         const container: HTMLDivElement = document.createElement("div");
         container.className = "container";
         container.innerHTML = `
-            <h1 class="section-title">Welcome to your wishlist</h1>
+            <div class="header">
+                <div class="header-icon">🎮</div>
+                <div class="header-content">
+                    <h1>Welcome to your wishlist</h1>
+                </div>
+            </div>
+            
             <div id="wishlist-items" class="wishlist-items"></div>
         `;
 
@@ -162,17 +237,24 @@ class WishlistPageComponent extends HTMLElement {
         const wishlistItemsContainer: HTMLDivElement = this.shadowRoot.querySelector("#wishlist-items") as HTMLDivElement;
         wishlistItemsContainer.innerHTML = "";
 
-        this.wishlistItems.forEach(item => {
+        this.wishlistItems.forEach((item, index) => {
             const itemElement: HTMLDivElement = document.createElement("div");
             itemElement.className = "wishlist-item";
+
             itemElement.innerHTML = `
-                <img src="${item.image ?? ""}" alt="${item.title ?? "Game image"}" class="game-image" />
-                <div class="game-info">
-                    <h3>${item.title ?? "Untitled Game"}</h3>
-                    <p>${item.description ?? ""}</p>
+                <div class="rank-number">${index + 1}</div>
+                <div class="game-image-container">
+                    <img src="${item.image ?? ""}" alt="${item.title ?? "Game image"}" />
                 </div>
-                <div class="button-container">
-                    <button class="remove-button" data-id="${item.id}">Remove</button>
+                <div class="game-content">
+                    <h3 class="game-title">${item.title ?? "Untitled Game"}</h3>
+                                    <div class="price-tag">${item.price}</div>
+                    <div class="game-description">
+                        ${item.description ?? ""}
+                    </div>
+                    <div class="game-actions">
+                        <button class="btn-remove remove-button" data-id="${item.id}">Remove</button>
+                    </div>
                 </div>
             `;
             wishlistItemsContainer.appendChild(itemElement);

@@ -12,4 +12,5 @@ export interface GameFavoriteQueryResult {
     image?: string;
     title?: string;
     description?: string;
+    price?: number;
 }
