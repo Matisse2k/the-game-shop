@@ -67,6 +67,8 @@ router.delete("/games/favorite/:id", (req, res) => favoriteGameController.delete
 // NOTE: After this line, all endpoints will require a valid session.
 router.use(requireValidSessionMiddleware);
 
+router.delete("/usersession", (req, res) => userController.deleteUserSession(req, res));
+
 // Gets use r info
 router.get("/user", (req, res) => userController.getLoggedInUser(req, res));
 // Gets game from user

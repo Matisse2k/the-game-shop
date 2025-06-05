@@ -16,4 +16,11 @@ export class UserService implements IUserService {
 
         return LoggedInUser;
     }
+
+    public async deleteUserSession(): Promise<void> {
+        await fetch(`${VITE_API_URL}usersession`, {
+            method: "DELETE",
+            credentials: "include",
+        });
+    }
 }
