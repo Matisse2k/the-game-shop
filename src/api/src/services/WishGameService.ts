@@ -38,8 +38,8 @@ export class FavoriteGameService implements IPostGameFavoriteService {
             await this._databaseService.query(
                 connection,
                 `
-                DELETE FROM game_favorite
-                WHERE game_id = ?
+                DELETE FROM wishlist
+                WHERE id = ?
                 `,
                 id
             );
