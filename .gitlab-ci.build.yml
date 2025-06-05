@@ -16,7 +16,7 @@ build:
     script:
         - npm install
         # Build the documentation site
-        # - npm run typedoc
+        - npm run typedoc
         # Build the backend application
         - cd src/api
         - npm run test
