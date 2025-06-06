@@ -224,6 +224,7 @@ class WishlistPageComponent extends HTMLElement {
                 margin-right: 20px;
                 flex-shrink: 0;
                 position: relative;
+                cursor: pointer;
             }
           
             .game-image-container img {
@@ -252,6 +253,7 @@ class WishlistPageComponent extends HTMLElement {
                 margin-bottom: 10px;
                 text-decoration: none;
                 transition: color 0.2s;
+                cursor: pointer;
             }
             
             .game-title:hover {
@@ -369,11 +371,11 @@ class WishlistPageComponent extends HTMLElement {
 
             itemElement.innerHTML = `
                 <div class="rank-number">${index + 1}</div>
-                <div class="game-image-container">
+                <div class="game-image-container" data-game-id="${item.game_id}">
                     <img src="${item.image ?? ""}" alt="${item.title ?? "Game image"}" />
                 </div>
                 <div class="game-content">
-                    <h3 class="game-title">${item.title ?? "Untitled Game"}</h3>
+                <h3 class="game-title clickable-title" data-game_id="${item.game_id}">${item.title ?? "Untitled Game"}</h3>
                     <div class="price-tag">${item.price}</div>
                     <div class="game-description">
                         ${item.description ?? ""}
@@ -403,6 +405,26 @@ class WishlistPageComponent extends HTMLElement {
                 this.removeItemFromWishlist(id);
             });
         });
+
+        const clickableTitles: NodeListOf<HTMLElement> | undefined = this.shadowRoot?.querySelectorAll<HTMLElement>(".clickable-title");
+        clickableTitles?.forEach(title => {
+            title.addEventListener("click", event => {
+                const gameId: number = parseInt((event.currentTarget as HTMLElement).dataset.game_id || "0", 10);
+                this.navigateToGameDetails(gameId);
+            });
+        });
+
+        const clickableImages: NodeListOf<HTMLElement> | undefined = this.shadowRoot?.querySelectorAll<HTMLElement>(".game-image-container");
+        clickableImages?.forEach(imageContainer => {
+            imageContainer.addEventListener("click", event => {
+                const gameId: number = parseInt((event.currentTarget as HTMLElement).dataset.game_id || "0", 10);
+                this.navigateToGameDetails(gameId);
+            });
+        });
+    }
+
+    private navigateToGameDetails(gameId: number): void {
+        window.location.href = `/game-details.html?id=${gameId}`;
     }
 }
 
