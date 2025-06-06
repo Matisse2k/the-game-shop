@@ -1,5 +1,6 @@
 import { CartItemDetail, cartResponse } from "@shared/types";
 
+@Interface
 /**
  * Cart operations interface for backend API.
  * Requires explicit user_id for all operations.
