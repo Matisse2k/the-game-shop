@@ -1,5 +1,7 @@
 import { GameFavoriteQueryResult, IWishlistGamesService } from "@web/interfaces/IWishGamesService";
 import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
+import { LoggedInUser } from "@shared/types";
+import { UserService } from "@web/services/UserService";
 
 /**
  * Web component voor de wishlist-pagina in Steam-stijl.
@@ -7,11 +9,54 @@ import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
 class WishlistPageComponent extends HTMLElement {
     private wishlistService: IWishlistGamesService = new FavoriteGamesService();
     private wishlistItems: GameFavoriteQueryResult[] = [];
+    private userService: UserService = new UserService();
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
         this.render();
-        void this.loadWishlistItems();
+        void this.checkAuthenticationAndLoadWishlist();
+    }
+
+    private async checkAuthenticationAndLoadWishlist(): Promise<void> {
+        try {
+            const userInfo: LoggedInUser | undefined = await this.userService.getUser();
+
+            if (!userInfo) {
+                this.renderLoginRequired();
+                return;
+            }
+
+            // Gebruiker is ingelogd, laad wishlist items
+            await this.loadWishlistItems();
+        }
+        catch (error) {
+            console.error("Error checking authentication:", error);
+            this.renderLoginRequired();
+        }
+    }
+
+    private renderLoginRequired(): void {
+        if (!this.shadowRoot) return;
+
+        const container: Element | null = this.shadowRoot.querySelector(".container");
+        if (container) {
+            container.innerHTML = `
+                <div class="header">
+                    <div class="header-icon">🎮</div>
+                    <div class="header-content">
+                        <h1>Wishlist</h1>
+                    </div>
+                </div>
+                
+                <div class="login-required">
+                    <div class="login-message">
+                        <div class="login-icon">🔒</div>
+                        <h2>Inloggen vereist</h2>
+                        <p>Je moet ingelogd zijn om je wishlist te kunnen bekijken.</p>
+                    </div>
+                </div>
+            `;
+        }
     }
 
     private async loadWishlistItems(): Promise<void> {
@@ -35,7 +80,7 @@ class WishlistPageComponent extends HTMLElement {
             }
 
             element.style {
-            background: #000000;
+                background: #000000;
             }
 
             body {
@@ -78,19 +123,77 @@ class WishlistPageComponent extends HTMLElement {
                 color: white;
                 margin-bottom: 5px;
             }
+
+            /* Login required styles */
+            .login-required {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 60vh;
+            }
+
+            .login-message {
+                text-align: center;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 12px;
+                padding: 40px;
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                max-width: 400px;
+                width: 100%;
+            }
+
+            .login-icon {
+                font-size: 3rem;
+                margin-bottom: 20px;
+            }
+
+            .login-message h2 {
+                color: white;
+                font-size: 1.8rem;
+                margin-bottom: 15px;
+                font-weight: 400;
+            }
+
+            .login-message p {
+                color: #c6d4df;
+                font-size: 1.1rem;
+                margin-bottom: 30px;
+                line-height: 1.5;
+            }
+
+            .login-button {
+                background: linear-gradient(135deg, #ecae20 0%, #d9a01c 100%);
+                color: #373e98;
+                border: none;
+                padding: 12px 30px;
+                border-radius: 25px;
+                font-size: 1rem;
+                font-weight: bold;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .login-button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(236, 174, 32, 0.3);
+                background: linear-gradient(135deg, #d9a01c 0%, #c4921a 100%);
+            }
             
             .wishlist-items {
                 display: flex;
                 flex-direction: column;
                 gap: 1px;
-                background:  #373e98;
+                background: #373e98;
                 border-radius: 4px;
                 overflow: hidden;
             }
             
             .wishlist-item {
                 display: flex;
-                background:  #373e98;
+                background: #373e98;
                 padding: 20px;
                 transition: all 0.2s;
                 position: relative;
@@ -98,8 +201,7 @@ class WishlistPageComponent extends HTMLElement {
             }
             
             .wishlist-item:hover {
-                background: # #
-                373e98;
+                background: #373e98;
                 transform: translateX(4px);
             }
             
@@ -167,7 +269,6 @@ class WishlistPageComponent extends HTMLElement {
                 overflow: hidden;
             }
 
-            
             .game-actions {
                 display: flex;
                 align-items: center;
@@ -188,7 +289,7 @@ class WishlistPageComponent extends HTMLElement {
             
             .btn-remove:hover {
                 background: red;
-                border-color:rgb(195, 143, 23);
+                border-color: rgb(195, 143, 23);
                 color: #ecae20;
             }
             
@@ -207,6 +308,19 @@ class WishlistPageComponent extends HTMLElement {
                     height: 200px;
                     margin-right: 0;
                     margin-bottom: 15px;
+                }
+
+                .login-message {
+                    padding: 30px 20px;
+                    margin: 0 20px;
+                }
+
+                .login-message h2 {
+                    font-size: 1.5rem;
+                }
+
+                .login-message p {
+                    font-size: 1rem;
                 }
             }
         `;
@@ -229,13 +343,25 @@ class WishlistPageComponent extends HTMLElement {
 
         this.shadowRoot?.appendChild(styleElement);
         this.shadowRoot?.appendChild(container);
-        this.renderWishlistItems();
     }
 
     private renderWishlistItems(): void {
-        if (!this.shadowRoot) return;
-        const wishlistItemsContainer: HTMLDivElement = this.shadowRoot.querySelector("#wishlist-items") as HTMLDivElement;
+        const wishlistItemsContainer: HTMLDivElement = this.shadowRoot!.querySelector("#wishlist-items") as HTMLDivElement;
+
         wishlistItemsContainer.innerHTML = "";
+
+        if (this.wishlistItems.length === 0) {
+            wishlistItemsContainer.innerHTML = `
+                <div class="empty-wishlist">
+                    <div style="text-align: center; padding: 60px 20px; color: #c6d4df;">
+                        <div style="font-size: 3rem; margin-bottom: 20px;">💝</div>
+                        <h2 style="color: white; margin-bottom: 15px;">Je wishlist is leeg</h2>
+                        <p>Voeg games toe aan je wishlist om ze hier te zien.</p>
+                    </div>
+                </div>
+            `;
+            return;
+        }
 
         this.wishlistItems.forEach((item, index) => {
             const itemElement: HTMLDivElement = document.createElement("div");
@@ -248,7 +374,7 @@ class WishlistPageComponent extends HTMLElement {
                 </div>
                 <div class="game-content">
                     <h3 class="game-title">${item.title ?? "Untitled Game"}</h3>
-                                    <div class="price-tag">${item.price}</div>
+                    <div class="price-tag">${item.price}</div>
                     <div class="game-description">
                         ${item.description ?? ""}
                     </div>
