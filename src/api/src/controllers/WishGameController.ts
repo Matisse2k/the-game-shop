@@ -1,3 +1,4 @@
+import { GameFavoriteQueryResult } from "@api/interfaces/IPostGamesWishService";
 import { FavoriteGameService } from "@api/services/WishGameService";
 import { Request, Response } from "express";
 
@@ -38,7 +39,7 @@ export class FavoriteGameController {
         }
         try {
             // Verander deze regel:
-            const favoriteGames = await this._favoriteGameService.getFavoritesByUser(userId);
+            const favoriteGames: GameFavoriteQueryResult[] = await this._favoriteGameService.getFavoritesByUser(userId);
             console.log(favoriteGames);
             res.status(200).json(favoriteGames);
         }
