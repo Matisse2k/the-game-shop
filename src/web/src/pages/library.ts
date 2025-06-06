@@ -127,7 +127,7 @@ export class LibraryPage extends HTMLElement {
 
         this.shadowRoot.append(...elements);
 
-        // ✅ Listen for event
+        // Listen for event
         const gameListComponent: Element | null = this.shadowRoot.querySelector("gamelist-component");
 
         gameListComponent?.addEventListener("game-selected", (e: Event) => {
