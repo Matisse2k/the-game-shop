@@ -3,11 +3,6 @@ export abstract class IGetGameService {
     public abstract getGameImageById(id: number): Promise<GameImage>;
     public abstract getAllGames(): Promise<Game[]>;
     public abstract getGameById(id: number): Promise<Game>;
-    public abstract getGameByTitle(title: string): Promise<Game>;
-    public abstract getGameByGenre(genre: string): Promise<Game[]>;
-    public abstract getGameByPrice(price: number): Promise<Game[]>;
-    public abstract getGameByDescription(description: string): Promise<Game[]>;
-    public abstract getGameByImage(image: string): Promise<Game[]>;
 }
 
 export interface GameImage {

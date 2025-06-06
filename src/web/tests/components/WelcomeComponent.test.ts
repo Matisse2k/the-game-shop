@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 describe("WelcomeComponent", () => {
-    test("should render 4 buttons", () => {
+    test("should render 5 buttons", () => {
         // Arrange
         const component: WelcomeComponent = new WelcomeComponent();
         document.body.append(component);
@@ -22,7 +22,7 @@ describe("WelcomeComponent", () => {
         const result1: HTMLElement[] = deepQuerySelectorAll(document, "button");
 
         // Act / Assert
-        expect(result1.length).toEqual(4);
+        expect(result1.length).toEqual(5);
     });
 
     test("public text button should change result and trigger event", async () => {

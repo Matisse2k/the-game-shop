@@ -1,4 +1,4 @@
-import { IPostGameFavoriteService } from "@api/interfaces/IPostGamesFavoriteService";
+import { IFavoriteGameService } from "@api/interfaces/IPostGamesWishService";
 import { PoolConnection } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
 
@@ -9,7 +9,7 @@ type GameFavoriteQueryResult = {
     favorite: boolean;
 };
 
-export class FavoriteGameService implements IPostGameFavoriteService {
+export class FavoriteGameService implements IFavoriteGameService {
     private readonly _databaseService: DatabaseService = new DatabaseService();
 
     public async postGameFavorite(id: number, userId: number): Promise<void> {
@@ -41,7 +41,7 @@ export class FavoriteGameService implements IPostGameFavoriteService {
                 DELETE FROM game_favorite
                 WHERE game_id = ?
                 `,
-                [id]
+                id
             );
         }
         catch (e: unknown) {
@@ -55,14 +55,15 @@ export class FavoriteGameService implements IPostGameFavoriteService {
     public async getFavoritesByUser(userId: number): Promise<GameFavoriteQueryResult[]> {
         const connection: PoolConnection = await this._databaseService.openConnection();
         try {
-            const [results] = await this._databaseService.query<[GameFavoriteQueryResult[], any]>(
+            const results: GameFavoriteQueryResult[] = await this._databaseService.query<GameFavoriteQueryResult[]>(
                 connection,
                 `
-                SELECT id, user_id, game_id, favorite
-                FROM game_favorite
+                SELECT wishlist.id, wishlist.user_id, game.image, game.title, game.description, wishlist.wishlist
+                FROM wishlist
+                JOIN game ON wishlist.game_id = game.id
                 WHERE user_id = ?
                 `,
-                [userId]
+                userId
             );
             return results;
         }

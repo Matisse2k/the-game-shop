@@ -441,7 +441,7 @@ export class NavigationComponent extends HTMLElement {
           <li><a href="/library"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
           <li><a href="#"><img src="assets/images/recentlyplayed.png" alt="Recently Played" class="menu-icon"><span class="menu-text">Recently Played</span></a></li>
           <li><a href="#"><img src="assets/images/favourite.png" alt="Favorites" class="menu-icon"><span class="menu-text">Favorites</span></a></li>
-          <li><a href="#"><img src="assets/images/wishlist.png" alt="Wishlist" class="menu-icon"><span class="menu-text">Wishlist</span></a></li>
+          <li><a href="wishlist.html"><img src="assets/images/wishlist.png" alt="Wishlist" class="menu-icon"><span class="menu-text">Wishlist</span></a></li>
           <li><a href="#"><img src="assets/images/pointshop.png" alt="Point Shop" class="menu-icon"><span class="menu-text">Point Shop</span></a></li>
         </ul>
 
@@ -498,7 +498,7 @@ export class NavigationComponent extends HTMLElement {
 
         // Logout button event
         this.logoutBtn?.addEventListener("click", () => {
-            this.logout();
+            void this.logout();
         });
 
         // NIEUW: Cart button event
@@ -558,6 +558,10 @@ export class NavigationComponent extends HTMLElement {
                         this.navLinks?.classList.remove("active");
                     });
                 }
+                else {
+                    // Delete the session cookie
+                    document.cookie = "session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                }
             }
             catch (error) {
                 console.error("Error fetching user info:", error);
@@ -576,8 +580,9 @@ export class NavigationComponent extends HTMLElement {
         `;
     }
 
-    private logout(): void {
-        // Delete the session cookie
+    private async logout(): Promise<void> {
+        // Delete the session
+        await this._userService.deleteUserSession();
         document.cookie = "session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 
         // Refresh the page

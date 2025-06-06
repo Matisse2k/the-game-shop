@@ -1,3 +1,4 @@
+import { GameFavoriteQueryResult } from "@api/interfaces/IPostGamesWishService";
 import { FavoriteGameService } from "@api/services/WishGameService";
 import { Request, Response } from "express";
 
@@ -31,12 +32,15 @@ export class FavoriteGameController {
 
     public async getFavoriteGames(req: Request, res: Response): Promise<void> {
         const userId: number | undefined = req.userId;
+
         if (userId === undefined) {
             res.status(401).json({ error: "User not authenticated" });
             return;
         }
-        try { // Verkrijg de lijst van favoriete games via de service
-            const favoriteGames = await this._favoriteGameService.getFavoriteGames(userId);
+        try {
+            // Verander deze regel:
+            const favoriteGames: GameFavoriteQueryResult[] = await this._favoriteGameService.getFavoritesByUser(userId);
+            console.log(favoriteGames);
             res.status(200).json(favoriteGames);
         }
         catch (e) {
