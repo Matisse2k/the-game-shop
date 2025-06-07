@@ -19,9 +19,13 @@ export async function sessionMiddleware(req: Request, _res: Response, next: Next
 
     req.sessionId = sessionIdHeader || sessionIdCookie;
 
+    console.log("Session ID: ", req.sessionId);
+
     const userId: number | undefined = await sessionService.getUserIdBySession(req.sessionId);
 
     req.userId = userId;
+
+    console.log("User ID: ", req.userId);
 
     next();
 }

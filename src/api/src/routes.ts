@@ -11,6 +11,7 @@ import { ContactFormController } from "./controllers/ContactFormController";
 import { LibraryController } from "./controllers/LibraryController";
 // import { LoginController } from "./controllers/LoginController";
 // import { UserController } from "./controllers/UserController";
+import { CartController } from "./controllers/CartController";
 import { ImportPriceController } from "./controllers/ImportPriceController";
 
 // Create a router
@@ -29,6 +30,7 @@ const loginController: LoginController = new LoginController();
 const userController: UserController = new UserController();
 const libraryController: LibraryController = new LibraryController();
 const favoriteGameController: FavoriteGameController = new FavoriteGameController();
+const cartController: CartController = new CartController();
 const importPriceController: ImportPriceController = new ImportPriceController();
 
 // Import prices
@@ -57,7 +59,6 @@ router.get("/games/:id", (req, res) => new ProductController().getGameById(req, 
 router.get("/game/:id", (req, res) => new LibraryController().getGameById(req, res));
 router.post("/contact", (req, res) => contactFormController.createContactForm(req, res));
 
-
 // NOTE: After this line, a ll endpoints will require a valid session.
 router.post("/games/wishlist/:id", (req, res) => favoriteGameController.addFavorite(req, res));
 router.delete("/games/wishlist/:id", (req, res) => favoriteGameController.deleteFavorite(req, res));
@@ -81,11 +82,14 @@ router.get("/products", (_req, _res) => {
 router.get("/products/:id", (_req, _res) => {
     throw new Error("    rn a specific product");
 });
+// adds a product to the cart
+router.post("/cart", (req, res) => cartController.addToCart(req, res));
 
 router.post("/cart/add", (_req, _res) => {
     throw new Error("Add    roduct to the cart");
 });
+// gets all products in the cart
+router.get("/get/cart/", (req, res) => cartController.getCart(req, res));
 
-router.get("/cart", (_req, _res) => {
-    throw new Error("Return a list of products in the cart and the total price");
-});
+// Deletes a product from the cart
+router.delete("/cart/:id", (req, res) => cartController.removeFromCart(req, res));

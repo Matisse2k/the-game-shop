@@ -65,3 +65,25 @@ export type ownedGame = {
 export type ownedGameList = {
     games: ownedGame[];
 };
+
+export type Cart = {
+    game_id: number;
+};
+
+export type cartResponse = {
+    success: boolean;
+    message?: string;
+};
+
+export type CartItemDetail = {
+    id: number;
+    title: string;
+    image: string;
+    price: number;
+};
+
+export type GetCartResponse = {
+    success: boolean;
+    items: CartItemDetail[];
+    total: number; // Voeg total toe als verplicht veld
+};

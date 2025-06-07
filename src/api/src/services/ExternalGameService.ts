@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/typedef */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 export type ExternalGameApiResponse = {
     SKU: string;
     Title: string;

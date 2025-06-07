@@ -1,4 +1,4 @@
-import { IPostGameFavoriteService } from "@api/interfaces/IPostGamesFavoriteService";
+import { IFavoriteGameService } from "@api/interfaces/IPostGamesWishService";
 import { PoolConnection } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
 
@@ -9,7 +9,7 @@ type GameFavoriteQueryResult = {
     favorite: boolean;
 };
 
-export class FavoriteGameService implements IPostGameFavoriteService {
+export class FavoriteGameService implements IFavoriteGameService {
     private readonly _databaseService: DatabaseService = new DatabaseService();
 
     public async postGameFavorite(id: number, userId: number): Promise<void> {

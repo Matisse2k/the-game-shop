@@ -207,6 +207,37 @@ const styles: string = css`
   text-decoration: none;
 }
 
+/* NIEUWE CART BUTTON STYLING */
+.cart-button {
+  background: #ecae20 !important;
+  color: #373e98 !important;
+  border: none;
+  border-radius: 50%;
+  padding: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  transition: all 0.3s ease;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(236, 174, 32, 0.4);
+  margin-right: 10px;
+}
+
+.cart-button:hover {
+  background: white !important;
+  color: #373e98 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(236, 174, 32, 0.5);
+}
+
+.cart-button:active {
+  transform: translateY(0px);
+  box-shadow: 0 2px 8px rgba(236, 174, 32, 0.4);
+}
+
 .user-profile {
   display: flex;
   align-items: center;
@@ -333,6 +364,12 @@ const styles: string = css`
     font-size: 14px;
   }
 
+  .cart-button {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+  }
+
   .nav-links {
     width: 220px;
   }
@@ -350,6 +387,13 @@ const styles: string = css`
   .right-section button {
     padding: 7px 14px;
     font-size: 13px;
+  }
+
+  .cart-button {
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+    margin-right: 5px;
   }
   
   .user-profile p {
@@ -369,6 +413,7 @@ export class NavigationComponent extends HTMLElement {
     private navLinks: HTMLElement | null = null;
     private userDropdown: HTMLElement | null = null;
     private logoutBtn: HTMLElement | null = null;
+    private cartButton: HTMLElement | null = null; // NIEUW
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -440,6 +485,7 @@ export class NavigationComponent extends HTMLElement {
         this.navLinks = this.shadowRoot.getElementById("navLinks");
         this.userDropdown = this.shadowRoot.getElementById("userDropdown");
         this.logoutBtn = this.shadowRoot.getElementById("logoutBtn");
+        this.cartButton = this.shadowRoot.getElementById("cartButton"); // NIEUW
     }
 
     private setupEventListeners(): void {
@@ -453,6 +499,11 @@ export class NavigationComponent extends HTMLElement {
         // Logout button event
         this.logoutBtn?.addEventListener("click", () => {
             void this.logout();
+        });
+
+        // NIEUW: Cart button event
+        this.cartButton?.addEventListener("click", () => {
+            window.location.href = "/cart.html"; // Of jouw cart route
         });
 
         // Close nav menu when clicking outside
@@ -487,11 +538,18 @@ export class NavigationComponent extends HTMLElement {
 
                 if (userInfo) {
                     profileSection.innerHTML = `
+                        <button class="cart-button" id="cartButton" title="View Cart">🛒</button>
                         <div class="user-profile" id="userProfileBtn">
                             <p>${userInfo.username}</p>
                             <img class="user-icon" src="assets/images/default-user.png">
                         </div>
                     `;
+
+                    // NIEUW: Initialize cart button after innerHTML update
+                    this.cartButton = this.shadowRoot.getElementById("cartButton");
+                    this.cartButton?.addEventListener("click", () => {
+                        window.location.href = "/cart.html"; // Of jouw cart route
+                    });
 
                     const userProfileBtn: HTMLElement | null = this.shadowRoot.getElementById("userProfileBtn");
                     userProfileBtn?.addEventListener("click", e => {
