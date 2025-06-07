@@ -417,7 +417,7 @@ class WishlistPageComponent extends HTMLElement {
         const clickableImages: NodeListOf<HTMLElement> | undefined = this.shadowRoot?.querySelectorAll<HTMLElement>(".game-image-container");
         clickableImages?.forEach(imageContainer => {
             imageContainer.addEventListener("click", event => {
-                const gameId: number = parseInt((event.currentTarget as HTMLElement).dataset.game_id || "0", 10);
+                const gameId: number = parseInt((event.currentTarget as HTMLElement).dataset.gameId || "0", 10);
                 this.navigateToGameDetails(gameId);
             });
         });
