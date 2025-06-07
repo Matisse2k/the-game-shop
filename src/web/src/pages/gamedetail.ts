@@ -1,11 +1,15 @@
+import { cartResponse } from "@shared/types";
 import { Game } from "@web/interfaces/IGetGameService";
 import { GetGameService } from "@web/services/GetGameService";
 import { FavoriteGamesService } from "@web/services/WishlistsGamesService";
 import { LoggedInUser } from "@shared/types";
 import { UserService } from "@web/services/UserService";
+import { ICartService } from "@web/interfaces/ICartService";
+import { CartService } from "@web/services/CartService";
 
 class GameDetailsPageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
+    private _cartService: ICartService = new CartService();
     private game: Game | null = null;
     private isInWishlist: boolean = false;
     private gameId: number = this.getGameIdFromUrl()!;
@@ -46,9 +50,11 @@ class GameDetailsPageComponent extends HTMLElement {
         // Add event listeners for the wishlist and favourite buttons
         const wishlistBtn: Element | null | undefined = this.shadowRoot?.querySelector("#wishlist-btn");
         const favouriteBtn: Element | null | undefined = this.shadowRoot?.querySelector("#add-btn");
+        const buyButton: Element | null | undefined = this.shadowRoot?.querySelector(".primary-button");
 
         wishlistBtn?.addEventListener("click", () => this.toggleWishlist());
         favouriteBtn?.addEventListener("click", () => this.toggleFavourite());
+        buyButton?.addEventListener("click", () => this.addToCart());
     }
 
     private toggleFavourite(): void {
@@ -77,7 +83,7 @@ class GameDetailsPageComponent extends HTMLElement {
         }, 3000);
     }
 
-    private async toggleWishlist(): Promise<void> {
+private async toggleWishlist(): Promise<void> {
         const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
         try {
             const userInfo: LoggedInUser | undefined = await new UserService().getUser();
@@ -111,12 +117,88 @@ class GameDetailsPageComponent extends HTMLElement {
         }
     }
 
-    // private addToCart(): void {
-    //     const buyButton: HTMLElement = this.shadowRoot?.querySelector(".primary-button") as HTMLElement;
-    //     buyButton.textContent = "Added to Cart!";
-    //     console.log(`Added game ${this.game?.id} to cart`);
-    //     alert("Product added!");
-    // }
+
+    private async addToCart(): Promise<void> {
+        const buyButton: HTMLButtonElement = this.shadowRoot?.querySelector(".primary-button") as HTMLButtonElement;
+        const gameId: number | null = this.getGameIdFromUrl();
+
+        if (!gameId) {
+            console.error("No game ID available for adding to cart");
+            return;
+        }
+
+        try {
+            // Disable button during request
+            buyButton.disabled = true;
+            buyButton.textContent = "Adding...";
+
+            console.log("Adding game to cart, gameId:", gameId);
+            const cartResponse: cartResponse = await this._cartService.addToCart(gameId);
+
+            if (cartResponse.success) {
+                console.log("Added to cart successfully");
+                buyButton.textContent = "Added to Cart!";
+                buyButton.style.backgroundColor = "#28a745";
+
+                // Optional: Show success message
+                this.showSuccessMessage("Product added to cart!");
+
+                // Reset button after 3 seconds
+                setTimeout(() => {
+                    buyButton.textContent = "Buy Now";
+                    buyButton.style.backgroundColor = "#ecae20";
+                    buyButton.disabled = false;
+                }, 3000);
+            }
+            else {
+                console.error("Failed to add to cart");
+                console.error(cartResponse.message);
+                buyButton.textContent = "Error - Try Again";
+                buyButton.disabled = false;
+
+                // Reset button after 2 seconds
+                setTimeout(() => {
+                    buyButton.textContent = "Buy Now";
+                }, 2000);
+            }
+        }
+        catch (error) {
+            console.error("Error adding to cart:", error);
+            buyButton.textContent = "Error - Try Again";
+            buyButton.disabled = false;
+
+            // Reset button after 2 seconds
+            setTimeout(() => {
+                buyButton.textContent = "Buy Now";
+            }, 2000);
+        }
+    }
+
+    private showSuccessMessage(message: string): void {
+        // Create a temporary success message
+        const successDiv: HTMLDivElement = document.createElement("div");
+        successDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #28a745;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        `;
+        successDiv.textContent = message;
+
+        document.body.appendChild(successDiv);
+
+        // Remove message after 3 seconds
+        setTimeout(() => {
+            successDiv.remove();
+        }, 3000);
+    }
 
     private renderError(message: string): void {
         const style: string = `
@@ -378,7 +460,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 box-shadow: 0 4px 10px rgba(236, 174, 32, 0.3);
             }
             
-            .primary-button:hover {
+            .primary-button:hover:not(:disabled) {
                 background-color: #d9a01c;
                 transform: translateY(-3px);
                 box-shadow: 0 6px 15px rgba(236, 174, 32, 0.4);
@@ -387,6 +469,12 @@ class GameDetailsPageComponent extends HTMLElement {
             .wishlist-icon {
                 width: 24px;
                 height: 24px;
+            }
+            
+            .primary-button:disabled {
+                opacity: 0.7;
+                cursor: not-allowed;
+                transform: none;
             }
             
             @media (max-width: 900px) {

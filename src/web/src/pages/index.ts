@@ -3,6 +3,8 @@ import "@web/components/WelcomeComponent";
 import "@web/components/HomePageComponent";
 
 import { WebshopEvent } from "@web/enums/WebshopEvent";
+import "@web/pages/cart.ts";
+import "@web/components/CartComponent.ts";
 
 import { html } from "@web/helpers/webComponents";
 import { WebshopEventService } from "@web/services/WebshopEventService";
@@ -28,7 +30,7 @@ export class IndexPageComponent extends HTMLElement {
 
         const element: HTMLElement = html`
             <div>
-                <home-page></home-page>
+               <home-page></home-page>
             </div>
         `;
 
