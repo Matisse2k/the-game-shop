@@ -2,6 +2,7 @@ import { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
 import { IRegisterService } from "@api/interfaces/IRegisterService";
 import { LoggedInUser, User } from "@shared/types";
+import { hash } from "bcrypt-ts";
 
 export class RegisterService implements IRegisterService {
     private readonly _databaseService: DatabaseService = new DatabaseService();
@@ -16,15 +17,19 @@ export class RegisterService implements IRegisterService {
                 return;
             }
             else {
+                // Hash the password using bcrypt (10 salt rounds)
+                const hashedPassword: string = await hash(User.password, 10);
+
+                // Add new user to database
                 const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
                     connection,
                     `
                     INSERT INTO user (username, email, password)
-                    VALUES (?, ?, SHA2(?, 256))
+                    VALUES (?, ?, ?)
                     `,
                     User.username,
                     User.email,
-                    User.password
+                    hashedPassword
                 );
 
                 return result.affectedRows > 0 ? User : undefined;
@@ -54,6 +59,9 @@ export class RegisterService implements IRegisterService {
                 email
             );
 
+            if (!result[0]) {
+                return undefined;
+            }
             return result[0];
         }
         catch (e: unknown) {

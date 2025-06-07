@@ -83,7 +83,7 @@ class GameDetailsPageComponent extends HTMLElement {
         }, 3000);
     }
 
-private async toggleWishlist(): Promise<void> {
+    private async toggleWishlist(): Promise<void> {
         const wishlistBtn: HTMLElement = this.shadowRoot?.querySelector("#wishlist-btn") as HTMLElement;
         try {
             const userInfo: LoggedInUser | undefined = await new UserService().getUser();
@@ -116,7 +116,6 @@ private async toggleWishlist(): Promise<void> {
             }
         }
     }
-
 
     private async addToCart(): Promise<void> {
         const buyButton: HTMLButtonElement = this.shadowRoot?.querySelector(".primary-button") as HTMLButtonElement;
