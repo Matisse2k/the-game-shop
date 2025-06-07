@@ -59,6 +59,4 @@ export class GetGameService implements IGetGameService {
 
         return game;
     }
-
-
 }
