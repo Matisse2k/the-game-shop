@@ -36,7 +36,9 @@
         "bcrypt": "^6.0.0",
         "bcrypt-ts": "^7.1.0",
         "cookie-parser": "^1.4.7",
+        "crypto": "^1.0.1",
         "express-session": "^1.18.1",
-        "nodemailer": "^7.0.3"
+        "nodemailer": "^7.0.3",
+        "uuid": "^11.1.0"
     }
 }
