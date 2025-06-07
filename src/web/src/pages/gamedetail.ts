@@ -111,13 +111,6 @@ class GameDetailsPageComponent extends HTMLElement {
         }
     }
 
-    // private addToCart(): void {
-    //     const buyButton: HTMLElement = this.shadowRoot?.querySelector(".primary-button") as HTMLElement;
-    //     buyButton.textContent = "Added to Cart!";
-    //     console.log(`Added game ${this.game?.id} to cart`);
-    //     alert("Product added!");
-    // }
-
     private renderError(message: string): void {
         const style: string = `
             * {

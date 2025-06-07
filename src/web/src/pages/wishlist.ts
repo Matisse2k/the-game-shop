@@ -321,6 +321,11 @@ class WishlistPageComponent extends HTMLElement {
                     font-size: 1.5rem;
                 }
 
+            //     .wishlist-icon {
+            //     width: 10px;
+            //     height: 24px;
+            // }
+
                 .login-message p {
                     font-size: 1rem;
                 }
@@ -356,7 +361,9 @@ class WishlistPageComponent extends HTMLElement {
             wishlistItemsContainer.innerHTML = `
                 <div class="empty-wishlist">
                     <div style="text-align: center; padding: 60px 20px; color: #c6d4df;">
-                        <div style="font-size: 3rem; margin-bottom: 20px;">💝</div>
+                        <div style="font-size: 3rem; margin-bottom: 20px;">
+                            <img src="assets/images/wishlist.png" alt="Wishlist" class="wishlist-icon" style="width: 10rem; height: 10rem;">
+                        </div>
                         <h2 style="color: white; margin-bottom: 15px;">Je wishlist is leeg</h2>
                         <p>Voeg games toe aan je wishlist om ze hier te zien.</p>
                     </div>
