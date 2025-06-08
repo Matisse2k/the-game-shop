@@ -56,7 +56,6 @@ router.get("/games/images/:id", (req, res) => new ProductController().getGameIma
 
 router.get("/games", (req, res) => new ProductController().getAllGames(req, res));
 router.get("/games/:id", (req, res) => new ProductController().getGameById(req, res));
-router.get("/game/:id", (req, res) => new LibraryController().getGameById(req, res));
 router.post("/contact", (req, res) => contactFormController.createContactForm(req, res));
 
 // NOTE: After this line, a ll endpoints will require a valid session.
@@ -69,8 +68,15 @@ router.delete("/usersession", (req, res) => userController.deleteUserSession(req
 
 // Gets use r info
 router.get("/user", (req, res) => userController.getLoggedInUser(req, res));
+
 // Gets game from user
 router.get("/usergame", (req, res) => libraryController.getOwnedGamesByUser(req, res));
+router.get("/usergame/favorite", (req, res) => libraryController.getFavoritedGamesByUser(req, res));
+router.get("/game/:id", (req, res) => new LibraryController().getGameById(req, res));
+
+// Add/Remove game from favorites
+router.get("/addfavorite/:id", (req, res) => libraryController.addGameFavorite(req, res));
+router.get("/deletefavorite/:id", (req, res) => libraryController.removeGameFavorite(req, res));
 
 router.get("/secret", (req, res) => welcomeController.getSecret(req, res));
 

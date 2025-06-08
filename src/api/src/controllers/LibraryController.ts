@@ -6,16 +6,56 @@ export class LibraryController {
     private readonly _LibraryService: ILibraryService = new LibraryService();
 
     public async getOwnedGamesByUser(req: Request, res: Response): Promise<boolean | undefined> {
+        if (!req.userId) {
+            res.status(400).json({ error: "Invalid user ID" });
+            return false;
+        }
+
         const games: ownedGame[] | undefined = await this._LibraryService.getOwnedGamesByUser(
             req.userId
         );
 
         if (!games) {
+            res.status(404).json({ error: "Games not found" });
             return false;
         }
+
+        if (games instanceof Error) {
+            res.status(500).json({ error: games.message });
+            return false;
+        }
+
         res.json({
             games,
         });
+
+        return true;
+    }
+
+    public async getFavoritedGamesByUser(req: Request, res: Response): Promise<boolean | undefined> {
+        if (!req.userId) {
+            res.status(400).json({ error: "Invalid user ID" });
+            return false;
+        }
+
+        const games: ownedGame[] | undefined = await this._LibraryService.getFavoritedGamesByUser(
+            req.userId
+        );
+
+        if (!games) {
+            res.status(404).json({ error: "Games not found" });
+            return false;
+        }
+
+        if (games instanceof Error) {
+            res.status(500).json({ error: games.message });
+            return false;
+        }
+
+        res.json({
+            games,
+        });
+
         return true;
     }
 
@@ -41,6 +81,54 @@ export class LibraryController {
         res.json({
             game: game,
         });
+
+        return true;
+    }
+
+    public async addGameFavorite(req: Request, res: Response): Promise<boolean | undefined> {
+        const game_id: number = parseInt(req.params.id);
+        const user_id: number | undefined = req.userId;
+
+        if (!user_id) {
+            res.status(400).json({ error: "Invalid user ID" });
+            return false;
+        }
+
+        if (isNaN(game_id)) {
+            res.status(400).json({ error: "Invalid game ID" });
+            return false;
+        }
+
+        const addedGame: boolean | undefined = await this._LibraryService.addGameFavorite(game_id, user_id);
+
+        if (!addedGame) {
+            res.status(404).json({ error: "Adding game to favorites failed" });
+            return false;
+        }
+
+        return true;
+    }
+
+    public async removeGameFavorite(req: Request, res: Response): Promise<boolean | undefined> {
+        const game_id: number = parseInt(req.params.id);
+        const user_id: number | undefined = req.userId;
+
+        if (!user_id) {
+            res.status(400).json({ error: "Invalid user ID" });
+            return false;
+        }
+
+        if (isNaN(game_id)) {
+            res.status(400).json({ error: "Invalid game ID" });
+            return false;
+        }
+
+        const addedGame: boolean | undefined = await this._LibraryService.deleteGameFavorite(game_id, user_id);
+
+        if (!addedGame) {
+            res.status(404).json({ error: "Removing game to favorites failed" });
+            return false;
+        }
 
         return true;
     }
