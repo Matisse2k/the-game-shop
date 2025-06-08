@@ -63,7 +63,7 @@ export class LoggedOutComponent extends HTMLElement {
         if (!this.shadowRoot) return;
 
         setTimeout(() => {
-            window.location.href = "/login";
+            window.location.href = "login.html";
         }, 10000); // Redirect after 10 seconds
 
         this.render();
@@ -79,7 +79,7 @@ export class LoggedOutComponent extends HTMLElement {
                 <div class="box">
                     <h2>You’ve been logged out</h2>
                     <p>Please log in again to access this page.</p>
-                    <a href="/login" class="button">Go to Login</a>
+                    <a href="login.html" class="button">Go to Login</a>
                 </div>
             </main>
         </div>

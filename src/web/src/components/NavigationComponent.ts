@@ -438,7 +438,7 @@ export class NavigationComponent extends HTMLElement {
 
         <ul class="nav-links" id="navLinks">
           <li><a href="games.html"><img src="assets/images/allgames.png" alt="All Games" class="menu-icon"><span class="menu-text">All Games</span></a></li>
-          <li><a href="/library"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
+          <li><a href="library.html"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
           <li><a href="#"><img src="assets/images/recentlyplayed.png" alt="Recently Played" class="menu-icon"><span class="menu-text">Recently Played</span></a></li>
           <li><a href="#"><img src="assets/images/favourite.png" alt="Favorites" class="menu-icon"><span class="menu-text">Favorites</span></a></li>
           <li><a href="wishlist.html"><img src="assets/images/wishlist.png" alt="Wishlist" class="menu-icon"><span class="menu-text">Wishlist</span></a></li>
@@ -548,7 +548,7 @@ export class NavigationComponent extends HTMLElement {
                     // NIEUW: Initialize cart button after innerHTML update
                     this.cartButton = this.shadowRoot.getElementById("cartButton");
                     this.cartButton?.addEventListener("click", () => {
-                        window.location.href = "/cart.html"; // Of jouw cart route
+                        window.location.href = "cart.html"; // Of jouw cart route
                     });
 
                     const userProfileBtn: HTMLElement | null = this.shadowRoot.getElementById("userProfileBtn");
@@ -575,8 +575,8 @@ export class NavigationComponent extends HTMLElement {
 
     private showLoginButtons(container: HTMLElement): void {
         container.innerHTML = `
-            <a href="/login"><button>Login</button></a>
-            <a href="/register"><button>Register</button></a>
+            <a href="login.html"><button>Login</button></a>
+            <a href="register.html"><button>Register</button></a>
         `;
     }
 
