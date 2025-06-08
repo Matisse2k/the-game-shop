@@ -38,8 +38,8 @@ export class FavoriteGameService implements IFavoriteGameService {
             await this._databaseService.query(
                 connection,
                 `
-                DELETE FROM game_favorite
-                WHERE game_id = ?
+                DELETE FROM wishlist
+                WHERE id = ?
                 `,
                 id
             );
@@ -58,7 +58,7 @@ export class FavoriteGameService implements IFavoriteGameService {
             const results: GameFavoriteQueryResult[] = await this._databaseService.query<GameFavoriteQueryResult[]>(
                 connection,
                 `
-                SELECT wishlist.id, wishlist.user_id, game.image, game.title, game.description, wishlist.wishlist
+                SELECT wishlist.id, wishlist.user_id, game.id as game_id, game.image, game.title, game.price, game.description, wishlist.wishlist
                 FROM wishlist
                 JOIN game ON wishlist.game_id = game.id
                 WHERE user_id = ?

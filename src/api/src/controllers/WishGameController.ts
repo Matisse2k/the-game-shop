@@ -61,7 +61,7 @@ export class FavoriteGameController {
         try {
             // Verwijder de game uit de favorieten via de service
             await this._favoriteGameService.deleteGameFavorite(id);
-            res.status(200).json({ message: "Game removed from favorites successfully" });
+            res.status(200).json({ message: `Game removed from favorites successfully ${id}` });
         }
         catch (e) {
             res.status(500).json({ error: `Failed to remove game from favorites: ${e}` });
