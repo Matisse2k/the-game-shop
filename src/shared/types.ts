@@ -54,6 +54,7 @@ export interface Game {
     image: string;
     price: number;
     genre: string;
+    url: string;
 }
 
 export type ownedGame = {

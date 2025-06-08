@@ -41,7 +41,7 @@ export class LibraryService implements ILibraryService {
             const result: Game[] = await this._databaseService.query<Game[]>(
                 connection,
                 `
-                    SELECT id, image, title, description, price, genre
+                    SELECT id, image, title, description, price, genre, url
                     FROM game
                     WHERE id = ?
                     `,
@@ -59,6 +59,7 @@ export class LibraryService implements ILibraryService {
                 description: result[0].description,
                 price: result[0].price,
                 genre: result[0].genre,
+                url: result[0].url,
             };
         }
         catch (e: unknown) {
