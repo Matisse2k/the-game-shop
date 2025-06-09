@@ -224,7 +224,7 @@ To activate your account, we've generated a special verification code for you.
                             address: toEmail,
                         },
                     ],
-                    subject: "🌟 LucaStars - Jouw verificatiecode is aangekomen!",
+                    subject: "🌟 LucaStars - Your verification code has arrived!",
                     html: htmlContent,
                 }),
             });

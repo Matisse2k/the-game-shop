@@ -17,7 +17,7 @@ export class RegisterService implements IRegisterService {
             credentials: "include",
         });
 
-        const user: LoggedInUser | undefined = response.json() as unknown as LoggedInUser | undefined;
+        const user: LoggedInUser | undefined = await response.json() as unknown as LoggedInUser | undefined;
 
         return user;
     }
@@ -32,7 +32,7 @@ export class RegisterService implements IRegisterService {
             credentials: "include",
         });
 
-        const user: User | undefined = response.json() as unknown as User | undefined;
+        const user: User | undefined = await response.json() as unknown as User | undefined;
 
         return user;
     }

@@ -3,6 +3,7 @@ import { RegisterService } from "@web/services/RegisterService";
 import "@web/components/NavigationComponent";
 import "@web/components/WelcomeComponent";
 import { css, html, htmlArray } from "@web/helpers/webComponents";
+import { EmailVerificationComponent } from "@web/components/EmailVerificationComponent";
 
 const styles: string = css`
 .container {
@@ -389,6 +390,7 @@ export class RegisterPageComponent extends HTMLElement {
     private _modalOverlay: HTMLElement | null = null;
     private _verificationTimer: NodeJS.Timeout | null = null;
     private _pendingUserData: User | null = null;
+    private emailVerificationComponent: EmailVerificationComponent | null = null;
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -396,6 +398,7 @@ export class RegisterPageComponent extends HTMLElement {
         if (!this.shadowRoot) {
             return;
         }
+        this.setupEmailVerificationComponent();
 
         this.render();
     }
@@ -529,6 +532,14 @@ export class RegisterPageComponent extends HTMLElement {
                 this.closeModal();
             }
         });
+    }
+
+    private setupEmailVerificationComponent(): void {
+        // Try to find the email verification component, but it might not exist yet
+        // The component will be looked up again when needed if not found here
+        setTimeout(() => {
+            this.emailVerificationComponent = document.querySelector("email-verification") as EmailVerificationComponent;
+        }, 500); // Longer timeout
     }
 
     private async handleRegister(event: Event): Promise<void> {
@@ -673,13 +684,51 @@ export class RegisterPageComponent extends HTMLElement {
                 successMessage.textContent = "Verification email sent! Please check your inbox.";
                 successMessage.style.display = "block";
 
+                // Open the verification modal
+                this.openModal();
+
                 // Log debug code if available (development mode)
                 if (emailResult.debugCode) {
                     console.log("Debug verification code:", emailResult.debugCode);
                 }
 
-                this.openModal();
-                this.startTimer();
+                if (this.emailVerificationComponent) {
+                    this.emailVerificationComponent.show({
+                        email: email,
+                        username: username,
+                        onSuccess: () => {
+                            void this.completeRegistration();
+                        },
+                        onCancel: () => {
+                            console.log("Email verification cancelled");
+                        },
+                        onError: (error: string) => {
+                            console.error("Verification error:", error);
+                        },
+                    });
+                }
+                else {
+                    // Fallback: probeer het element direct te vinden
+                    const emailVerificationElement: Element | null = document.querySelector("email-verification");
+                    if (emailVerificationElement instanceof EmailVerificationComponent) {
+                        emailVerificationElement.show({
+                            email: email,
+                            username: username,
+                            onSuccess: () => {
+                                void this.completeRegistration();
+                            },
+                            onCancel: () => {
+                                console.log("Email verification cancelled");
+                            },
+                            onError: (error: string) => {
+                                console.error("Verification error:", error);
+                            },
+                        });
+                    }
+                    else {
+                        console.error("EmailVerificationComponent still not found");
+                    }
+                }
             }
             else {
                 throw new Error(emailResult.message || "Failed to send verification email");
@@ -708,6 +757,21 @@ export class RegisterPageComponent extends HTMLElement {
             // Re-enable submit button
             submitBtn.disabled = false;
             submitBtn.innerHTML = "Register";
+        }
+    }
+
+    private async completeRegistration(): Promise<void> {
+        if (!this._pendingUserData) return;
+
+        try {
+            // Hier roep je je bestaande registratie service aan
+            await this._registerService.createUser(this._pendingUserData);
+
+            // Redirect naar login of dashboard
+            window.location.href = "/login.html";
+        }
+        catch (error) {
+            console.error("Registration completion failed:", error);
         }
     }
 
