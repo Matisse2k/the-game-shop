@@ -19,5 +19,6 @@
     "npm.packageManager": "npm",
     "[typescript]": {
         "editor.defaultFormatter": "vscode.typescript-language-features"
-    }
+    },
+    "zencoder.enableRepoIndexing": true
 }

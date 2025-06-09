@@ -16,7 +16,7 @@
         "@hboictcloud/eslint-plugin-webshop": "^1.x",
         "@hboictcloud/metadata": "^1.x",
         "@types/express-session": "^1.18.1",
-        "@types/node": "^20.x",
+        "@types/node": "^20.19.0",
         "@vitest/coverage-istanbul": "3.1.1",
         "@vitest/ui": "3.1.1",
         "eslint": "^9.27.0",
