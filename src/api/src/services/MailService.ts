@@ -170,41 +170,35 @@ export class MailService {
                 <div class="email-container">
                     <div class="email-header">
                         <img src="${logoBase64}" alt="LucaStars Logo">
-                        <h1>🌟 Welkom bij LucaStars! 🌟</h1>
+                        <h1>🌟 Welcome to LucaStars! 🌟</h1>
                     </div>
                     <div class="email-body">
-                        <h2>Hallo ${toName}! 👋</h2>
+                        <h2>Hello ${toName}! 👋</h2>
                         <p class="welcome-text">
-                            Bedankt voor je registratie bij LucaStars! We zijn super blij dat je onderdeel wordt van onze gaming community. 
-                            Om je account te activeren, hebben we een speciale verificatiecode voor je gegenereerd.
+                            Thank you for registering with LucaStars! We're super excited to have you join our gaming community.
+To activate your account, we've generated a special verification code for you.
                         </p>
                         
                         <div class="verification-section">
-                            <p><strong>Jouw verificatiecode is:</strong></p>
+                            <p><strong>Your verification code is:</strong></p>
                             <div class="verification-code">${code}</div>
-                            <p class="code-instruction">Voer deze code in op de registratiepagina om door te gaan</p>
+                            <p class="code-instruction">Enter this code on the registration page to continue.</p>
                         </div>
                         
                         <div class="security-notice">
-                            <strong>🔒 Belangrijk:</strong> Deze code is 10 minuten geldig. Deel deze code nooit met anderen voor je veiligheid.
+                            <strong>🔒 Important:</strong> This code is valid for 10 minutes. Never share this code with anyone for your safety.
                         </div>
                         
-                        <p>Als je deze registratie niet hebt aangevraagd, kun je deze e-mail gewoon negeren.</p>
+                        <p>If you did not request this registration, you can simply ignore this email.</p>
                     </div>
                     <div class="email-footer">
-                        <p>&copy; ${new Date().getFullYear()} LucaStars Gaming Platform. Alle rechten voorbehouden.</p>
+                        <p>&copy; ${new Date().getFullYear()} LucaStars Gaming Platform. All rights reserved..</p>
                         <p>
-                            <a href="https://hoogaavuulee73-pb4sed2425.hbo-ict.cloud/">🎮 Bezoek onze website</a> | 
+                            <a href="https://hoogaavuulee73-pb4sed2425.hbo-ict.cloud/">🎮 Visit our website</a> | 
                             <a href="mailto:support@lucastars.com">📧 Contact</a>
                         </p>
-                        <div class="social-links">
-                            <a href="#" title="Facebook">📘</a>
-                            <a href="#" title="Twitter">🐦</a>
-                            <a href="#" title="Instagram">📷</a>
-                            <a href="#" title="Discord">🎮</a>
-                        </div>
                         <p style="margin-top: 20px; font-size: 11px; color: #999;">
-                            Dit is een automatisch gegenereerde e-mail. Reageer niet op dit bericht.
+                            This is an automatically generated email. Do not reply to this message.
                         </p>
                     </div>
                 </div>
