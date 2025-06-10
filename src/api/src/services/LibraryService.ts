@@ -1,4 +1,4 @@
-import { PoolConnection } from "mysql2/promise";
+import { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
 import { Game, ownedGame } from "@shared/types";
 import { ILibraryService } from "@api/interfaces/ILibraryService";
@@ -15,6 +15,34 @@ export class LibraryService implements ILibraryService {
                 `
                 SELECT id, user_id, game_id
                 FROM user_game_library WHERE user_id = ?
+                `,
+                userId
+            );
+
+            // Check if there's at least one game
+            if (result.length <= 0) {
+                return undefined;
+            }
+
+            return result;
+        }
+        catch (e: unknown) {
+            throw new Error(`Failed to get game: ${e}`);
+        }
+        finally {
+            connection.release();
+        }
+    }
+
+    // Pak alle gamen op die in de database staan
+    public async getFavoritedGamesByUser(userId: number | undefined): Promise<ownedGame[] | undefined> {
+        const connection: PoolConnection = await this._databaseService.openConnection();
+        try {
+            const result: ownedGame[] | undefined = await this._databaseService.query<ownedGame[]>(
+                connection,
+                `
+                SELECT id, user_id, game_id
+                FROM user_game_favorite_library WHERE user_id = ?
                 `,
                 userId
             );
@@ -64,6 +92,76 @@ export class LibraryService implements ILibraryService {
         }
         catch (e: unknown) {
             throw new Error(`Failed to get game image by ID: ${e}`);
+        }
+        finally {
+            connection.release();
+        }
+    }
+
+    public async addGameFavorite(game_id: number, user_id: number): Promise<boolean | undefined> {
+        const connection: PoolConnection = await this._databaseService.openConnection();
+
+        try {
+            // Remove game from regular library
+            await this._databaseService.query<ResultSetHeader>(
+                connection,
+                `
+                DELETE FROM user_game_library
+                WHERE game_id = ?
+                `,
+                game_id
+            );
+
+            // Add game to favorites
+            const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
+                connection,
+                `
+                INSERT INTO user_game_favorite_library (game_id, user_id)
+                VALUES (?, ?)
+                `,
+                game_id,
+                user_id
+            );
+
+            return result.affectedRows > 0 ? true : false;
+        }
+        catch (e: unknown) {
+            throw new Error(`Failed to delete session: ${e}`);
+        }
+        finally {
+            connection.release();
+        }
+    }
+
+    public async deleteGameFavorite(game_id: number, user_id: number): Promise<boolean | undefined> {
+        const connection: PoolConnection = await this._databaseService.openConnection();
+
+        try {
+            // Remove game from favorites
+            await this._databaseService.query<ResultSetHeader>(
+                connection,
+                `
+                DELETE FROM user_game_favorite_library
+                WHERE game_id = ?
+                `,
+                game_id
+            );
+
+            // Add game to regular library
+            const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
+                connection,
+                `
+                INSERT INTO user_game_library (game_id, user_id)
+                VALUES (?, ?)
+                `,
+                game_id,
+                user_id
+            );
+
+            return result.affectedRows > 0 ? true : false;
+        }
+        catch (e: unknown) {
+            throw new Error(`Failed to delete session: ${e}`);
         }
         finally {
             connection.release();
