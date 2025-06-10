@@ -192,7 +192,7 @@ To activate your account, we've generated a special verification code for you.
                         <p>If you did not request this registration, you can simply ignore this email.</p>
                     </div>
                     <div class="email-footer">
-                        <p>&copy; ${new Date().getFullYear()} LucaStars Gaming Platform. All rights reserved..</p>
+                        <p>&copy; ${new Date().getFullYear()} LucaStars Gaming Platform. All rights reserved.</p>
                         <p>
                             <a href="https://hoogaavuulee73-pb4sed2425.hbo-ict.cloud/">🎮 Visit our website</a> | 
                             <a href="mailto:support@lucastars.com">📧 Contact</a>

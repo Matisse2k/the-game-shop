@@ -397,6 +397,12 @@ export class EmailVerificationComponent extends HTMLElement {
     public hide(): void {
         this.classList.remove("show");
         this.cleanup();
+        // ✅ FIXED: Don't reset _options here anymore
+        // this._options = null; // Removed this line
+    }
+
+    // ✅ FIXED: Added new reset method
+    public reset(): void {
         this._options = null;
     }
 
@@ -552,13 +558,23 @@ export class EmailVerificationComponent extends HTMLElement {
             const result: VerificationResponse = await response.json() as VerificationResponse;
 
             if (result.success) {
+                // Show success animation
                 input.classList.add("success");
                 this.showMessage("✅ Code verified successfully!", "success");
 
+                // Update button to show completion
+                verifyBtn.innerHTML = "✅ Verified!";
+                verifyBtn.style.background = "#4CAF50";
+
+                // ✅ FIXED: Call success callback BEFORE hide and reset
                 setTimeout(() => {
+                    console.log("🎉 Calling onSuccess callback...");
+                    this._options?.onSuccess?.(); // Call callback first
                     this.hide();
-                    this._options?.onSuccess?.();
-                }, 1500);
+                    this.reset(); // Reset after callback
+                }, 800);
+
+                console.log("Verification successful, user creation and redirect handled in onSuccess callback.");
             }
             else {
                 throw new Error(result.message || "Invalid verification code");
@@ -593,8 +609,10 @@ export class EmailVerificationComponent extends HTMLElement {
         }
         finally {
             this._isVerifying = false;
-            verifyBtn.disabled = false;
-            verifyBtn.textContent = "Verify Code";
+            if (!verifyBtn.innerHTML.includes("✅")) {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = "Verify Code";
+            }
         }
     }
 
@@ -602,24 +620,23 @@ export class EmailVerificationComponent extends HTMLElement {
         if (!this.shadowRoot || !this._options || this._isResending) return;
 
         const resendBtn: HTMLButtonElement = this.shadowRoot.querySelector("#resend-btn") as HTMLButtonElement;
-        const input: HTMLInputElement = this.shadowRoot.querySelector("#verification-code") as HTMLInputElement;
 
         this._isResending = true;
         resendBtn.disabled = true;
-        resendBtn.innerHTML = "<span class=\"loading-spinner\"></span>Resending...";
+        resendBtn.innerHTML = "<span class=\"loading-spinner\"></span>Sending...";
 
         try {
             const API_URL: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
-            const response: Response = await fetch(`${API_URL}/send-verification-email`, {
+            const response: Response = await fetch(`${API_URL}/resend-verification-code`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
                 credentials: "include",
                 body: JSON.stringify({
-                    toEmail: this._options.email,
-                    toName: this._options.username,
+                    email: this._options.email,
+                    username: this._options.username,
                 }),
             });
 
@@ -630,17 +647,8 @@ export class EmailVerificationComponent extends HTMLElement {
             const result: ResendResponse = await response.json() as ResendResponse;
 
             if (result.success) {
-                this.showMessage("📧 New verification code sent!", "success");
-
-                // Debug log voor development
-                if (result.debugCode) {
-                    console.log("Debug verification code:", result.debugCode);
-                }
-
-                // Reset timer
-                this.startTimer();
-                input.value = "";
-                input.focus();
+                this.showMessage("✅ New verification code sent!", "success");
+                this.startTimer(); // Reset the timer
             }
             else {
                 throw new Error(result.message || "Failed to resend verification code");
@@ -649,10 +657,13 @@ export class EmailVerificationComponent extends HTMLElement {
         catch (error) {
             console.error("Resend error:", error);
 
-            let errorMessage: string = "Failed to resend code. Please try again.";
+            let errorMessage: string = "Failed to resend verification code. Please try again.";
             if (error instanceof Error) {
-                if (error.message.includes("404")) {
-                    errorMessage = "No active verification found. Please start registration again.";
+                if (error.message.includes("429")) {
+                    errorMessage = "Too many requests. Please wait before requesting a new code.";
+                }
+                else if (error.message.includes("Server error")) {
+                    errorMessage = "Server error. Please try again later.";
                 }
                 else {
                     errorMessage = error.message;
@@ -669,9 +680,11 @@ export class EmailVerificationComponent extends HTMLElement {
         }
     }
 
+    // ✅ FIXED: Modified handleCancel to call callback before hide/reset
     private handleCancel(): void {
+        this._options?.onCancel?.(); // Call callback first
         this.hide();
-        this._options?.onCancel?.();
+        this.reset(); // Reset after callback
     }
 
     private startTimer(): void {

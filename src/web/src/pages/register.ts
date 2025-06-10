@@ -158,173 +158,6 @@ const styles: string = css`
     margin-bottom: 1.2rem;
 }
 
-.form-icon {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    left: 12px;
-    color: rgb(49, 47, 130);
-    opacity: 0.7;
-}
-
-.icon-input {
-    padding-left: 40px;
-}
-
-/* Popup Modal Styles */
-.modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.7);
-    z-index: 1000;
-    backdrop-filter: blur(4px);
-}
-
-.modal-content {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: rgb(49, 47, 130);
-    color: white;
-    padding: 2.5rem;
-    border-radius: 16px;
-    box-shadow: 0px 8px 32px rgba(0, 0, 0, 0.3);
-    width: 90%;
-    max-width: 500px;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-    box-sizing: border-box;
-}
-
-.modal-content::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 5px;
-    background-color: #ecae20;
-}
-
-.modal-title {
-    font-size: 1.6rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
-    color: white;
-}
-
-.modal-subtitle {
-    font-size: 1rem;
-    margin-bottom: 2rem;
-    color: rgba(255, 255, 255, 0.8);
-    line-height: 1.5;
-}
-
-.verification-code-container {
-    margin: 2rem 0;
-    background-color: rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 1.5rem;
-    border: 2px dashed rgba(236, 174, 32, 0.5);
-}
-
-.verification-code-input {
-    width: 100%;
-    text-align: center;
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: 0.5rem;
-    padding: 1rem;
-    border: 2px solid #cccccc;
-    border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.9);
-    color: rgb(49, 47, 130);
-    transition: all 0.3s ease;
-    box-sizing: border-box;
-}
-
-.verification-code-input:focus {
-    outline: none;
-    border-color: #ecae20;
-    box-shadow: 0 0 0 3px rgba(236, 174, 32, 0.3);
-    transform: translateY(-2px);
-}
-
-.modal-buttons {
-    display: flex;
-    gap: 1rem;
-    margin-top: 2rem;
-    flex-wrap: wrap;
-}
-
-.modal-button {
-    flex: 1;
-    min-width: 120px;
-    padding: 12px 16px;
-    border-radius: 10px;
-    font-size: 1rem;
-    font-weight: 600;
-    border: none;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-sizing: border-box;
-}
-
-.btn-primary {
-    background-color: #ecae20;
-    color: rgb(49, 47, 130);
-}
-
-.btn-primary:hover {
-    background-color: white;
-    transform: translateY(-2px);
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-.btn-secondary {
-    background-color: rgba(255, 255, 255, 0.2);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.btn-secondary:hover {
-    background-color: rgba(255, 255, 255, 0.3);
-    transform: translateY(-2px);
-}
-
-.btn-tertiary {
-    background-color: transparent;
-    color: #ecae20;
-    border: 1px solid #ecae20;
-}
-
-.btn-tertiary:hover {
-    background-color: #ecae20;
-    color: rgb(49, 47, 130);
-    transform: translateY(-2px);
-}
-
-.modal-button:disabled {
-    background-color: #cccccc;
-    color: #666666;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-}
-
-.timer-text {
-    font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.7);
-    margin-top: 1rem;
-    font-style: italic;
-}
-
 .loading-spinner {
     display: inline-block;
     width: 20px;
@@ -339,44 +172,9 @@ const styles: string = css`
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
-
-.hidden {
-    display: none !important;
-}
-
-@media (max-width: 600px) {
-    .modal-content {
-        padding: 2rem 1.5rem;
-        margin: 1rem;
-        width: calc(100% - 2rem);
-    }
-    
-    .modal-buttons {
-        flex-direction: column;
-    }
-    
-    .verification-code-input {
-        font-size: 1.5rem;
-        letter-spacing: 0.3rem;
-    }
-}
 `;
 
 interface EmailResponse {
-    success: boolean;
-    message?: string;
-    debugCode?: string;
-}
-
-interface VerifyResponse {
-    success: boolean;
-    message?: string;
-    verified?: boolean;
-    email?: string;
-    name?: string;
-}
-
-interface ResendResponse {
     success: boolean;
     message?: string;
     debugCode?: string;
@@ -387,26 +185,19 @@ interface ResendResponse {
 export class RegisterPageComponent extends HTMLElement {
     private _registerService: RegisterService = new RegisterService();
     private _formElement: HTMLFormElement | null = null;
-    private _modalOverlay: HTMLElement | null = null;
-    private _verificationTimer: NodeJS.Timeout | null = null;
     private _pendingUserData: User | null = null;
     private emailVerificationComponent: EmailVerificationComponent | null = null;
 
     public connectedCallback(): void {
+        console.log("🔄 RegisterPageComponent connected");
         this.attachShadow({ mode: "open" });
 
         if (!this.shadowRoot) {
+            console.error("❌ Shadow root not created");
             return;
         }
         this.setupEmailVerificationComponent();
-
         this.render();
-    }
-
-    public disconnectedCallback(): void {
-        if (this._verificationTimer) {
-            clearInterval(this._verificationTimer);
-        }
     }
 
     private render(): void {
@@ -443,42 +234,6 @@ export class RegisterPageComponent extends HTMLElement {
                     </form>
                 </main>
             </div>
-
-            <!-- Email Verification Modal -->
-            <div class="modal-overlay" id="verification-modal">
-                <div class="modal-content">
-                    <h2 class="modal-title">🌟 Email Verification</h2>
-                    <p class="modal-subtitle">
-                        We've sent a 4-digit verification code to your email address. 
-                        Please enter the code below to complete your registration.
-                    </p>
-                    
-                    <div class="verification-code-container">
-                        <input 
-                            type="text" 
-                            id="verification-code" 
-                            class="verification-code-input" 
-                            placeholder="0000"
-                            maxlength="4"
-                            pattern="[0-9]{4}"
-                        />
-                    </div>
-                    
-                    <div class="modal-buttons">
-                        <button class="modal-button btn-primary" id="verify-code-btn">
-                            Verify Code
-                        </button>
-                        <button class="modal-button btn-secondary" id="resend-code-btn">
-                            Resend Code
-                        </button>
-                        <button class="modal-button btn-tertiary" id="cancel-verification-btn">
-                            Cancel
-                        </button>
-                    </div>
-                    
-                    <div class="timer-text" id="timer-text"></div>
-                </div>
-            </div>
         `;
 
         this.shadowRoot.firstChild?.remove();
@@ -492,60 +247,39 @@ export class RegisterPageComponent extends HTMLElement {
         this.shadowRoot.append(...elements);
 
         this._formElement = this.shadowRoot.querySelector("form");
-        this._modalOverlay = this.shadowRoot.querySelector("#verification-modal");
 
         if (this._formElement) {
             this._formElement.addEventListener("submit", this.handleRegister.bind(this));
+            console.log("✅ Form event listener attached");
         }
-
-        this.setupModalEventListeners();
-    }
-
-    private setupModalEventListeners(): void {
-        if (!this.shadowRoot) return;
-
-        const verifyBtn: Element | null = this.shadowRoot.querySelector("#verify-code-btn");
-        const resendBtn: Element | null = this.shadowRoot.querySelector("#resend-code-btn");
-        const cancelBtn: Element | null = this.shadowRoot.querySelector("#cancel-verification-btn");
-        const codeInput: HTMLInputElement = this.shadowRoot.querySelector("#verification-code") as HTMLInputElement;
-
-        verifyBtn?.addEventListener("click", this.handleVerifyCode.bind(this));
-        resendBtn?.addEventListener("click", this.handleResendCode.bind(this));
-        cancelBtn?.addEventListener("click", this.closeModal.bind(this));
-
-        // Auto-format code input (only numbers)
-        codeInput.addEventListener("input", e => {
-            const target: HTMLInputElement = e.target as HTMLInputElement;
-            target.value = target.value.replace(/[^0-9]/g, "");
-        });
-
-        // Submit on Enter
-        codeInput.addEventListener("keypress", e => {
-            if (e.key === "Enter") {
-                void this.handleVerifyCode();
-            }
-        });
-
-        // Close modal when clicking overlay
-        this._modalOverlay?.addEventListener("click", e => {
-            if (e.target === this._modalOverlay) {
-                this.closeModal();
-            }
-        });
+        else {
+            console.error("❌ Form element not found");
+        }
     }
 
     private setupEmailVerificationComponent(): void {
+        console.log("🔍 Setting up email verification component...");
         // Try to find the email verification component, but it might not exist yet
         // The component will be looked up again when needed if not found here
         setTimeout(() => {
-            this.emailVerificationComponent = document.querySelector("email-verification") as EmailVerificationComponent;
-        }, 500); // Longer timeout
+            const element: Element | null = document.querySelector("email-verification");
+            if (element) {
+                this.emailVerificationComponent = element as EmailVerificationComponent;
+                console.log("✅ Email verification component found");
+            }
+            else {
+                this.emailVerificationComponent = null;
+                console.log("⚠️ Email verification component not found initially");
+            }
+        }, 500);
     }
 
     private async handleRegister(event: Event): Promise<void> {
+        console.log("📝 Form submitted");
         event.preventDefault();
 
         if (!this._formElement) {
+            console.error("❌ Form element not available");
             return;
         }
 
@@ -559,6 +293,8 @@ export class RegisterPageComponent extends HTMLElement {
         const email: string = formData.get("email") as string;
         const password: string = formData.get("password") as string;
         const passwordRepeat: string = formData.get("password-repeat") as string;
+
+        console.log("📋 Form data:", { username, email, password: "***", passwordRepeat: "***" });
 
         const errors: string[] = [];
 
@@ -589,6 +325,7 @@ export class RegisterPageComponent extends HTMLElement {
 
         // Show basic validation errors first
         if (errors.length > 0) {
+            console.log("❌ Validation errors:", errors);
             errorList.innerHTML = "";
             errorList.style.display = "block";
             successMessage.style.display = "none";
@@ -601,12 +338,16 @@ export class RegisterPageComponent extends HTMLElement {
             return;
         }
 
+        console.log("✅ Basic validation passed");
+
         // Check existing user
         try {
+            console.log("🔍 Checking for existing user...");
             const userCheck: LoggedInUser = { username, email };
             const fetchedUser: LoggedInUser | undefined = await this._registerService.checkExistingUser(userCheck);
 
             if (fetchedUser) {
+                console.log("⚠️ Existing user found:", fetchedUser);
                 if (fetchedUser.username === username) {
                     errors.push("Username is already taken.");
                 }
@@ -614,9 +355,12 @@ export class RegisterPageComponent extends HTMLElement {
                     errors.push("Email is already in use.");
                 }
             }
+            else {
+                console.log("✅ No existing user found");
+            }
         }
         catch (error) {
-            console.error("Error checking existing user:", error);
+            console.error("❌ Error checking existing user:", error);
             errors.push("Unable to verify user information. Please try again.");
         }
 
@@ -625,6 +369,7 @@ export class RegisterPageComponent extends HTMLElement {
         successMessage.style.display = "none";
 
         if (errors.length > 0) {
+            console.log("❌ User check errors:", errors);
             errorList.style.display = "block";
             for (const error of errors) {
                 const li: HTMLLIElement = document.createElement("li");
@@ -637,14 +382,18 @@ export class RegisterPageComponent extends HTMLElement {
             errorList.style.display = "none";
         }
 
+        console.log("✅ User check passed, sending verification email...");
+
         // Disable submit button during email sending
         submitBtn.disabled = true;
         submitBtn.innerHTML = "<span class=\"loading-spinner\"></span>Sending verification email...";
 
         const API_URL: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
+        console.log("🌐 API URL:", API_URL);
 
         try {
-            // Send verification email - FIXED: Added missing slash
+            // Send verification email
+            console.log("📧 Sending verification email...");
             const emailResponse: Response = await fetch(`${API_URL}/send-verification-email`, {
                 method: "POST",
                 headers: {
@@ -657,76 +406,118 @@ export class RegisterPageComponent extends HTMLElement {
                 }),
             });
 
+            console.log("📧 Email response status:", emailResponse.status);
+
             // Check if response is ok before parsing JSON
             if (!emailResponse.ok) {
                 const errorText: string = await emailResponse.text();
+                console.error("❌ Email response not ok:", errorText);
                 throw new Error(`Server error: ${emailResponse.status} ${emailResponse.statusText} - ${errorText}`);
             }
 
             // Check if response has content before parsing JSON
             const contentType: string | null = emailResponse.headers.get("content-type");
             if (!contentType || !contentType.includes("application/json")) {
+                console.error("❌ Invalid content type:", contentType);
                 throw new Error("Server did not return valid JSON response");
             }
 
             const jsonResponse: unknown = await emailResponse.json();
             const emailResult: EmailResponse = jsonResponse as EmailResponse;
+            console.log("📧 Email result:", emailResult);
 
             if (emailResult.success) {
+                console.log("✅ Email sent successfully");
+
                 // Store user data for later registration
                 this._pendingUserData = {
                     username: username,
                     email: email,
                     password: password,
                 };
+                console.log("💾 Stored pending user data");
 
-                // Show success message and open modal
+                // Show success message
                 successMessage.textContent = "Verification email sent! Please check your inbox.";
                 successMessage.style.display = "block";
 
-                // Open the verification modal
-                this.openModal();
-
                 // Log debug code if available (development mode)
                 if (emailResult.debugCode) {
-                    console.log("Debug verification code:", emailResult.debugCode);
+                    console.log("🔍 Debug verification code:", emailResult.debugCode);
                 }
 
+                // Use the EmailVerificationComponent
                 if (this.emailVerificationComponent) {
+                    console.log("📧 Using EmailVerificationComponent");
                     this.emailVerificationComponent.show({
                         email: email,
                         username: username,
                         onSuccess: () => {
+                            console.log("🎉 Email verification successful - calling completeRegistration");
                             void this.completeRegistration();
                         },
                         onCancel: () => {
-                            console.log("Email verification cancelled");
+                            console.log("❌ Email verification cancelled");
+                            // Reset de form state
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = "Register";
                         },
                         onError: (error: string) => {
-                            console.error("Verification error:", error);
+                            console.error("❌ Verification error:", error);
+                            // Toon de error in de form
+                            errorList.innerHTML = "";
+                            errorList.style.display = "block";
+                            const li: HTMLLIElement = document.createElement("li");
+                            li.textContent = `Verification failed: ${error}`;
+                            errorList.appendChild(li);
+
+                            // Reset de form state
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = "Register";
                         },
                     });
                 }
                 else {
-                    // Fallback: probeer het element direct te vinden
+                    console.log("⚠️ EmailVerificationComponent not found, trying fallback");
+                    // Fallback: try to find the element directly
                     const emailVerificationElement: Element | null = document.querySelector("email-verification");
                     if (emailVerificationElement instanceof EmailVerificationComponent) {
+                        console.log("📧 Found EmailVerificationComponent via querySelector");
                         emailVerificationElement.show({
                             email: email,
                             username: username,
                             onSuccess: () => {
+                                console.log("🎉 Email verification successful (fallback) - calling completeRegistration");
                                 void this.completeRegistration();
                             },
                             onCancel: () => {
-                                console.log("Email verification cancelled");
+                                console.log("❌ Email verification cancelled (fallback)");
+                                submitBtn.disabled = false;
+                                submitBtn.innerHTML = "Register";
                             },
                             onError: (error: string) => {
-                                console.error("Verification error:", error);
+                                console.error("❌ Verification error (fallback):", error);
+                                errorList.innerHTML = "";
+                                errorList.style.display = "block";
+                                const li: HTMLLIElement = document.createElement("li");
+                                li.textContent = `Verification failed: ${error}`;
+                                errorList.appendChild(li);
+
+                                submitBtn.disabled = false;
+                                submitBtn.innerHTML = "Register";
                             },
                         });
                     }
                     else {
-                        console.error("EmailVerificationComponent still not found");
+                        console.error("❌ EmailVerificationComponent not found anywhere");
+                        errorList.innerHTML = "";
+                        errorList.style.display = "block";
+                        const li: HTMLLIElement = document.createElement("li");
+                        li.textContent = "Email verification component not available. Please contact support.";
+                        errorList.appendChild(li);
+
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = "Register";
                     }
                 }
             }
@@ -735,7 +526,7 @@ export class RegisterPageComponent extends HTMLElement {
             }
         }
         catch (error) {
-            console.error("Error sending verification email:", error);
+            console.error("❌ Error sending verification email:", error);
             errorList.style.display = "block";
             const li: HTMLLIElement = document.createElement("li");
 
@@ -761,234 +552,139 @@ export class RegisterPageComponent extends HTMLElement {
     }
 
     private async completeRegistration(): Promise<void> {
-        if (!this._pendingUserData) return;
+        console.log("🔄 Starting registration completion...");
 
-        try {
-            // Hier roep je je bestaande registratie service aan
-            await this._registerService.createUser(this._pendingUserData);
-
-            // Redirect naar login of dashboard
-            window.location.href = "/login.html";
-        }
-        catch (error) {
-            console.error("Registration completion failed:", error);
-        }
-    }
-
-    private async handleVerifyCode(): Promise<void> {
-        if (!this.shadowRoot || !this._pendingUserData) return;
-
-        const codeInput: HTMLInputElement = this.shadowRoot.querySelector("#verification-code") as HTMLInputElement;
-        const verifyBtn: HTMLButtonElement = this.shadowRoot.querySelector("#verify-code-btn") as HTMLButtonElement;
-        const code: string = codeInput.value.trim();
-
-        if (code.length !== 4) {
-            alert("Please enter a valid 4-digit code.");
+        if (!this._pendingUserData) {
+            console.error("❌ No pending user data found");
+            alert("Error: No user data found. Please try registering again.");
             return;
         }
 
-        verifyBtn.disabled = true;
-        verifyBtn.innerHTML = "<span class=\"loading-spinner\"></span>Verifying...";
-
-        const API_URL: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
-
-        try {
-            // Verify the code - FIXED URL
-            const verifyResponse: Response = await fetch(`${API_URL}/verify-email-code`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                credentials: "include",
-                body: JSON.stringify({
-                    email: this._pendingUserData.email,
-                    code: code,
-                }),
-            });
-
-            if (!verifyResponse.ok) {
-                const errorText: string = await verifyResponse.text();
-                throw new Error(`Server error: ${verifyResponse.status} ${verifyResponse.statusText} - ${errorText}`);
-            }
-
-            const jsonResponse: unknown = await verifyResponse.json();
-            const verifyResult: VerifyResponse = jsonResponse as VerifyResponse;
-
-            if (verifyResult.success) {
-                // Code is valid, now create the user
-                try {
-                    await this._registerService.createUser(this._pendingUserData);
-
-                    // Show success and redirect
-                    alert("Registration successful! Redirecting to login page...");
-                    window.location.href = "/login";
-                }
-                catch (createError) {
-                    console.error("Error creating user:", createError);
-                    alert("Verification successful but failed to create account. Please try again or contact support.");
-                }
-            }
-            else {
-                alert(verifyResult.message || "Invalid verification code. Please try again.");
-                codeInput.focus();
-            }
-        }
-        catch (error) {
-            console.error("Error verifying code:", error);
-            if (error instanceof Error) {
-                if (error.message.includes("404")) {
-                    alert("Verification code not found. Please request a new code.");
-                }
-                else if (error.message.includes("410")) {
-                    alert("Verification code has expired. Please request a new code.");
-                }
-                else if (error.message.includes("401")) {
-                    alert("Invalid verification code. Please check and try again.");
-                }
-                else {
-                    alert(`Verification failed: ${error.message}`);
-                }
-            }
-            else {
-                alert("Verification failed. Please try again.");
-            }
-            codeInput.focus();
-        }
-        finally {
-            verifyBtn.disabled = false;
-            verifyBtn.textContent = "Verify Code";
-        }
-    }
-
-    private async handleResendCode(): Promise<void> {
-        if (!this.shadowRoot || !this._pendingUserData) return;
-
-        const resendBtn: HTMLButtonElement = this.shadowRoot.querySelector("#resend-code-btn") as HTMLButtonElement;
-
-        resendBtn.disabled = true;
-        resendBtn.innerHTML = "<span class=\"loading-spinner\"></span>Resending...";
+        console.log("📋 Pending user data:", {
+            username: this._pendingUserData.username,
+            email: this._pendingUserData.email,
+            password: "***",
+        });
 
         try {
-            // FIXED URL
-            const API_URL: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
-            const resendResponse: Response = await fetch(`${API_URL}/send-verification-email`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                credentials: "include",
-                body: JSON.stringify({
-                    toEmail: this._pendingUserData.email,
-                    toName: this._pendingUserData.username,
-                }),
-            });
+            console.log("🚀 Calling createUser service...");
 
-            if (!resendResponse.ok) {
-                const errorText: string = await resendResponse.text();
-                throw new Error(`Server error: ${resendResponse.status} ${resendResponse.statusText} - ${errorText}`);
+            // Call your existing service to create user in database
+            const createdUser: User | undefined = await this._registerService.createUser(this._pendingUserData);
+
+            console.log("✅ CreateUser response:", createdUser);
+
+            if (!createdUser) {
+                console.error("❌ CreateUser returned undefined");
+                throw new Error("User creation failed - no user returned from service");
             }
 
-            const jsonResponse: unknown = await resendResponse.json();
-            const resendResult: ResendResponse = jsonResponse as ResendResponse;
-
-            if (resendResult.success) {
-                alert("Verification code has been resent to your email!");
-
-                // Log debug code if available (development mode)
-                if (resendResult.debugCode) {
-                    console.log("Debug verification code:", resendResult.debugCode);
-                }
-
-                this.startTimer(); // Restart timer
-
-                // Clear and focus input
-                const codeInput: HTMLInputElement = this.shadowRoot.querySelector("#verification-code") as HTMLInputElement;
-                codeInput.value = "";
-                codeInput.focus();
-            }
-            else {
-                alert(resendResult.message || "Failed to resend verification code.");
-            }
-        }
-        catch (error) {
-            console.error("Error resending code:", error);
-            if (error instanceof Error) {
-                if (error.message.includes("404")) {
-                    alert("No active verification found. Please start registration again.");
-                    this.closeModal();
-                }
-                else {
-                    alert(`Failed to resend code: ${error.message}`);
-                }
-            }
-            else {
-                alert("Failed to resend verification code. Please try again.");
-            }
-        }
-        finally {
-            resendBtn.disabled = false;
-            resendBtn.textContent = "Resend Code";
-        }
-    }
-
-    private openModal(): void {
-        if (this._modalOverlay) {
-            this._modalOverlay.style.display = "block";
-            // Focus on code input
-            setTimeout(() => {
-                const codeInput: HTMLInputElement = this.shadowRoot?.querySelector("#verification-code") as HTMLInputElement;
-                codeInput.focus();
-            }, 100);
-        }
-    }
-
-    private closeModal(): void {
-        if (this._modalOverlay) {
-            this._modalOverlay.style.display = "none";
+            // Clear pending data
             this._pendingUserData = null;
+            console.log("🧹 Cleared pending user data");
 
-            if (this._verificationTimer) {
-                clearInterval(this._verificationTimer);
-                this._verificationTimer = null;
+            // Show success message
+            const successMessage: HTMLElement | null = this._formElement ? this._formElement.querySelector<HTMLElement>(".success-message") : null;
+            if (successMessage) {
+                successMessage.textContent = "✅ Registration completed successfully! Redirecting to login...";
+                successMessage.style.display = "block";
+                console.log("📝 Success message displayed");
             }
 
-            // Clear the code input
-            const codeInput: HTMLInputElement = this.shadowRoot?.querySelector("#verification-code") as HTMLInputElement;
-            codeInput.value = "";
-        }
-    }
+            // Clear form
+            if (this._formElement) {
+                this._formElement.reset();
+                console.log("🧽 Form cleared");
 
-    private startTimer(): void {
-        if (!this.shadowRoot) return;
+                // Hide any existing error messages
+                const errorList: HTMLUListElement = this._formElement.querySelector(".error-list") as HTMLUListElement;
+                errorList.style.display = "none";
+            }
 
-        if (this._verificationTimer) {
-            clearInterval(this._verificationTimer);
-        }
+            console.log("⏰ Setting redirect timer for 3 seconds...");
 
-        const timerText: HTMLElement = this.shadowRoot.querySelector("#timer-text") as HTMLElement;
-        let timeLeft: number = 600; // 10 minutes in seconds
+            // Redirect to login page - probeer meerdere methodes
+            setTimeout(() => {
+                console.log("🔄 Attempting redirect to login page...");
 
-        this._verificationTimer = setInterval(() => {
-            const minutes: number = Math.floor(timeLeft / 60);
-            const seconds: number = timeLeft % 60;
-
-            timerText.textContent = `Code expires in ${minutes}:${seconds.toString().padStart(2, "0")}`;
-
-            timeLeft--;
-
-            if (timeLeft < 0) {
-                if (this._verificationTimer) {
-                    clearInterval(this._verificationTimer);
-                    this._verificationTimer = null;
+                // Probeer eerst window.location.href
+                try {
+                    console.log("🔄 Trying window.location.href = '/login.html'");
+                    window.location.href = "/login.html";
                 }
-                timerText.textContent = "Verification code has expired. Please request a new one.";
+                catch (error) {
+                    console.error("❌ window.location.href failed:", error);
 
-                // Disable verify button when expired
-                const verifyBtn: HTMLButtonElement = this.shadowRoot?.querySelector("#verify-code-btn") as HTMLButtonElement;
-                verifyBtn.disabled = true;
-                verifyBtn.textContent = "Code Expired";
+                    // Fallback: probeer window.location.replace
+                    try {
+                        console.log("🔄 Trying window.location.replace('/login.html')");
+                        window.location.replace("/login.html");
+                    }
+                    catch (error2) {
+                        console.error("❌ window.location.replace failed:", error2);
+
+                        // Probeer zonder .html extensie
+                        try {
+                            console.log("🔄 Trying window.location.href = '/login'");
+                            window.location.href = "/login";
+                        }
+                        catch (error3) {
+                            console.error("❌ Alternative redirect failed:", error3);
+
+                            // Laatste fallback: gebruik history API
+                            try {
+                                console.log("🔄 Trying history.pushState + reload");
+                                window.history.pushState({}, "", "/login");
+                                window.location.reload();
+                            }
+                            catch (error4) {
+                                console.error("❌ All redirect methods failed:", error4);
+                                alert("Registration successful! Please manually navigate to the login page at /login or /login.html");
+                            }
+                        }
+                    }
+                }
+            }, 3000); // 3 seconden zodat je de success message kunt zien
+        }
+        catch (error) {
+            console.error("❌ Registration completion failed:", error);
+
+            // Log meer details over de error
+            if (error instanceof Error) {
+                console.error("Error name:", error.name);
+                console.error("Error message:", error.message);
+                console.error("Error stack:", error.stack);
             }
-        }, 1000);
+
+            // Show error message
+            const errorList: HTMLUListElement | null = this._formElement ? this._formElement.querySelector<HTMLUListElement>(".error-list") : null;
+            const successMessage: HTMLElement | null = this._formElement ? this._formElement.querySelector<HTMLElement>(".success-message") : null;
+
+            // Hide success message
+            if (successMessage) {
+                successMessage.style.display = "none";
+            }
+
+            if (errorList) {
+                errorList.innerHTML = "";
+                errorList.style.display = "block";
+
+                const li: HTMLLIElement = document.createElement("li");
+                if (error instanceof Error) {
+                    li.textContent = `Registration failed: ${error.message}`;
+                }
+                else {
+                    li.textContent = "Registration failed. Please try again.";
+                }
+                errorList.appendChild(li);
+            }
+            else {
+                // Fallback alert als error list niet gevonden wordt
+                const errorMsg: string = error instanceof Error ? error.message : "Unknown error";
+                alert(`Registration failed: ${errorMsg}`);
+                console.error("❌ Could not find error list element to display error");
+            }
+        }
     }
 }
 

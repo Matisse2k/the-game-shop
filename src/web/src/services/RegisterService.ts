@@ -1,39 +1,58 @@
 import { IRegisterService } from "@web/interfaces/IRegisterService";
 import { LoggedInUser, User } from "@shared/types";
 
-/**
- * This controller demonstrates the use of sessions, cookies and Services.
- *
- * @remarks This class should be removed from the final product!
- */
 export class RegisterService implements IRegisterService {
     public async checkExistingUser(userData: LoggedInUser): Promise<LoggedInUser | undefined> {
-        const response: Response = await fetch(`${VITE_API_URL}check-user`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(userData),
-            credentials: "include",
-        });
+        try {
+            const response: Response = await fetch(`${VITE_API_URL}check-user`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(userData),
+                credentials: "include",
+            });
 
-        const user: LoggedInUser | undefined = await response.json() as unknown as LoggedInUser | undefined;
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status} ${response.statusText}`);
+            }
 
-        return user;
+            const user: LoggedInUser | undefined = await response.json() as LoggedInUser | undefined;
+            return user;
+        }
+        catch (error) {
+            console.error("Error checking existing user:", error);
+            throw error;
+        }
     }
 
-    public async createUser(User: User): Promise<User | undefined> {
-        const response: Response = await fetch(`${VITE_API_URL}register`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(User),
-            credentials: "include",
-        });
+    public async createUser(user: User): Promise<User | undefined> {
+        try {
+            const response: Response = await fetch(`${VITE_API_URL}register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(user),
+                credentials: "include",
+            });
 
-        const user: User | undefined = await response.json() as unknown as User | undefined;
+            if (!response.ok) {
+                const errorText: string = await response.text();
+                throw new Error(`Server error: ${response.status} ${response.statusText} - ${errorText}`);
+            }
 
-        return user;
+            const createdUser: User | undefined = await response.json() as User | undefined;
+
+            if (!createdUser) {
+                throw new Error("User creation failed - no user returned from server");
+            }
+
+            return createdUser;
+        }
+        catch (error) {
+            console.error("Error creating user:", error);
+            throw error;
+        }
     }
 }

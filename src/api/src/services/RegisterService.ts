@@ -12,23 +12,25 @@ export class RegisterService implements IRegisterService {
         try {
             const userExists: LoggedInUser | undefined = await this.checkExistingUser(User.username, User.email);
 
-            if (userExists?.email === "" && userExists.username === "") {
-                return;
+            // FIX: De logica was omgekeerd! Als user NIET bestaat, dan kunnen we hem aanmaken
+            if (userExists) {
+                // User bestaat al, gooi een error
+                throw new Error("User already exists with this username or email");
             }
-            else {
-                const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
-                    connection,
-                    `
-                    INSERT INTO user (username, email, password)
-                    VALUES (?, ?, SHA2(?, 256))
-                    `,
-                    User.username,
-                    User.email,
-                    User.password
-                );
 
-                return result.affectedRows > 0 ? User : undefined;
-            }
+            // User bestaat niet, we kunnen hem aanmaken
+            const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
+                connection,
+                `
+                INSERT INTO user (username, email, password)
+                VALUES (?, ?, SHA2(?, 256))
+                `,
+                User.username,
+                User.email,
+                User.password
+            );
+
+            return result.affectedRows > 0 ? User : undefined;
         }
         catch (e: unknown) {
             throw new Error(`Failed to create user: ${e}`);
@@ -54,7 +56,7 @@ export class RegisterService implements IRegisterService {
                 email
             );
 
-            return result[0];
+            return result[0]; // undefined als geen user gevonden
         }
         catch (e: unknown) {
             throw new Error(`Failed to validate user: ${e}`);
