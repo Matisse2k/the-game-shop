@@ -12,6 +12,7 @@ import { LibraryController } from "./controllers/LibraryController";
 // import { LoginController } from "./controllers/LoginController";
 // import { UserController } from "./controllers/UserController";
 import { CartController } from "./controllers/CartController";
+import { DiscountController } from "./controllers/DiscountController"; // Nieuwe import
 import { ImportPriceController } from "./controllers/ImportPriceController";
 
 // Create a router
@@ -19,10 +20,10 @@ export const router: Router = Router();
 
 //  Setup endpoints
 router.get("/", (_, res) => {
-    res.send("W elcome to the API!");
+    res.send("Welcome to the API!");
 });
 
-// Forward endpoint     other routers
+// Forward endpoint other routers
 const welcomeController: WelcomeController = new WelcomeController();
 const contactFormController: ContactFormController = new ContactFormController();
 const registerController: RegisterController = new RegisterController();
@@ -31,6 +32,7 @@ const userController: UserController = new UserController();
 const libraryController: LibraryController = new LibraryController();
 const favoriteGameController: FavoriteGameController = new FavoriteGameController();
 const cartController: CartController = new CartController();
+const discountController: DiscountController = new DiscountController(); // Nieuwe controller
 const importPriceController: ImportPriceController = new ImportPriceController();
 
 // Import prices
@@ -43,7 +45,7 @@ router.post("/register", (req, res) => registerController.createUser(req, res));
 // Logs user in
 router.post("/login", (req, res) => loginController.loginUser(req, res));
 
-// NOTE: After this line, all endp oints will check for a session.
+// NOTE: After this line, all endpoints will check for a session.
 router.use(sessionMiddleware);
 
 router.get("/session", (req, res) => welcomeController.getSession(req, res));
@@ -58,15 +60,16 @@ router.get("/games", (req, res) => new ProductController().getAllGames(req, res)
 router.get("/games/:id", (req, res) => new ProductController().getGameById(req, res));
 router.post("/contact", (req, res) => contactFormController.createContactForm(req, res));
 
-// NOTE: After this line, a ll endpoints will require a valid session.
+// NOTE: After this line, all endpoints will require a valid session.
 router.post("/games/wishlist/:id", (req, res) => favoriteGameController.addFavorite(req, res));
 router.delete("/games/wishlist/:id", (req, res) => favoriteGameController.deleteFavorite(req, res));
+
 // NOTE: After this line, all endpoints will require a valid session.
 router.use(requireValidSessionMiddleware);
 
 router.delete("/usersession", (req, res) => userController.deleteUserSession(req, res));
 
-// Gets use r info
+// Gets user info
 router.get("/user", (req, res) => userController.getLoggedInUser(req, res));
 
 // Gets game from user
@@ -86,16 +89,32 @@ router.get("/products", (_req, _res) => {
 });
 
 router.get("/products/:id", (_req, _res) => {
-    throw new Error("    rn a specific product");
+    throw new Error("Return a specific product");
 });
+
+// ─── CART ENDPOINTS ────────────────────────────────────────────────
 // adds a product to the cart
 router.post("/cart", (req, res) => cartController.addToCart(req, res));
 
 router.post("/cart/add", (_req, _res) => {
-    throw new Error("Add    roduct to the cart");
+    throw new Error("Add product to the cart");
 });
+
 // gets all products in the cart
 router.get("/get/cart/", (req, res) => cartController.getCart(req, res));
 
 // Deletes a product from the cart
 router.delete("/cart/:id", (req, res) => cartController.removeFromCart(req, res));
+
+// ─── DISCOUNT CODE ENDPOINTS ───────────────────────────────────────
+// Validate discount code (doesn't apply it)
+router.get("/discount/validate/:code", (req, res) => discountController.validateDiscountCode(req, res));
+
+// Get all available discount codes
+router.get("/discount/all", (req, res) => discountController.getAllDiscountCodes(req, res));
+
+// Apply discount code to user's cart
+router.post("/discount/apply", (req, res) => discountController.applyDiscountCode(req, res));
+
+// Remove discount code from user's cart
+router.delete("/discount/remove", (req, res) => discountController.removeDiscountCode(req, res));
