@@ -29,7 +29,7 @@ export class DiscountService implements IDiscountService {
             if (!response.ok) {
                 return {
                     success: false,
-                    message: response.status === 404 ? "Discount code not found" : "Failed to validate discount code"
+                    message: response.status === 404 ? "Discount code not found" : "Failed to validate discount code",
                 };
             }
 
@@ -38,7 +38,7 @@ export class DiscountService implements IDiscountService {
             if (discountCodes.length === 0) {
                 return {
                     success: false,
-                    message: "Discount code not found"
+                    message: "Discount code not found",
                 };
             }
 
@@ -47,14 +47,14 @@ export class DiscountService implements IDiscountService {
             return {
                 success: true,
                 discountCode: discountCode,
-                message: discountCode.valid ? "Valid discount code" : "Discount code is expired or already used"
+                message: discountCode.valid ? "Valid discount code" : "Discount code is expired or already used",
             };
         }
         catch (error) {
             console.error("Error validating discount code:", error);
             return {
                 success: false,
-                message: "Network error while validating discount code"
+                message: "Network error while validating discount code",
             };
         }
     }
@@ -99,7 +99,7 @@ export class DiscountService implements IDiscountService {
                     originalTotal: cartTotal,
                     discountAmount: 0,
                     finalTotal: cartTotal,
-                    message: validationResult.message || "Invalid discount code"
+                    message: validationResult.message || "Invalid discount code",
                 };
             }
 
@@ -111,7 +111,7 @@ export class DiscountService implements IDiscountService {
                     originalTotal: cartTotal,
                     discountAmount: 0,
                     finalTotal: cartTotal,
-                    message: "Discount code is expired or already used"
+                    message: "Discount code is expired or already used",
                 };
             }
 
@@ -130,7 +130,7 @@ export class DiscountService implements IDiscountService {
                         originalTotal: cartTotal,
                         discountAmount: 0,
                         finalTotal: cartTotal,
-                        message: "Failed to apply discount code"
+                        message: "Failed to apply discount code",
                     };
                 }
 
@@ -142,7 +142,7 @@ export class DiscountService implements IDiscountService {
                         originalTotal: cartTotal,
                         discountAmount: 0,
                         finalTotal: cartTotal,
-                        message: "Failed to apply discount code"
+                        message: "Failed to apply discount code",
                     };
                 }
 
@@ -158,7 +158,7 @@ export class DiscountService implements IDiscountService {
                     originalTotal: cartTotal,
                     discountAmount: discountAmount,
                     finalTotal: finalTotal,
-                    message: `Discount applied! You saved €${discountAmount.toFixed(2)}`
+                    message: `Discount applied! You saved €${discountAmount.toFixed(2)}`,
                 };
             }
             catch (apiError) {
@@ -168,7 +168,7 @@ export class DiscountService implements IDiscountService {
                     originalTotal: cartTotal,
                     discountAmount: 0,
                     finalTotal: cartTotal,
-                    message: "Failed to apply discount code"
+                    message: "Failed to apply discount code",
                 };
             }
         }
@@ -179,7 +179,7 @@ export class DiscountService implements IDiscountService {
                 originalTotal: cartTotal,
                 discountAmount: 0,
                 finalTotal: cartTotal,
-                message: "Failed to apply discount code"
+                message: "Failed to apply discount code",
             };
         }
     }

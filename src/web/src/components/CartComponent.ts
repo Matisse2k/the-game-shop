@@ -1,60 +1,30 @@
-import { CartItemDetail, cartResponse, GetCartResponse } from "@shared/types";
+import { CartItemDetail, cartResponse, GetCartResponse, ApplyDiscountResponse } from "@shared/types";
 import { html } from "@web/helpers/webComponents";
 import { ICartService } from "@web/interfaces/ICartService";
+import { IDiscountService } from "@web/interfaces/IDiscountService";
 import { CartService } from "@web/services/CartService";
+import { DiscountService } from "@web/services/DiscountService";
 
 /**
- * Shopping cart web component that displays cart items, handles item removal,
- * and provides checkout functionality with a responsive UI.
- *
- * Features:
- * - Displays cart items with images, titles, and prices
- * - Confirmation modal for item removal
- * - Order summary with total calculation
- * - Empty cart state with friendly message
- * - Responsive design with flexbox layout
- *
- * @example
- * ```html
- * <cart-component></cart-component>
- * ```
+ * Shopping cart web component with discount code functionality
  */
 class CartComponent extends HTMLElement {
-    /** Service for handling cart operations (add, remove, fetch) */
     private _cartService: ICartService = new CartService();
+    private _discountService: IDiscountService = new DiscountService();
 
-    /**
-     * Lifecycle callback invoked when the component is added to the DOM.
-     * Initializes shadow DOM and triggers the initial render.
-     */
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
         void this.render();
     }
 
-    /**
-     * Renders the complete cart component including styles and markup.
-     * Fetches cart data from the service and displays items or empty state.
-     *
-     * @private
-     * @returns Promise that resolves when rendering is complete
-     */
     private async render(): Promise<void> {
         if (!this.shadowRoot) return;
 
-        // ─── TS-LOGICA: data ophalen ──────────────────────────────────
-        /** Response containing cart items and total from the backend */
+        // Fetch cart data
         const cartresponse: GetCartResponse = await this._cartService.getCart();
-
-        /** Array of cart items to display, empty array if fetch failed */
         const items: CartItemDetail[] = cartresponse.success ? cartresponse.items : [];
+        const total: number = cartresponse.success ? (cartresponse.total || 0) : 0;
 
-        // ─── TS-LOGICA: totale prijs van backend gebruiken ────────────
-        /** Total price calculated by backend, 0 if fetch failed */
-        const total: number = cartresponse.success ? cartresponse.total : 0;
-
-        // ─── STYLES ───────────────────────────────────────────────────
-        /** CSS styles for the cart component with responsive design */
         const style: HTMLElement = html`
       <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -142,17 +112,11 @@ class CartComponent extends HTMLElement {
           height: 48px;
           transition: all 0.3s ease;
           box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
-          position: relative;
-          overflow: hidden;
         }
         .remove-btn:hover {
           background: linear-gradient(135deg, #ff5252, #e53935);
           transform: translateY(-2px);
           box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
-        }
-        .remove-btn:active {
-          transform: translateY(0px);
-          box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
         }
         .remove-btn svg {
           width: 24px;
@@ -174,13 +138,75 @@ class CartComponent extends HTMLElement {
           font-style: italic;
           margin-bottom: 1rem;
         }
+        
+        /* Discount Code Section */
+        .discount-section {
+          margin: 1rem 0;
+          padding: 1rem 0;
+          border-top: 1px solid rgba(255,255,255,0.2);
+          border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .discount-input-group {
+          display: flex;
+          gap: 0.5rem;
+          margin-bottom: 0.75rem;
+        }
+        .discount-input {
+          flex: 1;
+          padding: 0.75rem;
+          border: 1px solid #ccc;
+          border-radius: 8px;
+          font-size: 0.9rem;
+          text-transform: uppercase;
+        }
+        .discount-input:focus {
+          outline: none;
+          border-color: #1e90ff;
+          box-shadow: 0 0 0 2px rgba(30, 144, 255, 0.2);
+        }
+        .apply-discount-btn {
+          background: #28a745;
+          color: white;
+          border: none;
+          border-radius: 8px;
+          padding: 0.75rem 1rem;
+          cursor: pointer;
+          font-weight: bold;
+          transition: background 0.3s;
+          white-space: nowrap;
+        }
+        .apply-discount-btn:hover {
+          background: #218838;
+        }
+        .apply-discount-btn:disabled {
+          background: #6c757d;
+          cursor: not-allowed;
+        }
+        .discount-status {
+          font-size: 0.85rem;
+          margin-top: 0.5rem;
+          padding: 0.5rem;
+          border-radius: 6px;
+          display: none;
+        }
+        .discount-success {
+          background: rgba(40, 167, 69, 0.2);
+          color: #28a745;
+          border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+        .discount-error {
+          background: rgba(220, 53, 69, 0.2);
+          color: #dc3545;
+          border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+        
         .total {
           display: flex;
           justify-content: space-between;
           margin-top: 1rem;
           font-size: 1.2rem;
         }
-        .checkout, .addToCart {
+        .checkout {
           background: #1e90ff;
           color: white;
           width: 100%;
@@ -235,10 +261,9 @@ class CartComponent extends HTMLElement {
       </style>
     `;
 
-        // ─── DYNAMISCHE MARKUP ────────────────────────────────────────
-        /** Main cart elements including items list and order summary */
         const elements: HTMLElement = html`
       <div class="shopping-cart">
+        <h1>Shopping Cart</h1>
         <div class="cart-container">
           <div class="cart-items">
             ${items.length === 0
@@ -268,13 +293,31 @@ class CartComponent extends HTMLElement {
               </div>
             `)}
           </div>
+          
           <div class="order-summary">
             <h2>Order Summary</h2>
             <div>Shipping: Free</div>
+            
+            <!-- Discount Code Section -->
+            <div class="discount-section">
+              <div class="discount-input-group">
+                <input 
+                  type="text" 
+                  id="discountInput" 
+                  class="discount-input" 
+                  placeholder="Enter discount code"
+                  maxlength="20"
+                />
+                <button id="applyDiscount" class="apply-discount-btn">Apply</button>
+              </div>
+              <div id="discountStatus" class="discount-status"></div>
+            </div>
+            
             <div class="total">
               <span>Total:</span>
-              <span>€${typeof total === "number" ? total.toFixed(2) : parseFloat(total).toFixed(2)}</span>
+              <span id="totalAmount">€${total.toFixed(2)}</span>
             </div>
+            
             <button id="checkout" class="checkout">Checkout</button>
           </div>
         </div>
@@ -292,41 +335,26 @@ class CartComponent extends HTMLElement {
       </div>
     `;
 
-        // ─── RENDEREN ──────────────────────────────────────────────────
         this.shadowRoot.innerHTML = "";
         this.shadowRoot.append(style, elements);
-
-        // ─── EVENT LISTENERS ───────────────────────────────────────────
         this.setupEventListeners();
     }
 
-    /**
-     * Sets up all event listeners for cart interactions including:
-     * - Remove button clicks (shows confirmation modal)
-     * - Modal confirmation and cancellation
-     * - Click outside modal to close
-     *
-     * @private
-     */
     private setupEventListeners(): void {
         if (!this.shadowRoot) return;
 
-        /** Confirmation modal element */
         const modal: HTMLElement | null = this.shadowRoot.querySelector("#removeModal");
-
-        /** Confirm removal button in modal */
         const confirmBtn: HTMLElement | null = this.shadowRoot.querySelector("#confirmRemove");
-
-        /** Cancel removal button in modal */
         const cancelBtn: HTMLElement | null = this.shadowRoot.querySelector("#cancelRemove");
+        const discountInput: HTMLInputElement | null = this.shadowRoot.querySelector("#discountInput");
+        const applyDiscountBtn: HTMLElement | null = this.shadowRoot.querySelector("#applyDiscount");
+        const discountStatus: HTMLElement | null = this.shadowRoot.querySelector("#discountStatus");
 
-        /** ID of the game item pending removal, null when no removal is pending */
         let gameIdToRemove: number | null = null;
 
         // Remove button clicks
         this.shadowRoot.querySelectorAll(".remove-btn").forEach(btn => {
             btn.addEventListener("click", e => {
-                /** Button element that was clicked */
                 const target: HTMLElement = e.currentTarget as HTMLElement;
                 gameIdToRemove = parseInt(target.dataset.gameId || "0");
                 modal?.style.setProperty("display", "block");
@@ -336,10 +364,8 @@ class CartComponent extends HTMLElement {
         // Confirm removal
         confirmBtn?.addEventListener("click", async () => {
             if (gameIdToRemove) {
-                /** Result of the remove operation from the service */
                 const result: cartResponse = await this._cartService.removeFromCart(gameIdToRemove);
                 if (result.success) {
-                    // Refresh the cart to reflect changes
                     await this.render();
                 }
                 else {
@@ -363,6 +389,90 @@ class CartComponent extends HTMLElement {
                 gameIdToRemove = null;
             }
         });
+
+        // Discount code application
+        applyDiscountBtn?.addEventListener("click", async () => {
+            await this.handleApplyDiscount(discountInput, applyDiscountBtn, discountStatus);
+        });
+
+        // Enter key in discount input
+        discountInput?.addEventListener("keypress", async e => {
+            if (e.key === "Enter") {
+                await this.handleApplyDiscount(discountInput, applyDiscountBtn, discountStatus);
+            }
+        });
+    }
+
+    private async handleApplyDiscount(
+        discountInput: HTMLInputElement | null,
+        applyBtn: HTMLElement | null,
+        statusElement: HTMLElement | null
+    ): Promise<void> {
+        if (!discountInput || !applyBtn || !statusElement) return;
+
+        const code: string = discountInput.value.trim().toUpperCase();
+
+        if (!code) {
+            this.showDiscountStatus(statusElement, "Please enter a discount code", false);
+            return;
+        }
+
+        // Disable button and show loading state
+        applyBtn.textContent = "Applying...";
+        if (applyBtn instanceof HTMLButtonElement) {
+            applyBtn.disabled = true;
+        }
+
+        try {
+            const result: ApplyDiscountResponse = await this._discountService.applyDiscountCode(code);
+
+            if (result.success) {
+                // Update the total display immediately
+                const totalElement: HTMLElement | null = this.shadowRoot?.querySelector("#totalAmount") || null;
+                if (totalElement) {
+                    totalElement.textContent = `€${result.finalTotal.toFixed(2)}`;
+                }
+
+                this.showDiscountStatus(statusElement,
+                    `Discount applied! You saved €${result.discountAmount.toFixed(2)}`,
+                    true
+                );
+
+                // Clear the input
+                discountInput.value = "";
+
+                // Hide apply button since discount is applied
+                applyBtn.style.display = "none";
+                discountInput.style.display = "none";
+            }
+            else {
+                this.showDiscountStatus(statusElement, result.message || "Failed to apply discount code", false);
+            }
+        }
+        catch (error) {
+            console.error("Error applying discount:", error);
+            this.showDiscountStatus(statusElement, "Network error while applying discount", false);
+        }
+        finally {
+            // Reset button state
+            applyBtn.textContent = "Apply";
+            if (applyBtn instanceof HTMLButtonElement) {
+                applyBtn.disabled = false;
+            }
+        }
+    }
+
+    private showDiscountStatus(statusElement: HTMLElement, message: string, isSuccess: boolean): void {
+        statusElement.textContent = message;
+        statusElement.className = `discount-status ${isSuccess ? "discount-success" : "discount-error"}`;
+        statusElement.style.display = "block";
+
+        // Hide the status message after 5 seconds
+        setTimeout(() => {
+            if (!isSuccess) { // Only hide error messages automatically
+                statusElement.style.display = "none";
+            }
+        }, 5000);
     }
 }
 

@@ -6,13 +6,10 @@ import { LoginController } from "./controllers/LoginController";
 import { UserController } from "./controllers/UserController";
 import { FavoriteGameController } from "./controllers/WishGameController";
 import { ProductController } from "./controllers/ProductController";
-// import { GetGameController } from "./controllers/GetGameController";
 import { ContactFormController } from "./controllers/ContactFormController";
 import { LibraryController } from "./controllers/LibraryController";
-// import { LoginController } from "./controllers/LoginController";
-// import { UserController } from "./controllers/UserController";
 import { CartController } from "./controllers/CartController";
-import { DiscountController } from "./controllers/DiscountController"; // Nieuwe import
+import { DiscountController } from "./controllers/DiscountController"; // NIEUWE IMPORT
 import { ImportPriceController } from "./controllers/ImportPriceController";
 
 // Create a router
@@ -32,7 +29,7 @@ const userController: UserController = new UserController();
 const libraryController: LibraryController = new LibraryController();
 const favoriteGameController: FavoriteGameController = new FavoriteGameController();
 const cartController: CartController = new CartController();
-const discountController: DiscountController = new DiscountController(); // Nieuwe controller
+const discountController: DiscountController = new DiscountController(); // NIEUWE CONTROLLER
 const importPriceController: ImportPriceController = new ImportPriceController();
 
 // Import prices
@@ -106,7 +103,7 @@ router.get("/get/cart/", (req, res) => cartController.getCart(req, res));
 // Deletes a product from the cart
 router.delete("/cart/:id", (req, res) => cartController.removeFromCart(req, res));
 
-// ─── DISCOUNT CODE ENDPOINTS ───────────────────────────────────────
+// ─── DISCOUNT CODE ENDPOINTS (NIEUWE ROUTES) ───────────────────────
 // Validate discount code (doesn't apply it)
 router.get("/discount/validate/:code", (req, res) => discountController.validateDiscountCode(req, res));
 
@@ -115,6 +112,3 @@ router.get("/discount/all", (req, res) => discountController.getAllDiscountCodes
 
 // Apply discount code to user's cart
 router.post("/discount/apply", (req, res) => discountController.applyDiscountCode(req, res));
-
-// Remove discount code from user's cart
-router.delete("/discount/remove", (req, res) => discountController.removeDiscountCode(req, res));

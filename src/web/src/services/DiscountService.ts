@@ -31,17 +31,18 @@ export class DiscountService implements IDiscountService {
             if (!response.ok) {
                 return {
                     success: false,
-                    message: response.status === 404 ? "Discount code not found" : "Failed to validate discount code"
+                    message: response.status === 404 ? "Discount code not found" : "Failed to validate discount code",
                 };
             }
 
             const data: DiscountCodeResponse = await response.json() as DiscountCodeResponse;
             return data;
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Error validating discount code:", error);
             return {
                 success: false,
-                message: "Network error while validating discount code"
+                message: "Network error while validating discount code",
             };
         }
     }
@@ -68,7 +69,8 @@ export class DiscountService implements IDiscountService {
 
             const data: DiscountCode[] = await response.json() as DiscountCode[];
             return data;
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Error fetching discount codes:", error);
             return [];
         }
@@ -97,20 +99,21 @@ export class DiscountService implements IDiscountService {
                     originalTotal: 0,
                     discountAmount: 0,
                     finalTotal: 0,
-                    message: response.status === 404 ? "Discount code not found" : "Failed to apply discount code"
+                    message: response.status === 404 ? "Discount code not found" : "Failed to apply discount code",
                 };
             }
 
             const data: ApplyDiscountResponse = await response.json() as ApplyDiscountResponse;
             return data;
-        } catch (error) {
+        }
+        catch (error) {
             console.error("Error applying discount code:", error);
             return {
                 success: false,
                 originalTotal: 0,
                 discountAmount: 0,
                 finalTotal: 0,
-                message: "Network error while applying discount code"
+                message: "Network error while applying discount code",
             };
         }
     }
