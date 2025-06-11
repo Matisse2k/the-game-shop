@@ -27,31 +27,62 @@ class CartComponent extends HTMLElement {
 
         const style: HTMLElement = html`
       <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { 
+          box-sizing: border-box; 
+          margin: 0; 
+          padding: 0; 
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
         .shopping-cart {
-          padding: 2rem;
-          font-family: Arial, sans-serif;
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 2rem 20px;
         }
+        
         h1 {
-          font-size: 2rem;
-          font-style: italic;
-          margin-bottom: 1rem;
+          font-size: 2.2rem;
+          font-weight: 600;
+          margin-bottom: 2rem;
+          color: rgb(255, 255, 255);
+          text-align: center;
+          position: relative;
+          padding-bottom: 0.5rem;
         }
+        
+        h1::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 80px;
+          height: 3px;
+          background-color: #ecae20;
+        }
+        
         .cart-container {
           display: flex;
           gap: 2rem;
           flex-wrap: wrap;
         }
+        
         .cart-items {
           flex: 3;
-          background: #f9f9f9;
-          padding: 1.5rem;
-          border-radius: 10px;
+          background: white;
+          padding: 2rem;
+          border-radius: 20px;
           min-height: 300px;
           display: flex;
           flex-direction: column;
+          box-shadow: 0 8px 25px rgba(55, 62, 152, 0.15);
+          transition: box-shadow 0.3s ease;
         }
+        
+        .cart-items:hover {
+          box-shadow: 0 12px 35px rgba(55, 62, 152, 0.2);
+        }
+        
         .empty-cart {
           display: flex;
           flex-direction: column;
@@ -59,50 +90,83 @@ class CartComponent extends HTMLElement {
           justify-content: center;
           flex: 1;
           text-align: center;
-          color: #666;
-          padding: 2rem;
+          color: #888;
+          padding: 3rem;
         }
+        
         .empty-cart-icon {
           font-size: 120px;
           margin-bottom: 1.5rem;
           opacity: 0.5;
-          color: #666;
+          color: #373e98;
         }
+        
         .empty-cart h3 {
-          font-size: 1.5rem;
+          font-size: 1.8rem;
           margin-bottom: 0.5rem;
-          color: #333;
+          color: #373e98;
+          font-weight: 600;
         }
+        
         .empty-cart p {
-          font-size: 1rem;
-          color: #666;
+          font-size: 1.1rem;
+          color: #888;
         }
+        
         .item {
           display: flex;
           align-items: center;
           gap: 1.5rem;
           margin-bottom: 2rem;
-          border-bottom: 1px solid #ccc;
-          padding-bottom: 1rem;
+          border-bottom: 1px solid rgba(55, 62, 152, 0.1);
+          padding-bottom: 1.5rem;
+          transition: transform 0.3s ease;
         }
+        
+        .item:hover {
+          transform: translateY(-2px);
+        }
+        
         .item img {
           width: 180px;
-          height: auto;
-          border-radius: 10px;
+          height: 120px;
+          border-radius: 15px;
+          object-fit: cover;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+          transition: transform 0.3s ease;
         }
-        .info { flex: 1; }
+        
+        .item img:hover {
+          transform: scale(1.05);
+        }
+        
+        .info { 
+          flex: 1; 
+        }
+        
+        .info h3 {
+          color: #373e98;
+          font-size: 1.3rem;
+          font-weight: 600;
+          margin-bottom: 0.5rem;
+        }
+        
         .price {
           font-weight: bold;
-          background: #e0e0e0;
+          background: linear-gradient(135deg, #ecae20, #f4c430);
+          color: white;
           padding: 0.75rem 1.25rem;
-          border-radius: 12px;
+          border-radius: 25px;
           font-size: 1.1rem;
+          box-shadow: 0 4px 12px rgba(236, 174, 32, 0.3);
+          text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
         }
+        
         .remove-btn {
           background: linear-gradient(135deg, #ff6b6b, #ff5252);
           color: white;
           border: none;
-          border-radius: 12px;
+          border-radius: 50%;
           padding: 0.75rem;
           cursor: pointer;
           display: flex;
@@ -113,11 +177,13 @@ class CartComponent extends HTMLElement {
           transition: all 0.3s ease;
           box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
         }
+        
         .remove-btn:hover {
           background: linear-gradient(135deg, #ff5252, #e53935);
-          transform: translateY(-2px);
+          transform: translateY(-2px) scale(1.05);
           box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
         }
+        
         .remove-btn svg {
           width: 24px;
           height: 24px;
@@ -127,95 +193,156 @@ class CartComponent extends HTMLElement {
           stroke-linecap: round;
           stroke-linejoin: round;
         }
+        
         .order-summary {
           flex: 1;
-          background: #003b63;
+          background: linear-gradient(135deg, #373e98, #4a5bc4);
           color: white;
-          padding: 1.5rem;
-          border-radius: 10px;
+          padding: 2rem;
+          border-radius: 20px;
+          box-shadow: 0 8px 25px rgba(55, 62, 152, 0.3);
+          min-height: fit-content;
         }
+        
         .order-summary h2 {
-          font-style: italic;
-          margin-bottom: 1rem;
+          font-size: 1.8rem;
+          font-weight: 600;
+          margin-bottom: 1.5rem;
+          text-align: center;
+          position: relative;
+          padding-bottom: 0.5rem;
+        }
+        
+        .order-summary h2::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 60px;
+          height: 2px;
+          background-color: #ecae20;
+        }
+        
+        .shipping-line {
+          color: rgba(255,255,255,0.8);
+          margin: 1rem 0;
+          font-size: 1rem;
         }
         
         /* Discount Code Section */
         .discount-section {
-          margin: 1rem 0;
-          padding: 1rem 0;
+          margin: 1.5rem 0;
+          padding: 1.5rem 0;
           border-top: 1px solid rgba(255,255,255,0.2);
           border-bottom: 1px solid rgba(255,255,255,0.2);
         }
+        
         .discount-input-group {
           display: flex;
-          gap: 0.5rem;
-          margin-bottom: 0.75rem;
+          gap: 0.75rem;
+          margin-bottom: 1rem;
         }
+        
         .discount-input {
           flex: 1;
-          padding: 0.75rem;
-          border: 1px solid #ccc;
-          border-radius: 8px;
-          font-size: 0.9rem;
+          padding: 0.875rem;
+          border: 2px solid rgba(255,255,255,0.3);
+          border-radius: 25px;
+          font-size: 0.95rem;
           text-transform: uppercase;
+          background: rgba(255,255,255,0.1);
+          color: white;
+          transition: all 0.3s ease;
         }
+        
+        .discount-input::placeholder {
+          color: rgba(255,255,255,0.6);
+        }
+        
         .discount-input:focus {
           outline: none;
-          border-color: #1e90ff;
-          box-shadow: 0 0 0 2px rgba(30, 144, 255, 0.2);
+          border-color: #ecae20;
+          background: rgba(255,255,255,0.15);
+          box-shadow: 0 0 0 3px rgba(236, 174, 32, 0.2);
         }
+        
         .apply-discount-btn {
-          background: #28a745;
-          color: white;
+          background: linear-gradient(135deg, #ecae20, #f4c430);
+          color: #373e98;
           border: none;
-          border-radius: 8px;
-          padding: 0.75rem 1rem;
+          border-radius: 25px;
+          padding: 0.875rem 1.5rem;
           cursor: pointer;
           font-weight: bold;
-          transition: background 0.3s;
+          transition: all 0.3s ease;
           white-space: nowrap;
+          box-shadow: 0 4px 12px rgba(236, 174, 32, 0.3);
         }
+        
         .apply-discount-btn:hover {
-          background: #218838;
+          background: linear-gradient(135deg, #f4c430, #ecae20);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(236, 174, 32, 0.4);
         }
+        
         .apply-discount-btn:disabled {
           background: #6c757d;
           cursor: not-allowed;
+          transform: none;
+          box-shadow: none;
         }
+        
         .discount-status {
-          font-size: 0.85rem;
-          margin-top: 0.5rem;
-          padding: 0.5rem;
-          border-radius: 6px;
+          font-size: 0.9rem;
+          margin-top: 0.75rem;
+          padding: 0.75rem;
+          border-radius: 15px;
           display: none;
+          text-align: center;
         }
+        
         .discount-success {
           background: rgba(40, 167, 69, 0.2);
           color: #28a745;
           border: 1px solid rgba(40, 167, 69, 0.3);
         }
+        
         .discount-error {
           background: rgba(220, 53, 69, 0.2);
-          color: #dc3545;
+          color: #ff6b6b;
           border: 1px solid rgba(220, 53, 69, 0.3);
         }
         
         .total {
           display: flex;
           justify-content: space-between;
-          margin-top: 1rem;
-          font-size: 1.2rem;
+          margin-top: 1.5rem;
+          font-size: 1.4rem;
+          font-weight: bold;
+          padding-top: 1rem;
+          border-top: 1px solid rgba(255,255,255,0.3);
         }
+        
         .checkout {
-          background: #1e90ff;
-          color: white;
+          background: linear-gradient(135deg, #ecae20, #f4c430);
+          color: #373e98;
           width: 100%;
-          padding: 0.75rem;
-          margin-top: 1rem;
+          padding: 1rem;
+          margin-top: 1.5rem;
           border: none;
-          border-radius: 12px;
+          border-radius: 25px;
           cursor: pointer;
           font-weight: bold;
+          font-size: 1.1rem;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 15px rgba(236, 174, 32, 0.3);
+        }
+        
+        .checkout:hover {
+          background: linear-gradient(135deg, #f4c430, #ecae20);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(236, 174, 32, 0.4);
         }
         
         /* Modal styles */
@@ -228,35 +355,118 @@ class CartComponent extends HTMLElement {
           width: 100%;
           height: 100%;
           background-color: rgba(0,0,0,0.5);
+          backdrop-filter: blur(5px);
         }
+        
         .modal-content {
-          background-color: white;
+          background: linear-gradient(135deg, white, #f8f9fa);
           margin: 15% auto;
-          padding: 20px;
-          border-radius: 10px;
-          width: 300px;
+          padding: 2rem;
+          border-radius: 20px;
+          width: 350px;
           text-align: center;
+          box-shadow: 0 20px 40px rgba(0,0,0,0.3);
         }
+        
+        .modal-content p {
+          color: #373e98;
+          font-size: 1.1rem;
+          margin-bottom: 1.5rem;
+          font-weight: 500;
+        }
+        
         .modal-buttons {
-          margin-top: 20px;
+          margin-top: 1.5rem;
           display: flex;
-          gap: 10px;
+          gap: 1rem;
           justify-content: center;
         }
+        
         .modal-btn {
-          padding: 10px 20px;
+          padding: 0.75rem 1.5rem;
           border: none;
-          border-radius: 5px;
+          border-radius: 25px;
           cursor: pointer;
           font-weight: bold;
+          font-size: 1rem;
+          transition: all 0.3s ease;
         }
+        
         .modal-btn.yes {
-          background: #ff4444;
+          background: linear-gradient(135deg, #ff6b6b, #ff5252);
           color: white;
+          box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
         }
+        
+        .modal-btn.yes:hover {
+          background: linear-gradient(135deg, #ff5252, #e53935);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
+        }
+        
         .modal-btn.no {
-          background: #ccc;
-          color: black;
+          background: linear-gradient(135deg, #6c757d, #5a6268);
+          color: white;
+          box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+        
+        .modal-btn.no:hover {
+          background: linear-gradient(135deg, #5a6268, #495057);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(108, 117, 125, 0.4);
+        }
+
+        @media (max-width: 768px) {
+          .cart-container {
+            flex-direction: column;
+          }
+          
+          .cart-items {
+            padding: 1.5rem;
+          }
+          
+          .item {
+            flex-direction: column;
+            text-align: center;
+          }
+          
+          .item img {
+            width: 150px;
+            height: 100px;
+          }
+          
+          .order-summary {
+            padding: 1.5rem;
+          }
+          
+          h1 {
+            font-size: 1.8rem;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .shopping-cart {
+            padding: 1rem 15px;
+          }
+          
+          .discount-input-group {
+            flex-direction: column;
+            gap: 0.5rem;
+          }
+          
+          .apply-discount-btn {
+            width: 100%;
+          }
+          
+          .modal-content {
+            width: 300px;
+            padding: 1.5rem;
+          }
+          
+          .modal-buttons {
+            flex-direction: column;
+            gap: 0.75rem;
+          }
         }
       </style>
     `;
