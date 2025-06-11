@@ -248,9 +248,6 @@ class GamesPageComponent extends HTMLElement {
             card.classList.add("game-card");
             card.addEventListener("click", () => this.navigateToGameDetails(game.id));
 
-            // Format price if available
-            // const priceDisplay = game.price ? `$${game.price.toFixed(2)}` : "Free";
-
             // Create HTML structure
             card.innerHTML = `
                 <div class="game-img" style="background-image: url(${game.image})"></div>
@@ -276,7 +273,7 @@ class GamesPageComponent extends HTMLElement {
         });
     }
 
-    private navigateToGameDetails(gameId: string): void {
+    private navigateToGameDetails(gameId: number): void {
         window.location.href = `/game-details.html?id=${gameId}`;
     }
 }

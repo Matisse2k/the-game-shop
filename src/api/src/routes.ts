@@ -8,10 +8,12 @@ import { FavoriteGameController } from "./controllers/WishGameController";
 import { ProductController } from "./controllers/ProductController";
 // import { GetGameController } from "./controllers/GetGameController";
 import { ContactFormController } from "./controllers/ContactFormController";
-// import { LibraryController } from "./controllers/LibraryController";
+import { LibraryController } from "./controllers/LibraryController";
 // import { LoginController } from "./controllers/LoginController";
 // import { UserController } from "./controllers/UserController";
 import { MailController } from "./controllers/MailController";
+import { CartController } from "./controllers/CartController";
+import { ImportPriceController } from "./controllers/ImportPriceController";
 
 // Create a router
 export const router: Router = Router();
@@ -27,9 +29,14 @@ const contactFormController: ContactFormController = new ContactFormController()
 const registerController: RegisterController = new RegisterController();
 const loginController: LoginController = new LoginController();
 const userController: UserController = new UserController();
-// const libraryController: LibraryController = new LibraryController();
+const libraryController: LibraryController = new LibraryController();
 const favoriteGameController: FavoriteGameController = new FavoriteGameController();
 const mailController: MailController = new MailController();
+const cartController: CartController = new CartController();
+const importPriceController: ImportPriceController = new ImportPriceController();
+
+// Import prices
+router.get("/prices", (req, res) => importPriceController.importPrices(req, res));
 
 // Creates a user after registration
 router.post("/check-user", (req, res) => registerController.checkExistingUser(req, res));
@@ -50,6 +57,7 @@ router.use(sessionMiddleware);
 router.get("/session", (req, res) => welcomeController.getSession(req, res));
 router.delete("/session", (req, res) => welcomeController.deleteSession(req, res));
 router.get("/welcome", (req, res) => welcomeController.getWelcome(req, res));
+router.get("/games/wishlist", (req, res) => favoriteGameController.getFavoriteGames(req, res));
 
 router.get("/games/images", (req, res) => new ProductController().getAllGameImages(req, res));
 router.get("/games/images/:id", (req, res) => new ProductController().getGameImageById(req, res));
@@ -72,9 +80,30 @@ router.delete("/games/favorite/:id", (req, res) => favoriteGameController.delete
 router.use(requireValidSessionMiddleware);
 
 // Gets user info
+
+router.get("/games", (req, res) => new ProductController().getAllGames(req, res));
+router.get("/games/:id", (req, res) => new ProductController().getGameById(req, res));
+router.post("/contact", (req, res) => contactFormController.createContactForm(req, res));
+
+// NOTE: After this line, a ll endpoints will require a valid session.
+router.post("/games/wishlist/:id", (req, res) => favoriteGameController.addFavorite(req, res));
+router.delete("/games/wishlist/:id", (req, res) => favoriteGameController.deleteFavorite(req, res));
+// NOTE: After this line, all endpoints will require a valid session.
+router.use(requireValidSessionMiddleware);
+
+router.delete("/usersession", (req, res) => userController.deleteUserSession(req, res));
+
+// Gets use r info
 router.get("/user", (req, res) => userController.getLoggedInUser(req, res));
+
 // Gets game from user
-// router.get("/usergame", (req, res) => libraryController.getOwnedGamesByUser(req, res));
+router.get("/usergame", (req, res) => libraryController.getOwnedGamesByUser(req, res));
+router.get("/usergame/favorite", (req, res) => libraryController.getFavoritedGamesByUser(req, res));
+router.get("/game/:id", (req, res) => libraryController.getGameById(req, res));
+
+// Add/Remove game from favorites
+router.get("/addfavorite/:id", (req, res) => libraryController.addGameFavorite(req, res));
+router.get("/deletefavorite/:id", (req, res) => libraryController.removeGameFavorite(req, res));
 
 router.get("/secret", (req, res) => welcomeController.getSecret(req, res));
 
@@ -86,11 +115,14 @@ router.get("/products", (_req, _res) => {
 router.get("/products/:id", (_req, _res) => {
     throw new Error("Return a specific product");
 });
+// adds a product to the cart
+router.post("/cart", (req, res) => cartController.addToCart(req, res));
 
 router.post("/cart/add", (_req, _res) => {
     throw new Error("Add product to the cart");
 });
+// gets all products in the cart
+router.get("/get/cart/", (req, res) => cartController.getCart(req, res));
 
-router.get("/cart", (_req, _res) => {
-    throw new Error("Return a list of products in the cart and the total price");
-});
+// Deletes a product from the cart
+router.delete("/cart/:id", (req, res) => cartController.removeFromCart(req, res));

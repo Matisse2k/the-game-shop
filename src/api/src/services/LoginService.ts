@@ -1,10 +1,12 @@
 import { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
 import { ILoginService } from "@api/interfaces/ILoginService";
+import { compare } from "bcrypt-ts";
 import crypto from "crypto";
 
 type userIdResult = {
     id: number;
+    password: string;
 };
 
 export class LoginService implements ILoginService {
@@ -17,16 +19,20 @@ export class LoginService implements ILoginService {
             const result: userIdResult[] = await this._databaseService.query<userIdResult[]>(
                 connection,
                 `
-                SELECT id
+                SELECT id, password
                 FROM user
                 WHERE username = ?
-                AND password = SHA2(?, 256)
                 `,
-                username,
-                password
+                username
             );
-
+            // Check if user exists
             if (result.length !== 1) {
+                return undefined;
+            }
+
+            const storedHashedPassword: string = result[0].password;
+            const isMatch: boolean = await compare(password, storedHashedPassword);
+            if (!isMatch) {
                 return undefined;
             }
 

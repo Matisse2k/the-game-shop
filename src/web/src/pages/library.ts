@@ -50,6 +50,30 @@ const styles: string = css`
   text-decoration: underline;
 }
 
+.play-button {
+  padding: 10px 22px;
+  background: #ecae20;
+  color: #373e98;
+  border: none;
+  cursor: pointer;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(236, 174, 32, 0.3);
+}
+
+.play-button:hover {
+  background: white;
+  color: #373e98;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(236, 174, 32, 0.4);
+}
+
+.play-button a {
+  color: #373e98;
+  text-decoration: none;
+}
 
 @media screen and (max-width: 1150px) {
   .content {
@@ -66,7 +90,6 @@ const styles: string = css`
     height: auto;
   }
 }
-
 `;
 export class LibraryPage extends HTMLElement {
     private _userService: UserService = new UserService();
@@ -127,7 +150,7 @@ export class LibraryPage extends HTMLElement {
 
         this.shadowRoot.append(...elements);
 
-        // ✅ Listen for event
+        // Listen for event
         const gameListComponent: Element | null = this.shadowRoot.querySelector("gamelist-component");
 
         gameListComponent?.addEventListener("game-selected", (e: Event) => {
@@ -141,6 +164,7 @@ export class LibraryPage extends HTMLElement {
                 infoContainer.innerHTML = `
                   <h2 style="color: #fff;">${game.title}</h2>
                   <img src="${game.image}" alt="${game.title}" style="width: 100%; max-height: 300px; object-fit: contain; border-radius: 10px; margin: 1rem 0;" />
+                  <button class="play-button"><a href="${game.url}">Play Game</a></button>
                   <p style="color: #ccc;"><strong>Price:</strong> €${game.price}</p>
                   <div class="description" style="color: #eee; margin-top: 1rem;">
                     ${game.description}

@@ -207,6 +207,37 @@ const styles: string = css`
   text-decoration: none;
 }
 
+/* NIEUWE CART BUTTON STYLING */
+.cart-button {
+  background: #ecae20 !important;
+  color: #373e98 !important;
+  border: none;
+  border-radius: 50%;
+  padding: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  transition: all 0.3s ease;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(236, 174, 32, 0.4);
+  margin-right: 10px;
+}
+
+.cart-button:hover {
+  background: white !important;
+  color: #373e98 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(236, 174, 32, 0.5);
+}
+
+.cart-button:active {
+  transform: translateY(0px);
+  box-shadow: 0 2px 8px rgba(236, 174, 32, 0.4);
+}
+
 .user-profile {
   display: flex;
   align-items: center;
@@ -333,6 +364,12 @@ const styles: string = css`
     font-size: 14px;
   }
 
+  .cart-button {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+  }
+
   .nav-links {
     width: 220px;
   }
@@ -350,6 +387,13 @@ const styles: string = css`
   .right-section button {
     padding: 7px 14px;
     font-size: 13px;
+  }
+
+  .cart-button {
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+    margin-right: 5px;
   }
   
   .user-profile p {
@@ -369,6 +413,7 @@ export class NavigationComponent extends HTMLElement {
     private navLinks: HTMLElement | null = null;
     private userDropdown: HTMLElement | null = null;
     private logoutBtn: HTMLElement | null = null;
+    private cartButton: HTMLElement | null = null; // NIEUW
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -393,10 +438,10 @@ export class NavigationComponent extends HTMLElement {
 
         <ul class="nav-links" id="navLinks">
           <li><a href="games.html"><img src="assets/images/allgames.png" alt="All Games" class="menu-icon"><span class="menu-text">All Games</span></a></li>
-          <li><a href="/library"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
+          <li><a href="library.html"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
           <li><a href="#"><img src="assets/images/recentlyplayed.png" alt="Recently Played" class="menu-icon"><span class="menu-text">Recently Played</span></a></li>
           <li><a href="#"><img src="assets/images/favourite.png" alt="Favorites" class="menu-icon"><span class="menu-text">Favorites</span></a></li>
-          <li><a href="#"><img src="assets/images/wishlist.png" alt="Wishlist" class="menu-icon"><span class="menu-text">Wishlist</span></a></li>
+          <li><a href="wishlist.html"><img src="assets/images/wishlist.png" alt="Wishlist" class="menu-icon"><span class="menu-text">Wishlist</span></a></li>
           <li><a href="#"><img src="assets/images/pointshop.png" alt="Point Shop" class="menu-icon"><span class="menu-text">Point Shop</span></a></li>
         </ul>
 
@@ -440,6 +485,7 @@ export class NavigationComponent extends HTMLElement {
         this.navLinks = this.shadowRoot.getElementById("navLinks");
         this.userDropdown = this.shadowRoot.getElementById("userDropdown");
         this.logoutBtn = this.shadowRoot.getElementById("logoutBtn");
+        this.cartButton = this.shadowRoot.getElementById("cartButton"); // NIEUW
     }
 
     private setupEventListeners(): void {
@@ -452,7 +498,12 @@ export class NavigationComponent extends HTMLElement {
 
         // Logout button event
         this.logoutBtn?.addEventListener("click", () => {
-            this.logout();
+            void this.logout();
+        });
+
+        // NIEUW: Cart button event
+        this.cartButton?.addEventListener("click", () => {
+            window.location.href = "/cart.html"; // Of jouw cart route
         });
 
         // Close nav menu when clicking outside
@@ -487,11 +538,18 @@ export class NavigationComponent extends HTMLElement {
 
                 if (userInfo) {
                     profileSection.innerHTML = `
+                        <button class="cart-button" id="cartButton" title="View Cart">🛒</button>
                         <div class="user-profile" id="userProfileBtn">
                             <p>${userInfo.username}</p>
                             <img class="user-icon" src="assets/images/default-user.png">
                         </div>
                     `;
+
+                    // NIEUW: Initialize cart button after innerHTML update
+                    this.cartButton = this.shadowRoot.getElementById("cartButton");
+                    this.cartButton?.addEventListener("click", () => {
+                        window.location.href = "cart.html"; // Of jouw cart route
+                    });
 
                     const userProfileBtn: HTMLElement | null = this.shadowRoot.getElementById("userProfileBtn");
                     userProfileBtn?.addEventListener("click", e => {
@@ -499,6 +557,10 @@ export class NavigationComponent extends HTMLElement {
                         this.userDropdown?.classList.toggle("active");
                         this.navLinks?.classList.remove("active");
                     });
+                }
+                else {
+                    // Delete the session cookie
+                    document.cookie = "session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
                 }
             }
             catch (error) {
@@ -513,13 +575,14 @@ export class NavigationComponent extends HTMLElement {
 
     private showLoginButtons(container: HTMLElement): void {
         container.innerHTML = `
-            <a href="/login"><button>Login</button></a>
-            <a href="/register"><button>Register</button></a>
+            <a href="login.html"><button>Login</button></a>
+            <a href="register.html"><button>Register</button></a>
         `;
     }
 
-    private logout(): void {
-        // Delete the session cookie
+    private async logout(): Promise<void> {
+        // Delete the session
+        await this._userService.deleteUserSession();
         document.cookie = "session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 
         // Refresh the page

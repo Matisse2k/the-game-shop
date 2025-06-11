@@ -236,6 +236,9 @@ export class LoginPageComponent extends HTMLElement {
             password: password,
         };
 
+        console.log(userData.username);
+        console.log(userData.password);
+
         const result: LoginResult | undefined = await this._loginService.loginUser(userData);
         const errorList: HTMLUListElement = this._formElement.querySelector(".error-list") as HTMLUListElement;
 

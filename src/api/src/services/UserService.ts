@@ -1,4 +1,4 @@
-import { PoolConnection } from "mysql2/promise";
+import { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { DatabaseService } from "./DatabaseService";
 import { IUserService } from "@api/interfaces/IUserService";
 import { LoggedInUser } from "@shared/types";
@@ -12,12 +12,12 @@ export class UserService implements IUserService {
         try {
             const result: LoggedInUser[] = await this._databaseService.query<LoggedInUser[]>(
                 connection,
-                    `
+                `
                     SELECT username, email
                     FROM user
                     WHERE id = ?
                     `,
-                    userId
+                userId
             );
 
             if (result.length !== 1) {
@@ -34,4 +34,27 @@ export class UserService implements IUserService {
             connection.release();
         }
     }
+
+    public async deleteSession(userId: number | undefined): Promise<boolean> {
+        const connection: PoolConnection = await this._databaseService.openConnection();
+
+        try {
+            const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
+                connection,
+                `
+                DELETE FROM session
+                WHERE userId = ?
+                `,
+                userId
+            );
+
+            return result.affectedRows > 0;
+        }
+        catch (e: unknown) {
+            throw new Error(`Failed to delete session: ${e}`);
+        }
+        finally {
+            connection.release();
+        }
+    };
 }
