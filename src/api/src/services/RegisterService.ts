@@ -13,8 +13,10 @@ export class RegisterService implements IRegisterService {
         try {
             const userExists: LoggedInUser | undefined = await this.checkExistingUser(User.username, User.email);
 
-            if (userExists?.email === "" && userExists.username === "") {
-                return;
+            // FIX: De logica was omgekeerd! Als user NIET bestaat, dan kunnen we hem aanmaken
+            if (userExists) {
+                // User bestaat al, gooi een error
+                throw new Error("User already exists with this username or email");
             }
             else {
                 // Hash the password using bcrypt (10 salt rounds)
