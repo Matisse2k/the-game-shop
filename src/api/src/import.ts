@@ -6,6 +6,7 @@ import { PoolConnection } from "mysql2/promise";
 class Importer {
     private readonly _externalGameService: ExternalGameService = new ExternalGameService();
     private readonly _databaseService: DatabaseService = new DatabaseService();
+
     public async import(): Promise<void> {
         const games: ExternalGameApiResponse[] = await this._externalGameService.getGames();
 
