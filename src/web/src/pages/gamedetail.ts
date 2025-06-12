@@ -6,6 +6,7 @@ import { LoggedInUser } from "@shared/types";
 import { UserService } from "@web/services/UserService";
 import { ICartService } from "@web/interfaces/ICartService";
 import { CartService } from "@web/services/CartService";
+import { NavigationComponent } from "@web/components/NavigationComponent";
 
 class GameDetailsPageComponent extends HTMLElement {
     private gameService: GetGameService = new GetGameService();
@@ -139,6 +140,9 @@ class GameDetailsPageComponent extends HTMLElement {
                 buyButton.textContent = "Added to Cart!";
                 buyButton.style.backgroundColor = "#28a745";
 
+                // Update cart counter in navigation
+                this.updateNavigationCartCounter();
+
                 // Optional: Show success message
                 this.showSuccessMessage("Product added to cart!");
 
@@ -170,6 +174,13 @@ class GameDetailsPageComponent extends HTMLElement {
             setTimeout(() => {
                 buyButton.textContent = "Buy Now";
             }, 2000);
+        }
+    }
+
+    private updateNavigationCartCounter(): void {
+        const navigationElement: NavigationComponent | null = document.querySelector("webshop-navigation");
+        if (navigationElement) {
+            void navigationElement.refreshCartCounter();
         }
     }
 
@@ -544,28 +555,18 @@ class GameDetailsPageComponent extends HTMLElement {
                     <h1 class="game-title">${this.game?.title ?? "Game Title"}</h1>
                     </div>
                     
-                    <div class="game-content">
-                        <div class="game-header">
-                            <div class="game-title-container">
-                             
-                            </div>
-                            
-                            <div class="action-buttons">
-                                <!-- Wishlist heart button -->
-                                <button  class="action-button" id="wishlist-btn" title="Add to wishlist">
-                                    <img src="assets/images/wishlist.png" alt="Wishlist" class="wishlist-icon">
-                                </button>
-                                <!-- Plus button for adding -->
-                                <button class="action-button" id="add-btn" title="Add">
-                                    <i class="fas fa-plus"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="game-price"></div>
-                    
-                        </div>
+                    <div class="action-buttons">
+                        <!-- Wishlist heart button -->
+                        <button  class="action-button" id="wishlist-btn" title="Add to wishlist">
+                            <img src="assets/images/wishlist.png" alt="Wishlist" class="wishlist-icon">
+                        </button>
+                        <!-- Plus button for adding -->
+                        <button class="action-button" id="add-btn" title="Add">
+                            <i class="fas fa-plus"></i>
+                        </button>
                     </div>
                 </div>
+                
                 <div class="game-price">
                     €${this.game?.price ?? "69,99"}
                 </div>
@@ -583,8 +584,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 </div>
             </div>
             </div>
-        </div>
-    `;
+        `;
 
         const wishlistBtn: HTMLElement | null = this.shadowRoot!.querySelector("#wishlist-btn");
         if (wishlistBtn) {
