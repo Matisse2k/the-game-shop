@@ -14,6 +14,7 @@ import { LibraryController } from "./controllers/LibraryController";
 import { MailController } from "./controllers/MailController";
 import { CartController } from "./controllers/CartController";
 import { ImportPriceController } from "./controllers/ImportPriceController";
+import { ProfileController } from "@api/controllers/ProfileController";
 
 // Create a router
 export const router: Router = Router();
@@ -34,6 +35,7 @@ const favoriteGameController: FavoriteGameController = new FavoriteGameControlle
 const mailController: MailController = new MailController();
 const cartController: CartController = new CartController();
 const importPriceController: ImportPriceController = new ImportPriceController();
+const profileController: ProfileController = new ProfileController();
 
 // Import prices
 router.get("/prices", (req, res) => importPriceController.importPrices(req, res));
@@ -47,6 +49,12 @@ router.post("/send-verification-email", (req, res) => mailController.sendVerific
 router.post("/verify-email-code", (req, res) => mailController.verifyCode(req, res));
 router.post("/resend-verification-code", (req, res) => mailController.resendVerificationCode(req, res));
 router.get("/verification-status", (req, res) => mailController.getVerificationStatus(req, res));
+
+// Profile
+router.get("/profile", sessionMiddleware, (req, res) => profileController.getCurrentUserProfile(req, res));
+router.put("/profile", sessionMiddleware, (req, res) => profileController.updateCurrentUserProfile(req, res));
+router.get("/profile/:id", sessionMiddleware, (req, res) => profileController.getUserProfile(req, res));
+router.put("/profile/:id", sessionMiddleware, (req, res) => profileController.updateUserProfile(req, res));
 
 // Logs user in
 router.post("/login", (req, res) => loginController.loginUser(req, res));

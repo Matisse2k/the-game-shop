@@ -6,8 +6,7 @@ export class MailService {
         }
 
         // Base64-gecodeerde versie van het logo (vervang met jouw logo)
-        const logoBase64: string = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
-
+        // You should replace this with an actual base64 encoded image
         const htmlContent: string = `
             <!DOCTYPE html>
             <html lang="nl">    
@@ -169,7 +168,6 @@ export class MailService {
             <body>
                 <div class="email-container">
                     <div class="email-header">
-                        <img src="${logoBase64}" alt="LucaStars Logo">
                         <h1>🌟 Welcome to LucaStars! 🌟</h1>
                     </div>
                     <div class="email-body">
