@@ -1,10 +1,10 @@
 # TMC Library
 # Cyclus 1
 ## Think
-### Wat gaan we maken?
+### Wat ga ik maken?
 Ik ga een library page maken voor onze website.
 
-### Wat is onze doel?
+### Wat is mijn doel?
 Een aantrekkelijke, overzichtelijke en gebruiksvriendelijke library page maken.
 
 ### Op wat is dit gebaseerd?
@@ -21,7 +21,7 @@ Ik heb een low-fidelity design gemaakt op canva om mijn idee een structuur te ge
 ![Library Design](library-images/library-design.png)
 
 ## Make
-### Wat hebben wij gemaakt?
+### Wat heb ik gemaakt?
 Ik heb meteen een library pagina gemaakt. De pagina verschilt wel van het originele design, vooral omdat ik een andere thema heb gebruikt in mijn design. Ik heb ook er voor gekozen om de layout van de rechterkant te herwerken. 
 
 #### Library Page
@@ -39,7 +39,7 @@ Ik heb een testplan voorbereid voor mijn testers.
 
 **Doel:** Inzicht krijgen in de gebruikservaring en functionaliteit van de library page.
 
-**Tester:** Miguel  
+**Tester:** Khalil  
 **Datum:** 12 juni 2025  
 **Testmethode:** Open gebruikerstest
 
@@ -52,33 +52,23 @@ Ik heb een testplan voorbereid voor mijn testers.
 
 #### Observatiepunten
 
-### Onze uitkomst
+> Pagina ververst bij elke favorite/unfavorite. Dat is hinderlijk.
+> Game lijst is overzichtelijk.
+> Game details is duidelijk.
+> Games in de lijst hebben geen thumbnail of een ander visuele voorbeeld.
 
-Ik heb mijn login- en registratiepagina laten testen door mijn broertje. Hij heeft geen technische achtergrond, wat deze test waardevol maakt omdat het vergelijkbaar is met hoe een echte klant de functionaliteiten zou ervaren.
+### Mijn uitkomst
 
-We hebben samen de vier testscenario’s doorlopen.
-Resultaten van de testscenario’s:
-
-1. Registreren met een nieuw e-mailadres
-Succesvol. Het account werd correct aangemaakt.
-
-2. Registreren met een bestaand e-mailadres
-Succesvol. De juiste foutmelding werd getoond.
-
-3. Inloggen met correcte gegevens
-Succesvol. Na het inloggen verdween de login/register-knop en werd de profielknop zichtbaar.
-
-4. Inloggen met verkeerde gegevens
-Succesvol. Er verscheen een foutmelding zoals verwacht, maar mijn broertje merkte op dat er geen uitlog-knop beschikbaar was na het inloggen, waardoor hij niet wist hoe hij terug kon keren naar het login-scherm. Ik had mijn broertje moeten begeleiden wat niet het doel is. Mijn broertje ging ook terug naar de login page terwijl hij al ingelogd is. Ik heb dus geen redirections voor geen enkel van mijn pagina's.
+Ik heb mijn doel (een duidelijke library pagina) behaald. Kahlil had wel goede punten opgenoemd zoals hoe de pagina ververst elke keer als de gebruiker zijn favorieten lijst bewerkt. Dit zorgt voor een nietsoepele ervaring. Khalil heeft ook opgenoemd hoe de games in de lijst van games in de library geen visuele voorbeelden hebben van de game zelf, maar ik ben het daar niet mee eens. Naar mijn mening is de titel van de game aankondiging genoeg.
 
 ### Volgende stap
 
-De absentie van een uitlogknop maakt navigeren door de website heen hinderlijk. Ik moet er voor zorgen dat het duidelijk is voor gebruikers dat uitloggen mogelijk is.
+Het feit dat de pagina herlaadt maakt de pagina niet zo soepel. Ik moet een manier vinden om de favorieten visueel te laten zien zonder dat de pagina herlaadt.
+Mijn huidige methode is  niet goed en onprofessioneel. Ik maak hier geen userstory van omdat dit alleen een aanpassing is voor een bestaande pagina en niet een nieuwe functionaliteit. Ik update mijn design en bouw daar verder op.
+Ik ben namelijk van plan om de front-end te bewerken en de ster-knop te verplaatsen naar de game details sectie van de pagina. Ik pas mijn pagina design aan om mijzelf visueel te ondersteunen.
 
-Ik doe dit door middel van een nieuwe userstory te maken en mijzelf de taak geven om een werkende uitlegknop te maken.
-Nieuwe user stories op basis van de test:
+# Cyclus 2
+## Think
+### Wat ga ik maken?
 
-    Als gebruiker wil ik kunnen uitloggen zodat ik kan wisselen van account of mijn sessie kan beëindigen.
-
-Het feit dat gebruikers terecht kunnen komen op pagina's waar ze niet horen is niet goed en onprofessioneel.
-Ik maak hier geen userstory van. Ik bespreek dit mondeling met mijn team en documenteer ons gesprek ook. Het doel van het gesprek met mijn team is dat we voortaan rekening moeten houden met redirections op pagina's zoals Profiel, Login en Register. Ik pas ook elke userstory aan waar dit relevant is en voeg correcte redirectie toe als een eis om te voorkomen dat gebruikers terecht kunnen komen op pagina's waar ze niet welkom zijn.
+Ik ga mijn bestaande pagina aanpassen gebaseerd op de uitkomst van mijn testplan van mijn vorige cyclus.
