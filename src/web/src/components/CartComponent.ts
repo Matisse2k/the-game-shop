@@ -1,87 +1,88 @@
-import { CartItemDetail, cartResponse, GetCartResponse } from "@shared/types";
+import { CartItemDetail, cartResponse, GetCartResponse, ApplyDiscountResponse } from "@shared/types";
 import { html } from "@web/helpers/webComponents";
 import { ICartService } from "@web/interfaces/ICartService";
+import { IDiscountService } from "@web/interfaces/IDiscountService";
 import { CartService } from "@web/services/CartService";
+import { DiscountService } from "@web/services/DiscountService";
 
 /**
- * Shopping cart web component that displays cart items, handles item removal,
- * and provides checkout functionality with a responsive UI.
- *
- * Features:
- * - Displays cart items with images, titles, and prices
- * - Confirmation modal for item removal
- * - Order summary with total calculation
- * - Empty cart state with friendly message
- * - Responsive design with flexbox layout
- *
- * @example
- * ```html
- * <cart-component></cart-component>
- * ```
+ * Shopping cart web component with discount code functionality
  */
 class CartComponent extends HTMLElement {
-    /** Service for handling cart operations (add, remove, fetch) */
     private _cartService: ICartService = new CartService();
+    private _discountService: IDiscountService = new DiscountService();
 
-    /**
-     * Lifecycle callback invoked when the component is added to the DOM.
-     * Initializes shadow DOM and triggers the initial render.
-     */
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
         void this.render();
     }
 
-    /**
-     * Renders the complete cart component including styles and markup.
-     * Fetches cart data from the service and displays items or empty state.
-     *
-     * @private
-     * @returns Promise that resolves when rendering is complete
-     */
     private async render(): Promise<void> {
         if (!this.shadowRoot) return;
 
-        // ─── TS-LOGICA: data ophalen ──────────────────────────────────
-        /** Response containing cart items and total from the backend */
+        // Fetch cart data
         const cartresponse: GetCartResponse = await this._cartService.getCart();
-
-        /** Array of cart items to display, empty array if fetch failed */
         const items: CartItemDetail[] = cartresponse.success ? cartresponse.items : [];
+        const total: number = cartresponse.success ? (cartresponse.total || 0) : 0;
 
-        // ─── TS-LOGICA: totale prijs van backend gebruiken ────────────
-        /** Total price calculated by backend, 0 if fetch failed */
-        const total: number = cartresponse.success ? cartresponse.total : 0;
-
-        // ─── STYLES ───────────────────────────────────────────────────
-        /** CSS styles for the cart component with responsive design */
         const style: HTMLElement = html`
       <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { 
+          box-sizing: border-box; 
+          margin: 0; 
+          padding: 0; 
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
         .shopping-cart {
-          padding: 2rem;
-          font-family: Arial, sans-serif;
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 2rem 20px;
         }
+        
         h1 {
-          font-size: 2rem;
-          font-style: italic;
-          margin-bottom: 1rem;
+          font-size: 2.2rem;
+          font-weight: 600;
+          margin-bottom: 2rem;
+          color: rgb(255, 255, 255);
+          text-align: center;
+          position: relative;
+          padding-bottom: 0.5rem;
         }
+        
+        h1::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 80px;
+          height: 3px;
+          background-color: #ecae20;
+        }
+        
         .cart-container {
           display: flex;
           gap: 2rem;
           flex-wrap: wrap;
         }
+        
         .cart-items {
           flex: 3;
-          background: #f9f9f9;
-          padding: 1.5rem;
-          border-radius: 10px;
+          background: white;
+          padding: 2rem;
+          border-radius: 20px;
           min-height: 300px;
           display: flex;
           flex-direction: column;
+          box-shadow: 0 8px 25px rgba(55, 62, 152, 0.15);
+          transition: box-shadow 0.3s ease;
         }
+        
+        .cart-items:hover {
+          box-shadow: 0 12px 35px rgba(55, 62, 152, 0.2);
+        }
+        
         .empty-cart {
           display: flex;
           flex-direction: column;
@@ -89,50 +90,83 @@ class CartComponent extends HTMLElement {
           justify-content: center;
           flex: 1;
           text-align: center;
-          color: #666;
-          padding: 2rem;
+          color: #888;
+          padding: 3rem;
         }
+        
         .empty-cart-icon {
           font-size: 120px;
           margin-bottom: 1.5rem;
           opacity: 0.5;
-          color: #666;
+          color: #373e98;
         }
+        
         .empty-cart h3 {
-          font-size: 1.5rem;
+          font-size: 1.8rem;
           margin-bottom: 0.5rem;
-          color: #333;
+          color: #373e98;
+          font-weight: 600;
         }
+        
         .empty-cart p {
-          font-size: 1rem;
-          color: #666;
+          font-size: 1.1rem;
+          color: #888;
         }
+        
         .item {
           display: flex;
           align-items: center;
           gap: 1.5rem;
           margin-bottom: 2rem;
-          border-bottom: 1px solid #ccc;
-          padding-bottom: 1rem;
+          border-bottom: 1px solid rgba(55, 62, 152, 0.1);
+          padding-bottom: 1.5rem;
+          transition: transform 0.3s ease;
         }
+        
+        .item:hover {
+          transform: translateY(-2px);
+        }
+        
         .item img {
           width: 180px;
-          height: auto;
-          border-radius: 10px;
+          height: 120px;
+          border-radius: 15px;
+          object-fit: cover;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+          transition: transform 0.3s ease;
         }
-        .info { flex: 1; }
+        
+        .item img:hover {
+          transform: scale(1.05);
+        }
+        
+        .info { 
+          flex: 1; 
+        }
+        
+        .info h3 {
+          color: #373e98;
+          font-size: 1.3rem;
+          font-weight: 600;
+          margin-bottom: 0.5rem;
+        }
+        
         .price {
           font-weight: bold;
-          background: #e0e0e0;
+          background: linear-gradient(135deg, #ecae20, #f4c430);
+          color: white;
           padding: 0.75rem 1.25rem;
-          border-radius: 12px;
+          border-radius: 25px;
           font-size: 1.1rem;
+          box-shadow: 0 4px 12px rgba(236, 174, 32, 0.3);
+          text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
         }
+        
         .remove-btn {
           background: linear-gradient(135deg, #ff6b6b, #ff5252);
           color: white;
           border: none;
-          border-radius: 12px;
+          border-radius: 50%;
           padding: 0.75rem;
           cursor: pointer;
           display: flex;
@@ -142,18 +176,14 @@ class CartComponent extends HTMLElement {
           height: 48px;
           transition: all 0.3s ease;
           box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
-          position: relative;
-          overflow: hidden;
         }
+        
         .remove-btn:hover {
           background: linear-gradient(135deg, #ff5252, #e53935);
-          transform: translateY(-2px);
+          transform: translateY(-2px) scale(1.05);
           box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
         }
-        .remove-btn:active {
-          transform: translateY(0px);
-          box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
-        }
+        
         .remove-btn svg {
           width: 24px;
           height: 24px;
@@ -163,33 +193,156 @@ class CartComponent extends HTMLElement {
           stroke-linecap: round;
           stroke-linejoin: round;
         }
+        
         .order-summary {
           flex: 1;
-          background: #003b63;
+          background: linear-gradient(135deg, #373e98, #4a5bc4);
           color: white;
-          padding: 1.5rem;
-          border-radius: 10px;
+          padding: 2rem;
+          border-radius: 20px;
+          box-shadow: 0 8px 25px rgba(55, 62, 152, 0.3);
+          min-height: fit-content;
         }
+        
         .order-summary h2 {
-          font-style: italic;
+          font-size: 1.8rem;
+          font-weight: 600;
+          margin-bottom: 1.5rem;
+          text-align: center;
+          position: relative;
+          padding-bottom: 0.5rem;
+        }
+        
+        .order-summary h2::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 60px;
+          height: 2px;
+          background-color: #ecae20;
+        }
+        
+        .shipping-line {
+          color: rgba(255,255,255,0.8);
+          margin: 1rem 0;
+          font-size: 1rem;
+        }
+        
+        /* Discount Code Section */
+        .discount-section {
+          margin: 1.5rem 0;
+          padding: 1.5rem 0;
+          border-top: 1px solid rgba(255,255,255,0.2);
+          border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .discount-input-group {
+          display: flex;
+          gap: 0.75rem;
           margin-bottom: 1rem;
         }
+        
+        .discount-input {
+          flex: 1;
+          padding: 0.875rem;
+          border: 2px solid rgba(255,255,255,0.3);
+          border-radius: 25px;
+          font-size: 0.95rem;
+          text-transform: uppercase;
+          background: rgba(255,255,255,0.1);
+          color: white;
+          transition: all 0.3s ease;
+        }
+        
+        .discount-input::placeholder {
+          color: rgba(255,255,255,0.6);
+        }
+        
+        .discount-input:focus {
+          outline: none;
+          border-color: #ecae20;
+          background: rgba(255,255,255,0.15);
+          box-shadow: 0 0 0 3px rgba(236, 174, 32, 0.2);
+        }
+        
+        .apply-discount-btn {
+          background: linear-gradient(135deg, #ecae20, #f4c430);
+          color: #373e98;
+          border: none;
+          border-radius: 25px;
+          padding: 0.875rem 1.5rem;
+          cursor: pointer;
+          font-weight: bold;
+          transition: all 0.3s ease;
+          white-space: nowrap;
+          box-shadow: 0 4px 12px rgba(236, 174, 32, 0.3);
+        }
+        
+        .apply-discount-btn:hover {
+          background: linear-gradient(135deg, #f4c430, #ecae20);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(236, 174, 32, 0.4);
+        }
+        
+        .apply-discount-btn:disabled {
+          background: #6c757d;
+          cursor: not-allowed;
+          transform: none;
+          box-shadow: none;
+        }
+        
+        .discount-status {
+          font-size: 0.9rem;
+          margin-top: 0.75rem;
+          padding: 0.75rem;
+          border-radius: 15px;
+          display: none;
+          text-align: center;
+        }
+        
+        .discount-success {
+          background: rgba(40, 167, 69, 0.2);
+          color: #28a745;
+          border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+        
+        .discount-error {
+          background: rgba(220, 53, 69, 0.2);
+          color: #ff6b6b;
+          border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+        
         .total {
           display: flex;
           justify-content: space-between;
-          margin-top: 1rem;
-          font-size: 1.2rem;
+          margin-top: 1.5rem;
+          font-size: 1.4rem;
+          font-weight: bold;
+          padding-top: 1rem;
+          border-top: 1px solid rgba(255,255,255,0.3);
         }
-        .checkout, .addToCart {
-          background: #1e90ff;
-          color: white;
+        
+        .checkout {
+          background: linear-gradient(135deg, #ecae20, #f4c430);
+          color: #373e98;
           width: 100%;
-          padding: 0.75rem;
-          margin-top: 1rem;
+          padding: 1rem;
+          margin-top: 1.5rem;
           border: none;
-          border-radius: 12px;
+          border-radius: 25px;
           cursor: pointer;
           font-weight: bold;
+          font-size: 1.1rem;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 15px rgba(236, 174, 32, 0.3);
+        }
+        
+        .checkout:hover {
+          background: linear-gradient(135deg, #f4c430, #ecae20);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(236, 174, 32, 0.4);
         }
         
         /* Modal styles */
@@ -202,43 +355,125 @@ class CartComponent extends HTMLElement {
           width: 100%;
           height: 100%;
           background-color: rgba(0,0,0,0.5);
+          backdrop-filter: blur(5px);
         }
+        
         .modal-content {
-          background-color: white;
+          background: linear-gradient(135deg, white, #f8f9fa);
           margin: 15% auto;
-          padding: 20px;
-          border-radius: 10px;
-          width: 300px;
+          padding: 2rem;
+          border-radius: 20px;
+          width: 350px;
           text-align: center;
+          box-shadow: 0 20px 40px rgba(0,0,0,0.3);
         }
+        
+        .modal-content p {
+          color: #373e98;
+          font-size: 1.1rem;
+          margin-bottom: 1.5rem;
+          font-weight: 500;
+        }
+        
         .modal-buttons {
-          margin-top: 20px;
+          margin-top: 1.5rem;
           display: flex;
-          gap: 10px;
+          gap: 1rem;
           justify-content: center;
         }
+        
         .modal-btn {
-          padding: 10px 20px;
+          padding: 0.75rem 1.5rem;
           border: none;
-          border-radius: 5px;
+          border-radius: 25px;
           cursor: pointer;
           font-weight: bold;
+          font-size: 1rem;
+          transition: all 0.3s ease;
         }
+        
         .modal-btn.yes {
-          background: #ff4444;
+          background: linear-gradient(135deg, #ff6b6b, #ff5252);
           color: white;
+          box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
         }
+        
+        .modal-btn.yes:hover {
+          background: linear-gradient(135deg, #ff5252, #e53935);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
+        }
+        
         .modal-btn.no {
-          background: #ccc;
-          color: black;
+          background: linear-gradient(135deg, #6c757d, #5a6268);
+          color: white;
+          box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+        
+        .modal-btn.no:hover {
+          background: linear-gradient(135deg, #5a6268, #495057);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(108, 117, 125, 0.4);
+        }
+
+        @media (max-width: 768px) {
+          .cart-container {
+            flex-direction: column;
+          }
+          
+          .cart-items {
+            padding: 1.5rem;
+          }
+          
+          .item {
+            flex-direction: column;
+            text-align: center;
+          }
+          
+          .item img {
+            width: 150px;
+            height: 100px;
+          }
+          
+          .order-summary {
+            padding: 1.5rem;
+          }
+          
+          h1 {
+            font-size: 1.8rem;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .shopping-cart {
+            padding: 1rem 15px;
+          }
+          
+          .discount-input-group {
+            flex-direction: column;
+            gap: 0.5rem;
+          }
+          
+          .apply-discount-btn {
+            width: 100%;
+          }
+          
+          .modal-content {
+            width: 300px;
+            padding: 1.5rem;
+          }
+          
+          .modal-buttons {
+            flex-direction: column;
+            gap: 0.75rem;
+          }
         }
       </style>
     `;
 
-        // ─── DYNAMISCHE MARKUP ────────────────────────────────────────
-        /** Main cart elements including items list and order summary */
         const elements: HTMLElement = html`
       <div class="shopping-cart">
+        <h1>Shopping Cart</h1>
         <div class="cart-container">
           <div class="cart-items">
             ${items.length === 0
@@ -268,13 +503,31 @@ class CartComponent extends HTMLElement {
               </div>
             `)}
           </div>
+          
           <div class="order-summary">
             <h2>Order Summary</h2>
             <div>Shipping: Free</div>
+            
+            <!-- Discount Code Section -->
+            <div class="discount-section">
+              <div class="discount-input-group">
+                <input 
+                  type="text" 
+                  id="discountInput" 
+                  class="discount-input" 
+                  placeholder="Enter discount code"
+                  maxlength="20"
+                />
+                <button id="applyDiscount" class="apply-discount-btn">Apply</button>
+              </div>
+              <div id="discountStatus" class="discount-status"></div>
+            </div>
+            
             <div class="total">
               <span>Total:</span>
-              <span>€${typeof total === "number" ? total.toFixed(2) : parseFloat(total).toFixed(2)}</span>
+              <span id="totalAmount">€${total.toFixed(2)}</span>
             </div>
+            
             <button id="checkout" class="checkout">Checkout</button>
           </div>
         </div>
@@ -292,41 +545,26 @@ class CartComponent extends HTMLElement {
       </div>
     `;
 
-        // ─── RENDEREN ──────────────────────────────────────────────────
         this.shadowRoot.innerHTML = "";
         this.shadowRoot.append(style, elements);
-
-        // ─── EVENT LISTENERS ───────────────────────────────────────────
         this.setupEventListeners();
     }
 
-    /**
-     * Sets up all event listeners for cart interactions including:
-     * - Remove button clicks (shows confirmation modal)
-     * - Modal confirmation and cancellation
-     * - Click outside modal to close
-     *
-     * @private
-     */
     private setupEventListeners(): void {
         if (!this.shadowRoot) return;
 
-        /** Confirmation modal element */
         const modal: HTMLElement | null = this.shadowRoot.querySelector("#removeModal");
-
-        /** Confirm removal button in modal */
         const confirmBtn: HTMLElement | null = this.shadowRoot.querySelector("#confirmRemove");
-
-        /** Cancel removal button in modal */
         const cancelBtn: HTMLElement | null = this.shadowRoot.querySelector("#cancelRemove");
+        const discountInput: HTMLInputElement | null = this.shadowRoot.querySelector("#discountInput");
+        const applyDiscountBtn: HTMLElement | null = this.shadowRoot.querySelector("#applyDiscount");
+        const discountStatus: HTMLElement | null = this.shadowRoot.querySelector("#discountStatus");
 
-        /** ID of the game item pending removal, null when no removal is pending */
         let gameIdToRemove: number | null = null;
 
         // Remove button clicks
         this.shadowRoot.querySelectorAll(".remove-btn").forEach(btn => {
             btn.addEventListener("click", e => {
-                /** Button element that was clicked */
                 const target: HTMLElement = e.currentTarget as HTMLElement;
                 gameIdToRemove = parseInt(target.dataset.gameId || "0");
                 modal?.style.setProperty("display", "block");
@@ -336,10 +574,8 @@ class CartComponent extends HTMLElement {
         // Confirm removal
         confirmBtn?.addEventListener("click", async () => {
             if (gameIdToRemove) {
-                /** Result of the remove operation from the service */
                 const result: cartResponse = await this._cartService.removeFromCart(gameIdToRemove);
                 if (result.success) {
-                    // Refresh the cart to reflect changes
                     await this.render();
                 }
                 else {
@@ -363,6 +599,90 @@ class CartComponent extends HTMLElement {
                 gameIdToRemove = null;
             }
         });
+
+        // Discount code application
+        applyDiscountBtn?.addEventListener("click", async () => {
+            await this.handleApplyDiscount(discountInput, applyDiscountBtn, discountStatus);
+        });
+
+        // Enter key in discount input
+        discountInput?.addEventListener("keypress", async e => {
+            if (e.key === "Enter") {
+                await this.handleApplyDiscount(discountInput, applyDiscountBtn, discountStatus);
+            }
+        });
+    }
+
+    private async handleApplyDiscount(
+        discountInput: HTMLInputElement | null,
+        applyBtn: HTMLElement | null,
+        statusElement: HTMLElement | null
+    ): Promise<void> {
+        if (!discountInput || !applyBtn || !statusElement) return;
+
+        const code: string = discountInput.value.trim().toUpperCase();
+
+        if (!code) {
+            this.showDiscountStatus(statusElement, "Please enter a discount code", false);
+            return;
+        }
+
+        // Disable button and show loading state
+        applyBtn.textContent = "Applying...";
+        if (applyBtn instanceof HTMLButtonElement) {
+            applyBtn.disabled = true;
+        }
+
+        try {
+            const result: ApplyDiscountResponse = await this._discountService.applyDiscountCode(code);
+
+            if (result.success) {
+                // Update the total display immediately
+                const totalElement: HTMLElement | null = this.shadowRoot?.querySelector("#totalAmount") || null;
+                if (totalElement) {
+                    totalElement.textContent = `€${result.finalTotal.toFixed(2)}`;
+                }
+
+                this.showDiscountStatus(statusElement,
+                    `Discount applied! You saved €${result.discountAmount.toFixed(2)}`,
+                    true
+                );
+
+                // Clear the input
+                discountInput.value = "";
+
+                // Hide apply button since discount is applied
+                applyBtn.style.display = "none";
+                discountInput.style.display = "none";
+            }
+            else {
+                this.showDiscountStatus(statusElement, result.message || "Failed to apply discount code", false);
+            }
+        }
+        catch (error) {
+            console.error("Error applying discount:", error);
+            this.showDiscountStatus(statusElement, "Network error while applying discount", false);
+        }
+        finally {
+            // Reset button state
+            applyBtn.textContent = "Apply";
+            if (applyBtn instanceof HTMLButtonElement) {
+                applyBtn.disabled = false;
+            }
+        }
+    }
+
+    private showDiscountStatus(statusElement: HTMLElement, message: string, isSuccess: boolean): void {
+        statusElement.textContent = message;
+        statusElement.className = `discount-status ${isSuccess ? "discount-success" : "discount-error"}`;
+        statusElement.style.display = "block";
+
+        // Hide the status message after 5 seconds
+        setTimeout(() => {
+            if (!isSuccess) { // Only hide error messages automatically
+                statusElement.style.display = "none";
+            }
+        }, 5000);
     }
 }
 

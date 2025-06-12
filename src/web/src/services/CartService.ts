@@ -75,7 +75,7 @@ export class CartService implements ICartService {
      */
     public async getCart(): Promise<GetCartResponse> {
         /** HTTP response from the get cart API endpoint */
-        const response: Response = await fetch(`${VITE_API_URL}get/cart`, {
+        const response: Response = await fetch(`${VITE_API_URL}cart`, {
             method: "GET",
             credentials: "include", // Include authentication cookies
         });

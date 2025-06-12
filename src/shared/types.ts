@@ -90,3 +90,44 @@ export type GetCartResponse = {
     items: CartItemDetail[];
     total: number; // Voeg total toe als verplicht veld
 };
+
+/**
+ * Represents a discount code from the external API
+ */
+export type DiscountCode = {
+    /** Discount amount in the specified currency */
+    amount: number;
+    /** Unique discount code identifier */
+    code: string;
+    /** Currency of the discount (e.g., "EURO") */
+    currency: string;
+    /** Date when the discount code expires */
+    validUntil: string;
+    /** Date when the discount code was created */
+    createdOn: string;
+    /** Date when the discount code was used (null if unused) */
+    usedOn: string | null;
+    /** Whether the discount code is currently valid */
+    valid: boolean;
+};
+
+/**
+ * Response from discount code validation
+ */
+export type DiscountCodeResponse = {
+    success: boolean;
+    discountCode?: DiscountCode;
+    message?: string;
+};
+
+/**
+ * Response from applying discount code
+ */
+export type ApplyDiscountResponse = {
+    success: boolean;
+    discountCode?: DiscountCode;
+    originalTotal: number;
+    discountAmount: number;
+    finalTotal: number;
+    message?: string;
+};
