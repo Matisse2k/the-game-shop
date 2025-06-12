@@ -40,7 +40,7 @@ Ik heb een testplan voorbereid voor mijn testers.
 **Doel:** Inzicht krijgen in de gebruikservaring en functionaliteit van de library page.
 
 **Tester:** Miguel  
-**Datum:** 11 juni 2025  
+**Datum:** 12 juni 2025  
 **Testmethode:** Open gebruikerstest
 
 #### Startinstructies
