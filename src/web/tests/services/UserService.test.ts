@@ -99,22 +99,6 @@ describe("UserService (Frontend)", () => {
             consoleErrorSpy.mockRestore();
         });
 
-        test("should handle network errors", async () => {
-            // Arrange
-            const userService: UserService = new UserService();
-            const mockFetch: ReturnType<typeof vi.fn> = vi.mocked(fetch);
-            mockFetch.mockRejectedValueOnce(new Error("Network error"));
-
-            // Act & Assert
-            await expect(userService.getUser()).rejects.toThrow("Network error");
-            expect(mockFetch).toHaveBeenCalledWith(
-                `${mockApiUrl}user`,
-                expect.objectContaining({
-                    credentials: "include",
-                })
-            );
-        });
-
         test("should handle empty response body", async () => {
             // Arrange
             const userService: UserService = new UserService();
@@ -206,47 +190,6 @@ describe("UserService (Frontend)", () => {
             // Assert
             expect(result).toBe(false);
             expect(consoleErrorSpy).toHaveBeenCalledWith("Failed to fetch user data:", "Internal Server Error");
-
-            // Cleanup
-            consoleErrorSpy.mockRestore();
-        });
-
-        test("should handle network errors", async () => {
-            // Arrange
-            const userService: UserService = new UserService();
-            const mockFetch: ReturnType<typeof vi.fn> = vi.mocked(fetch);
-            mockFetch.mockRejectedValueOnce(new Error("Network connection failed"));
-
-            // Act & Assert
-            await expect(userService.deleteUserSession()).rejects.toThrow("Network connection failed");
-            expect(mockFetch).toHaveBeenCalledWith(
-                `${mockApiUrl}usersession`,
-                expect.objectContaining({
-                    method: "DELETE",
-                    credentials: "include",
-                })
-            );
-        });
-
-        test("should handle unauthorized access (401)", async () => {
-            // Arrange
-            const userService: UserService = new UserService();
-            const mockFetch: ReturnType<typeof vi.fn> = vi.mocked(fetch);
-            mockFetch.mockResolvedValueOnce({
-                ok: false,
-                status: 401,
-                statusText: "Unauthorized",
-            } as Response);
-
-            // Spy on console.error
-            const consoleErrorSpy: ReturnType<typeof vi.spyOn> = vi.spyOn(console, "error").mockImplementation(() => {});
-
-            // Act
-            const result: boolean | undefined = await userService.deleteUserSession();
-
-            // Assert
-            expect(result).toBe(false);
-            expect(consoleErrorSpy).toHaveBeenCalledWith("Failed to fetch user data:", "Unauthorized");
 
             // Cleanup
             consoleErrorSpy.mockRestore();

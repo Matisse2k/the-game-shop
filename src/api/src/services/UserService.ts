@@ -15,7 +15,6 @@ export class UserService implements IUserService {
     */
     public async getUserByUserId(userId: number): Promise<LoggedInUser | undefined> {
         const connection: PoolConnection = await this._databaseService.openConnection();
-
         try {
             const result: LoggedInUser[] = await this._databaseService.query<LoggedInUser[]>(
                 connection,
@@ -26,16 +25,14 @@ export class UserService implements IUserService {
                     `,
                 userId
             );
-
             if (result.length !== 1) {
                 return undefined;
             }
-
             // Return the user info
             return result[0];
         }
         catch (e: unknown) {
-            throw new Error(`Failed to create session: ${e}`);
+            throw new Error(`Failed to get user by userId: ${e}`);
         }
         finally {
             connection.release();
@@ -51,7 +48,6 @@ export class UserService implements IUserService {
     */
     public async deleteSession(userId: number | undefined): Promise<boolean> {
         const connection: PoolConnection = await this._databaseService.openConnection();
-
         try {
             const result: ResultSetHeader = await this._databaseService.query<ResultSetHeader>(
                 connection,
@@ -61,7 +57,6 @@ export class UserService implements IUserService {
                 `,
                 userId
             );
-
             return result.affectedRows > 0;
         }
         catch (e: unknown) {
