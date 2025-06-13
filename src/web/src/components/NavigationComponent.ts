@@ -541,7 +541,7 @@ export class NavigationComponent extends HTMLElement {
                         <button class="cart-button" id="cartButton" title="View Cart">🛒</button>
                         <div class="user-profile" id="userProfileBtn">
                             <p>${userInfo.username}</p>
-                            <img class="user-icon" src="assets/images/default-user.png">
+                            <img class="user-icon" src="public/default-user.png">
                         </div>
                     `;
 
