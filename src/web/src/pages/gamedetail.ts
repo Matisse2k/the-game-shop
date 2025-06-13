@@ -360,11 +360,25 @@ class GameDetailsPageComponent extends HTMLElement {
                 flex-direction: column;
             }
             
-            .game-header {
+            .title-and-actions {
                 display: flex;
                 justify-content: space-between;
                 align-items: flex-start;
                 margin-bottom: 20px;
+            }
+            
+            .back-and-title-section {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .game-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 15px;
             }
             
             .game-title-container {
@@ -382,8 +396,9 @@ class GameDetailsPageComponent extends HTMLElement {
                 font-size: 1.8rem;
                 font-weight: 700;
                 color: #ecae20;
-                margin-top: 10px;
-                margin-bottom: 20px;
+                margin: 15px 0 25px 0;
+                padding: 10px 0;
+                border-bottom: 2px solid rgba(236, 174, 32, 0.2);
             }
             
             .action-buttons {
@@ -428,11 +443,15 @@ class GameDetailsPageComponent extends HTMLElement {
             
             .game-description {
                 color: #444;
-                line-height: 1.7;
+                line-height: 1.8;
                 font-size: 1.1rem;
-                margin-bottom: 30px;
+                margin-bottom: 35px;
                 max-height: 300px;
                 overflow-y: auto;
+                padding: 20px;
+                background-color: #f8f9fa;
+                border-radius: 12px;
+                border-left: 4px solid #ecae20;
             }
             
             .game-description::-webkit-scrollbar {
@@ -487,6 +506,34 @@ class GameDetailsPageComponent extends HTMLElement {
                 transform: none;
             }
             
+            .back-button {
+                background-color: #ecae20;
+                color: #373e98;
+                border: none;
+                border-radius: 30px;
+                padding: 12px 24px;
+                font-weight: bold;
+                font-size: 1rem;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                box-shadow: 0 4px 10px rgba(236, 174, 32, 0.3);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 580px;
+                width: fit-content;
+            }
+            
+            .back-button:hover {
+                background-color: #d9a01c;
+                transform: translateY(-3px);
+                box-shadow: 0 6px 15px rgba(236, 174, 32, 0.4);
+            }
+            
+            .back-button i {
+                font-size: 14px;
+            }
+            
             @media (max-width: 900px) {
                 .game-card {
                     max-width: 600px;
@@ -504,6 +551,24 @@ class GameDetailsPageComponent extends HTMLElement {
                     font-size: 2rem;
                 }
                 
+                .back-button {
+                    padding: 14px 28px;
+                    font-size: 1rem;
+                }
+                
+                .back-button i {
+                    font-size: 14px;
+                }
+                
+                .title-and-actions {
+                    flex-direction: column;
+                    gap: 15px;
+                }
+                
+                .action-buttons {
+                    align-self: flex-end;
+                }
+                
                 .container {
                     flex-direction: column;
                     align-items: center;
@@ -515,18 +580,44 @@ class GameDetailsPageComponent extends HTMLElement {
                     padding: 20px;
                 }
                 
+                .back-button {
+                    padding: 12px 24px;
+                    font-size: 0.9rem;
+                }
                 
-                .game-image-container {
-                    height: 250px;
+                .back-button i {
+                    font-size: 12px;
+                }
+                
+                .title-and-actions {
+                    flex-direction: column;
+                    gap: 10px;
+                }
+                
+                .action-buttons {
+                    align-self: flex-end;
+                }
+                
+                .back-button {
+                    padding: 8px 16px;
+                    font-size: 0.8rem;
+                }
+                
+                .back-button i {
+                    font-size: 10px;
                 }
                 
                 .game-header {
                     flex-direction: column;
+                    gap: 15px;
                 }
                 
                 .action-buttons {
-                    margin-top: 15px;
                     align-self: flex-end;
+                }
+                
+                .game-image-container {
+                    height: 250px;
                 }
                 
                 .game-title {
@@ -536,6 +627,12 @@ class GameDetailsPageComponent extends HTMLElement {
                 .game-description {
                     font-size: 1rem;
                     max-height: 250px;
+                    padding: 15px;
+                }
+                
+                .game-price {
+                    font-size: 1.5rem;
+                    margin: 10px 0 20px 0;
                 }
             }
         `;
@@ -544,7 +641,10 @@ class GameDetailsPageComponent extends HTMLElement {
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
             <style>${style}</style>
             <div class="container">
-            <div class="game-card">
+                <button class="back-button" id="back-button">
+                    Back
+                </button>
+                <div class="game-card">
                 <div class="game-image-container">
                 <img src="${this.game?.image ?? ""}" alt="${this.game?.title ?? "Game image"}" class="game-image" />
                 </div>
@@ -560,10 +660,6 @@ class GameDetailsPageComponent extends HTMLElement {
                         <button  class="action-button" id="wishlist-btn" title="Add to wishlist">
                             <img src="assets/images/wishlist.png" alt="Wishlist" class="wishlist-icon">
                         </button>
-                        <!-- Plus button for adding -->
-                        <button class="action-button" id="add-btn" title="Add">
-                            <i class="fas fa-plus"></i>
-                        </button>
                     </div>
                 </div>
                 
@@ -577,8 +673,7 @@ class GameDetailsPageComponent extends HTMLElement {
                 
                 <div class="game-buttons">
                     <button class="game-button primary-button">
-                    <i class="fas fa-shopping-cart button-icon"></i>
-                    <span>Add to cart</span>
+                        Add to cart
                     </button>
                 </div>
                 </div>
@@ -591,6 +686,14 @@ class GameDetailsPageComponent extends HTMLElement {
             wishlistBtn.addEventListener("click", () => {
                 this.isInWishlist = !this.isInWishlist;
                 wishlistBtn.classList.toggle("in-wishlist", this.isInWishlist);
+            });
+        }
+
+        // Add back button event listener
+        const backButton: HTMLElement | null = this.shadowRoot!.querySelector("#back-button");
+        if (backButton) {
+            backButton.addEventListener("click", () => {
+                window.location.href = "games.html";
             });
         }
     }
