@@ -1,6 +1,8 @@
 import { LoggedInUser } from "@shared/types";
 import { css, html, htmlArray } from "@web/helpers/webComponents";
 import { UserService } from "@web/services/UserService";
+import { CartService } from "@web/services/CartService";
+import { ICartService } from "@web/interfaces/ICartService";
 
 const styles: string = css`
 * {
@@ -207,7 +209,12 @@ const styles: string = css`
   text-decoration: none;
 }
 
-/* NIEUWE CART BUTTON STYLING */
+/* CART BUTTON WITH COUNTER STYLING */
+.cart-container {
+  position: relative;
+  display: inline-block;
+}
+
 .cart-button {
   background: #ecae20 !important;
   color: #373e98 !important;
@@ -236,6 +243,28 @@ const styles: string = css`
 .cart-button:active {
   transform: translateY(0px);
   box-shadow: 0 2px 8px rgba(236, 174, 32, 0.4);
+}
+
+.cart-counter {
+  position: absolute;
+  top: -5px;
+  right: 5px;
+  background: #ff3860;
+  color: white;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  box-shadow: 0 2px 6px rgba(255, 56, 96, 0.4);
+  border: 2px solid white;
+}
+
+.cart-counter.hidden {
+  display: none;
 }
 
 .user-profile {
@@ -370,6 +399,14 @@ const styles: string = css`
     font-size: 18px;
   }
 
+  .cart-counter {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+    top: -4px;
+    right: 4px;
+  }
+
   .nav-links {
     width: 220px;
   }
@@ -395,6 +432,14 @@ const styles: string = css`
     font-size: 16px;
     margin-right: 5px;
   }
+
+  .cart-counter {
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    top: -3px;
+    right: 3px;
+  }
   
   .user-profile p {
     display: none;
@@ -409,11 +454,13 @@ const styles: string = css`
 
 export class NavigationComponent extends HTMLElement {
     private _userService: UserService = new UserService();
+    private _cartService: ICartService = new CartService();
     private hamburger: HTMLElement | null = null;
     private navLinks: HTMLElement | null = null;
     private userDropdown: HTMLElement | null = null;
     private logoutBtn: HTMLElement | null = null;
-    private cartButton: HTMLElement | null = null; // NIEUW
+    private cartButton: HTMLElement | null = null;
+    private cartCounter: HTMLElement | null = null;
 
     public connectedCallback(): void {
         this.attachShadow({ mode: "open" });
@@ -485,7 +532,8 @@ export class NavigationComponent extends HTMLElement {
         this.navLinks = this.shadowRoot.getElementById("navLinks");
         this.userDropdown = this.shadowRoot.getElementById("userDropdown");
         this.logoutBtn = this.shadowRoot.getElementById("logoutBtn");
-        this.cartButton = this.shadowRoot.getElementById("cartButton"); // NIEUW
+        this.cartButton = this.shadowRoot.getElementById("cartButton");
+        this.cartCounter = this.shadowRoot.getElementById("cartCounter");
     }
 
     private setupEventListeners(): void {
@@ -501,9 +549,9 @@ export class NavigationComponent extends HTMLElement {
             void this.logout();
         });
 
-        // NIEUW: Cart button event
+        // Cart button event
         this.cartButton?.addEventListener("click", () => {
-            window.location.href = "/cart.html"; // Of jouw cart route
+            window.location.href = "cart.html";
         });
 
         // Close nav menu when clicking outside
@@ -537,18 +585,26 @@ export class NavigationComponent extends HTMLElement {
                 const userInfo: LoggedInUser | undefined = await this._userService.getUser();
 
                 if (userInfo) {
+                    // Check if we're on cart page to hide cart button
+                    const isOnCartPage: boolean = window.location.pathname.includes("cart.html") || window.location.pathname.includes("cart");
+
                     profileSection.innerHTML = `
-                        <button class="cart-button" id="cartButton" title="View Cart">🛒</button>
+                        <div class="cart-container" id="cartContainer" ${isOnCartPage ? "style=\"display: none;\"" : ""}>
+                            <button class="cart-button" id="cartButton" title="View Cart">🛒</button>
+                            <div class="cart-counter hidden" id="cartCounter">0</div>
+                        </div>
                         <div class="user-profile" id="userProfileBtn">
                             <p>${userInfo.username}</p>
                             <img class="user-icon" src="public/default-user.png">
                         </div>
                     `;
 
-                    // NIEUW: Initialize cart button after innerHTML update
+                    // Re-initialize cart elements after innerHTML update
                     this.cartButton = this.shadowRoot.getElementById("cartButton");
+                    this.cartCounter = this.shadowRoot.getElementById("cartCounter");
+
                     this.cartButton?.addEventListener("click", () => {
-                        window.location.href = "cart.html"; // Of jouw cart route
+                        window.location.href = "cart.html";
                     });
 
                     const userProfileBtn: HTMLElement | null = this.shadowRoot.getElementById("userProfileBtn");
@@ -557,6 +613,9 @@ export class NavigationComponent extends HTMLElement {
                         this.userDropdown?.classList.toggle("active");
                         this.navLinks?.classList.remove("active");
                     });
+
+                    // Load cart count
+                    await this.updateCartCounter();
                 }
                 else {
                     // Delete the session cookie
@@ -571,6 +630,34 @@ export class NavigationComponent extends HTMLElement {
         else {
             this.showLoginButtons(profileSection);
         }
+    }
+
+    private async updateCartCounter(): Promise<void> {
+        try {
+            const cartData: Awaited<ReturnType<ICartService["getCart"]>> = await this._cartService.getCart();
+            if (cartData.success && this.cartCounter) {
+                const itemCount: number = cartData.items.length;
+                this.cartCounter.textContent = itemCount.toString();
+
+                if (itemCount > 0) {
+                    this.cartCounter.classList.remove("hidden");
+                }
+                else {
+                    this.cartCounter.classList.add("hidden");
+                }
+            }
+        }
+        catch (error) {
+            console.error("Error updating cart counter:", error);
+            if (this.cartCounter) {
+                this.cartCounter.classList.add("hidden");
+            }
+        }
+    }
+
+    // Public method to update cart counter from other components
+    public async refreshCartCounter(): Promise<void> {
+        await this.updateCartCounter();
     }
 
     private showLoginButtons(container: HTMLElement): void {

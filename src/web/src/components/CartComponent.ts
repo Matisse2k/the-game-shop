@@ -506,8 +506,6 @@ class CartComponent extends HTMLElement {
           
           <div class="order-summary">
             <h2>Order Summary</h2>
-            <div>Shipping: Free</div>
-            
             <!-- Discount Code Section -->
             <div class="discount-section">
               <div class="discount-input-group">
