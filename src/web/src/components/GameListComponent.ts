@@ -131,7 +131,7 @@ export class GameListComponent extends HTMLElement {
 
         const starDiv: HTMLDivElement = document.createElement("div");
         starDiv.className = "star";
-        starDiv.innerHTML = "<img src='assets/images/star-hollow.png' class='star-image'>";
+        starDiv.innerHTML = "<img src='public/star-hollow.png' class='star-image'>";
         gameDiv.appendChild(starDiv);
 
         // Attach click listener that dispatches full game object
@@ -166,7 +166,7 @@ export class GameListComponent extends HTMLElement {
 
         const starDiv: HTMLDivElement = document.createElement("div");
         starDiv.className = "star";
-        starDiv.innerHTML = "<img src='assets/images/star.png' class='star-image'>";
+        starDiv.innerHTML = "<img src='public/star.png' class='star-image'>";
         gameDiv.appendChild(starDiv);
 
         // Attach click listener that dispatches full game object

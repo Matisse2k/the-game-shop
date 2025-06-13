@@ -35,6 +35,22 @@ const styles: string = css`
   gap: 25px;
 }
 
+.site-logo {
+  display: flex;
+  align-items: center;
+}
+
+.logo-image {
+  height: 40px;
+  width: auto;
+  transition: transform 0.3s ease;
+  cursor: pointer;
+}
+
+.logo-image:hover {
+  transform: scale(1.05);
+}
+
 .logo a {
   color: white;
   text-decoration: none;
@@ -176,6 +192,22 @@ const styles: string = css`
 
 .nav-links li:hover {
   background-color: rgba(255, 255, 255, 0.05);
+}
+
+.nav-links li.active {
+  background-color: rgba(236, 174, 32, 0.15);
+}
+
+.nav-links li.active a {
+  color: #ecae20;
+}
+
+.nav-links li.active a .menu-icon {
+  filter: brightness(0) saturate(100%) invert(67%) sepia(85%) saturate(1465%) hue-rotate(318deg) brightness(101%) contrast(97%);
+}
+
+.nav-links li.active a .menu-text::after {
+  width: 100%;
 }
 
 .right-section {
@@ -476,6 +508,9 @@ export class NavigationComponent extends HTMLElement {
       <nav class="navbar">
         <div class="left-section">
           <button class="hamburger" id="hamburger">&#9776;</button>
+          <div class="site-logo">
+            <img src="assets/images/logo.png" alt="Lucastore Logo" class="logo-image">
+          </div>
           <div class="logo">
             <a href="/index.html">Lucastore</a>
           </div>
@@ -484,12 +519,10 @@ export class NavigationComponent extends HTMLElement {
         <div class="right-section" id="right-section"></div>
 
         <ul class="nav-links" id="navLinks">
-          <li><a href="games.html"><img src="assets/images/allgames.png" alt="All Games" class="menu-icon"><span class="menu-text">All Games</span></a></li>
-          <li><a href="library.html"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
-          <li><a href="#"><img src="assets/images/recentlyplayed.png" alt="Recently Played" class="menu-icon"><span class="menu-text">Recently Played</span></a></li>
-          <li><a href="#"><img src="assets/images/favourite.png" alt="Favorites" class="menu-icon"><span class="menu-text">Favorites</span></a></li>
-          <li><a href="wishlist.html"><img src="assets/images/wishlist.png" alt="Wishlist" class="menu-icon"><span class="menu-text">Wishlist</span></a></li>
-          <li><a href="#"><img src="assets/images/pointshop.png" alt="Point Shop" class="menu-icon"><span class="menu-text">Point Shop</span></a></li>
+          <li><a href="index.html" class="nav-link" data-page="home"><img src="assets/images/HomeIcon.png" alt="Home" class="menu-icon"><span class="menu-text">Home</span></a></li>
+          <li><a href="games.html" class="nav-link" data-page="games"><img src="assets/images/allgames.png" alt="All Games" class="menu-icon"><span class="menu-text">All Games</span></a></li>
+          <li><a href="library.html" class="nav-link" data-page="library"><img src="assets/images/library.png" alt="Library" class="menu-icon"><span class="menu-text">Library</span></a></li>
+          <li><a href="wishlist.html" class="nav-link" data-page="wishlist"><img src="assets/images/wishlist.png" alt="Wishlist" class="menu-icon"><span class="menu-text">Wishlist</span></a></li>
         </ul>
 
         <div class="user-dropdown" id="userDropdown">
@@ -521,6 +554,7 @@ export class NavigationComponent extends HTMLElement {
         setTimeout(() => {
             this.initializeElements();
             this.setupEventListeners();
+            this.highlightCurrentPage();
             void this.checkUserLogin();
         }, 0);
     }
@@ -569,6 +603,37 @@ export class NavigationComponent extends HTMLElement {
         this.navLinks?.addEventListener("click", e => {
             e.stopPropagation();
         });
+
+        // Logo click event
+        const logoImage: HTMLElement | null = this.shadowRoot?.querySelector(".logo-image") as HTMLElement | null;
+        logoImage?.addEventListener("click", () => {
+            window.location.href = "/index.html";
+        });
+    }
+
+    private highlightCurrentPage(): void {
+        if (!this.shadowRoot) return;
+
+        const currentPath: string = window.location.pathname;
+        const navLinks: NodeListOf<Element> = this.shadowRoot.querySelectorAll(".nav-link");
+
+        navLinks.forEach(link => {
+            const linkElement: HTMLElement = link as HTMLElement;
+            const parentLi: HTMLElement | null = linkElement.parentElement as HTMLElement;
+            const page: string | null = linkElement.getAttribute("data-page");
+
+            // Remove active class from all items first
+            parentLi.classList.remove("active");
+
+            // Check if current page matches
+            if (page && (currentPath.includes(`${page}.html`) ||
+              (currentPath.includes("/games") && page === "games") ||
+              (currentPath.includes("/library") && page === "library") ||
+              (currentPath.includes("/wishlist") && page === "wishlist") ||
+              ((currentPath === "/" || currentPath.includes("/index") || currentPath === "/index.html") && page === "home"))) {
+                parentLi.classList.add("active");
+            }
+        });
     }
 
     private async checkUserLogin(): Promise<void> {
@@ -595,7 +660,7 @@ export class NavigationComponent extends HTMLElement {
                         </div>
                         <div class="user-profile" id="userProfileBtn">
                             <p>${userInfo.username}</p>
-                            <img class="user-icon" src="assets/images/default-user.png">
+                            <img class="user-icon" src="public/default-user.png">
                         </div>
                     `;
 
