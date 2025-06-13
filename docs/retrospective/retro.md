@@ -174,4 +174,14 @@ Ik onderhoud dagelijks discipline in GitLab sprintboard-beheer door elke werkdag
 
 Ik verhoog mijn probleemoplossend tempo door dagelijks minimaal 3 Pomodoro-cycli (25 min werk + 5 min pauze) toe te passen en binnen maximaal 30 minuten hulp te vragen via Discord zodra ik vastloop, met als doel minimaal 1 hulpvraag per dag te stellen, waarbij ik een dagelijkse log bijhoud van aantal voltooide Pomodoro's, tijdstippen van hulpvragen en doorbraken na hulp om mijn neiging tot lang zelfstandig worstelen aan te pakken gedurende de sprint van 23 mei - 13 juni 2024, met wekelijkse patroonanalyses elke vrijdag en eindevaluatie tijdens de retrospective gericht op verbeterde probleemoplossingssnelheid.
 
+#### Chahid
+1. **Time-management en prioritering verbeteren**
+Ik plan aan het begin van elke werkdag mijn taken van tevoren met behulp van een google spreadsheet, zo houd ik al mijn activiteiten bij, weet ik wat ik van mijzelf aan het eind van de dag verwacht en stel ik doelen voor mijzelf aan het begin van de dag, gedurende sprint 2 en 3.
+
+2. **Wekelijkse zelfreflectie schrijven**
+Ik schrijf wekelijks een korte reflectie waarin ik stilsta bij mijn leerproces, uitdagingen en successen, gedurende sprint 2 en 3.
+
+3. **Actievere teamspeler worden als scrum master**
+Ik neem de rol van scrum master op me en zorg voor het onderhouden van de daily stand-ups, het bijhouden van de sprintvoortgang in GitLab, en het aanwijzen en helpen van eventuele blokkades binnen het team, gedurende sprint 3.
+
 ---
