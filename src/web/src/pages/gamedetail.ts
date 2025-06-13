@@ -148,7 +148,7 @@ class GameDetailsPageComponent extends HTMLElement {
 
                 // Reset button after 3 seconds
                 setTimeout(() => {
-                    buyButton.textContent = "Buy Now";
+                    buyButton.textContent = "Add to cart";
                     buyButton.style.backgroundColor = "#ecae20";
                     buyButton.disabled = false;
                 }, 3000);
@@ -156,13 +156,29 @@ class GameDetailsPageComponent extends HTMLElement {
             else {
                 console.error("Failed to add to cart");
                 console.error(cartResponse.message);
-                buyButton.textContent = "Error - Try Again";
-                buyButton.disabled = false;
 
-                // Reset button after 2 seconds
-                setTimeout(() => {
-                    buyButton.textContent = "Buy Now";
-                }, 2000);
+                // Check if the error message indicates the item is already in cart
+                if (cartResponse.message && cartResponse.message.toLowerCase().includes("already in")) {
+                    buyButton.textContent = "Already in Cart";
+                    buyButton.style.backgroundColor = "#ff8c00"; // Better orange color
+                    this.showMessage("This game is already in your cart!");
+
+                    // Reset button after 3 seconds
+                    setTimeout(() => {
+                        buyButton.textContent = "Add to cart";
+                        buyButton.style.backgroundColor = "#ecae20";
+                        buyButton.disabled = false;
+                    }, 3000);
+                }
+                else {
+                    buyButton.textContent = "Error - Try Again";
+                    buyButton.disabled = false;
+
+                    // Reset button after 2 seconds
+                    setTimeout(() => {
+                        buyButton.textContent = "Add to cart";
+                    }, 2000);
+                }
             }
         }
         catch (error) {
@@ -172,7 +188,7 @@ class GameDetailsPageComponent extends HTMLElement {
 
             // Reset button after 2 seconds
             setTimeout(() => {
-                buyButton.textContent = "Buy Now";
+                buyButton.textContent = "Add to cart";
             }, 2000);
         }
     }
