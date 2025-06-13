@@ -166,9 +166,12 @@ All met all moeten wij als groep nog samen aan de organisatie van onze doelen we
 ### Leerdoel sprint 6
 
 #### Matisse
-1. **Sprintboard-discipline verbeteren**
-Ik bezoek het GitLab-sprintboard elke werkdag vóór 10:00 uur, werk alleen aan tickets mét een user story en zorg dat 100% van mijn activiteiten in de sprint burndown-chart verschijnt, gedurende de sprint van 23 mei tot 13 juni.
+**Leerdoel 1:** Sprintboard-discipline verbeteren.
 
-2. **Sneller handelen en hulp vragen**
-Ik pas dagelijks minimaal 3 Pomodoro-cycli toe (25 min research → 15 min code) en stel binnen 30 min een hulpvraag in onze Discord zodra ik vastloop (minimaal 1 hulpvraag per dag), gedurende de sprint van 23 mei tot 13 juni.
+Ik onderhoud dagelijks discipline in GitLab sprintboard-beheer door elke werkdag vóór 10:00 uur het board te bezoeken, uitsluitend user stories te selecteren en bewerken, en alle activiteiten binnen 2 uur real-time bij te werken, waarbij ik een Excel-log bijhoud met datum, tijd van check, aantal updates en gemiste acties om 100% consistentie te bereiken gedurende de sprint van 23 mei - 13 juni 2024, als directe reactie op retrospective-feedback over onbetrouwbare burndown-charts, met wekelijkse evaluaties elke vrijdag en eindbeoordeling tijdens de sprint retrospective.
+
+**Leerdoel 2:** Sneller handelen en hulp vragen.
+
+Ik verhoog mijn probleemoplossend tempo door dagelijks minimaal 3 Pomodoro-cycli (25 min werk + 5 min pauze) toe te passen en binnen maximaal 30 minuten hulp te vragen via Discord zodra ik vastloop, met als doel minimaal 1 hulpvraag per dag te stellen, waarbij ik een dagelijkse log bijhoud van aantal voltooide Pomodoro's, tijdstippen van hulpvragen en doorbraken na hulp om mijn neiging tot lang zelfstandig worstelen aan te pakken gedurende de sprint van 23 mei - 13 juni 2024, met wekelijkse patroonanalyses elke vrijdag en eindevaluatie tijdens de retrospective gericht op verbeterde probleemoplossingssnelheid.
+
 ---
