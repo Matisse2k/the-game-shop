@@ -6,7 +6,13 @@ import { ILibraryService } from "@api/interfaces/ILibraryService";
 export class LibraryService implements ILibraryService {
     private readonly _databaseService: DatabaseService = new DatabaseService();
 
-    // Pak alle gamen op die in de database staan
+    /**
+     * Retrieves all games owned by a specific user.
+     *
+     * @param userId - The ID of the user whose owned games should be retrieved.
+     * @returns A list of owned games or `undefined` if none are found.
+     * @throws Throws an error if the database query fails.
+    */
     public async getOwnedGamesByUser(userId: number | undefined): Promise<ownedGame[] | undefined> {
         const connection: PoolConnection = await this._databaseService.openConnection();
         try {
@@ -34,7 +40,13 @@ export class LibraryService implements ILibraryService {
         }
     }
 
-    // Pak alle gamen op die in de database staan
+    /**
+     * Retrieves all games favorited by a specific user.
+     *
+     * @param userId - The ID of the user whose favorited games should be retrieved.
+     * @returns A list of favorited games or `undefined` if none are found.
+     * @throws Throws an error if the database query fails.
+    */
     public async getFavoritedGamesByUser(userId: number | undefined): Promise<ownedGame[] | undefined> {
         const connection: PoolConnection = await this._databaseService.openConnection();
         try {
@@ -62,6 +74,13 @@ export class LibraryService implements ILibraryService {
         }
     }
 
+    /**
+     * Retrieves a single game by its id.
+     *
+     * @param id - The id of the game to retrieve.
+     * @returns The game object if found, or `undefined` if not found.
+     * @throws Throws an error if the database query fails.
+    */
     public async getGameById(id: number): Promise<Game | undefined> {
         const connection: PoolConnection = await this._databaseService.openConnection();
 
@@ -98,6 +117,14 @@ export class LibraryService implements ILibraryService {
         }
     }
 
+    /**
+     * Moves a game from the user's owned library to their favorites.
+     *
+     * @param game_id - The ID of the game to add to favorites.
+     * @param user_id - The ID of the user who is favoriting the game.
+     * @returns `true` if the operation was successful, or `undefined` if not.
+     * @throws Throws an error if the database query fails.
+    */
     public async addGameFavorite(game_id: number, user_id: number): Promise<boolean | undefined> {
         const connection: PoolConnection = await this._databaseService.openConnection();
 
@@ -133,6 +160,14 @@ export class LibraryService implements ILibraryService {
         }
     }
 
+    /**
+     * Removes a game from the user's favorites.
+     *
+     * @param game_id - The ID of the game to add to favorites.
+     * @param user_id - The ID of the user who is favoriting the game.
+     * @returns `true` if the operation was successful, or `undefined` if not.
+     * @throws Throws an error if the database query fails.
+    */
     public async deleteGameFavorite(game_id: number, user_id: number): Promise<boolean | undefined> {
         const connection: PoolConnection = await this._databaseService.openConnection();
 

@@ -343,7 +343,8 @@ export class RegisterPageComponent extends HTMLElement {
         // Check existing user
         try {
             console.log("🔍 Checking for existing user...");
-            const userCheck: LoggedInUser = { username, email };
+            // Using type assertion to bypass the type check since we only need username and email for checking
+            const userCheck: LoggedInUser = { username, email } as LoggedInUser;
             const fetchedUser: LoggedInUser | undefined = await this._registerService.checkExistingUser(userCheck);
 
             if (fetchedUser) {

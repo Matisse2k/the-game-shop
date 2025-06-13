@@ -5,6 +5,13 @@ import { Request, Response } from "express";
 export class LibraryController {
     private readonly _LibraryService: ILibraryService = new LibraryService();
 
+    /**
+     * Gets all games based on user.
+     *
+     * @param req - request object with the userId set.
+     * @param res - response object.
+     * @returns A boolean (true or false) depending on whether it's successful.
+     */
     public async getOwnedGamesByUser(req: Request, res: Response): Promise<boolean | undefined> {
         if (!req.userId) {
             res.status(400).json({ error: "Invalid user ID" });
@@ -32,6 +39,13 @@ export class LibraryController {
         return true;
     }
 
+    /**
+     * Gets all favorited games based on user.
+     *
+     * @param req - request object with the userId set.
+     * @param res - response object.
+     * @returns A boolean (true or false) depending on whether it's successful.
+     */
     public async getFavoritedGamesByUser(req: Request, res: Response): Promise<boolean | undefined> {
         if (!req.userId) {
             res.status(400).json({ error: "Invalid user ID" });
@@ -59,6 +73,13 @@ export class LibraryController {
         return true;
     }
 
+    /**
+     * Gets game based on game id.
+     *
+     * @param req - request object. Game id is in the request parameter.
+     * @param res - response object.
+     * @returns A boolean (true or false) depending on whether it's successful.
+     */
     public async getGameById(req: Request, res: Response): Promise<boolean | undefined> {
         const id: number = parseInt(req.params.id);
 
@@ -85,6 +106,13 @@ export class LibraryController {
         return true;
     }
 
+    /**
+     * Adds a game to the user's list of favorites.
+     *
+     * @param req - Express request object, with the game ID in the route parameters and userId set.
+     * @param res - Express response object.
+     * @returns A boolean (true or false) depending on whether it's successful.
+     */
     public async addGameFavorite(req: Request, res: Response): Promise<boolean | undefined> {
         const game_id: number = parseInt(req.params.id);
         const user_id: number | undefined = req.userId;
@@ -109,6 +137,13 @@ export class LibraryController {
         return true;
     }
 
+    /**
+     * Removes a game to the user's list of favorites.
+     *
+     * @param req - Express request object, with the game ID in the route parameters and userId set.
+     * @param res - Express response object.
+     * @returns A boolean (true or false) depending on whether it's successful.
+     */
     public async removeGameFavorite(req: Request, res: Response): Promise<boolean | undefined> {
         const game_id: number = parseInt(req.params.id);
         const user_id: number | undefined = req.userId;
